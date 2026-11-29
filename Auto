@@ -1,8 +1,7 @@
-#profile-title:⚡ NOVA VPN⚡
-
-
-
 {
+  "meta": {
+    "serverDescription": "Nova vpn auto⚡"
+  },
   "remarks": "Nova vpn auto⚡",
   "log": { "loglevel": "warning" },
   "dns": {
