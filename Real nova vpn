@@ -1,16 +1,58 @@
 #profile-title: 🎄 Nova VPN❄️
-vless://3a28b401-2b8b-4567-b1ff-ab25f146902d@91.98.105.166:8080?flow=xtls-rprx-vision&type=tcp&security=reality&fp=edge&sni=tgju.org&pbk=tIQQp41fRrliguh9hOjPdKHkR5P_tFHqfhpHU_SKazc&sid=eb11f7630faaaf60#%F0%9F%87%A9%F0%9F%87%AA+%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://84a28628-23f2-41b4-a13e-e24dbe39da23@2.26.252.69:443?flow=xtls-rprx-vision&type=tcp&security=reality&fp=firefox&sni=lens.papar.online&pbk=yI6maXxTQ8zRHg39X8YMQtKW-IVfNIn0_OCUIQKmcXw#%F0%9F%87%A9%F0%9F%87%AA+%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://1e777706-a87b-424e-8aa2-ca3fa6613f59@50.7.154.86:443?flow=xtls-rprx-vision&type=tcp&security=reality&fp=firefox&sni=api.mediasvyaz.cc&pbk=r5WB5FnSCt4eeBC1FJMfkWHbzsMuabo0Rc6wuAhlZUs&sid=a8#%F0%9F%87%AC%F0%9F%87%A7+%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%B1%D1%80%D0%B8%D1%82%D0%B0%D0%BD%D0%B8%D1%8F+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://5a9af404-4b34-4f21-a6b3-5cf506579722@130.78.31.243:443?flow=xtls-rprx-vision&type=tcp&security=tls&fp=firefox&sni=go-forum-auto-prsv.keno.su&alpn=h2,http/1.1#%F0%9F%87%B5%F0%9F%87%B1+%D0%9F%D0%BE%D0%BB%D1%8C%D1%88%D0%B0+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://1e777706-a87b-424e-8aa2-ca3fa6613f59@189.74.116.43:443?flow=xtls-rprx-vision&type=tcp&security=reality&fp=firefox&sni=api.oblachnyservis.cc&pbk=r5WB5FnSCt4eeBC1FJMfkWHbzsMuabo0Rc6wuAhlZUs&sid=a8#%F0%9F%87%B5%F0%9F%87%B1+%D0%9F%D0%BE%D0%BB%D1%8C%D1%88%D0%B0+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://f8d52ece-fad4-478d-875d-df6eed3befa7@164.5.225.38:61374?type=xhttp&security=reality&fp=firefox&sni=ee-b1.pythonmakemigreat.wiki&pbk=QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI&path=%2F&host=ee-b1.pythonmakemigreat.wiki&mode=packet-up&extra=%7B%22scMaxBufferedPosts%22%3A10%2C%22scMaxEachPostBytes%22%3A%22500000-1000000%22%2C%22scMinPostsIntervalMs%22%3A%2220-40%22%2C%22xPaddingBytes%22%3A%22100-500%22%2C%22xmux%22%3A%7B%22maxConnections%22%3A3%7D%7D#%F0%9F%87%AB%F0%9F%87%AE+%D0%A4%D0%B8%D0%BD%D0%BB%D1%8F%D0%BD%D0%B4%D0%B8%D1%8F+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://5b46eeed-d6a1-4fa5-8159-61798fb62516@203.98.67.91:443?flow=xtls-rprx-vision&type=tcp&security=reality&fp=firefox&sni=2.dzen-at.cc&pbk=9F7JxyyP-TNLt0dY2xOB0_34I8W0xXIpFY7rZ7-L0Gg&sid=19aa22f681923dc8#%F0%9F%87%A6%F0%9F%87%B9+%D0%90%D0%B2%D1%81%D1%82%D1%80%D0%B8%D1%8F+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://00000000-0000-0001-0000-000000000000@176.114.83.136:443?type=tcp&security=tls&fp=firefox&sni=qmhqtjkrnwqriwdqek.fcloudservices.site&alpn=h2,http/1.1#%F0%9F%87%AB%F0%9F%87%AE+%D0%A4%D0%B8%D0%BD%D0%BB%D1%8F%D0%BD%D0%B4%D0%B8%D1%8F+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://fb721937-6284-0009-9cbd-c3ba2cb66b4a@171.22.138.6:8403?flow=xtls-rprx-vision&type=tcp&security=reality&fp=firefox&sni=171-22-138-6.sslip.io&pbk=S3gL4mpV9wHpEVSxMxr5G951TPXWsM4Xg4NOfS9kKkc&sid=3c1cd8f831f7dafd#%F0%9F%87%B7%F0%9F%87%BA+%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://b0f23b10-a3ca-2710-8430-59286002554d@161.104.37.6:52006?flow=xtls-rprx-vision&type=tcp&security=tls&fp=firefox&sni=bmw.sdohnite.org&alpn=h2,http/1.1#%F0%9F%87%B5%F0%9F%87%B1+%D0%9F%D0%BE%D0%BB%D1%8C%D1%88%D0%B0+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://b0f23b10-a3ca-03e8-8430-59286002554d@161.104.37.6:52006?flow=xtls-rprx-vision&type=tcp&security=tls&fp=firefox&sni=bmw.sdohnite.org&alpn=h2,http/1.1#%F0%9F%87%AA%F0%9F%87%AA+%D0%AD%D1%81%D1%82%D0%BE%D0%BD%D0%B8%D1%8F+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://c7b83bdf-74e0-4830-bb84-798d7f98c8c5@188.72.112.1:443?type=xhttp&security=tls&fp=firefox&sni=cdn-ee.file-racing.online&path=%2Fstatic%2Fmain%2Fvideo%2Fsegment.ts%2Fm3d72fe4b2cfd&host=cdn-ee.file-racing.online&mode=packet-up&extra=%7B%22noGRPCHeader%22%3Atrue%2C%22noSSEHeader%22%3Atrue%2C%22scMaxBufferedPosts%22%3A100%2C%22scMaxEachPostBytes%22%3A16384%2C%22scMinPostsIntervalMs%22%3A%2210%22%2C%22seqKey%22%3A%22chunk_id%22%2C%22seqPlacement%22%3A%22query%22%2C%22serverMaxHeaderBytes%22%3A32768%2C%22sessionIDKey%22%3A%22auth%22%2C%22sessionIDLength%22%3A%2216-32%22%2C%22sessionIDPlacement%22%3A%22query%22%2C%22sessionKey%22%3A%22auth%22%2C%22sessionPlacement%22%3A%22query%22%2C%22uplinkChunkSize%22%3A4096%2C%22uplinkDataPlacement%22%3A%22header%22%2C%22uplinkHTTPMethod%22%3A%22GET%22%2C%22xPaddingBytes%22%3A%2250-150%22%2C%22xPaddingHeader%22%3A%22X-Padding%22%2C%22xPaddingKey%22%3A%22x_padding%22%2C%22xPaddingMethod%22%3A%22tokenish%22%2C%22xPaddingObfsMode%22%3Atrue%2C%22xPaddingPlacement%22%3A%22header%22%2C%22xmux%22%3A%7B%22cMaxReuseTimes%22%3A%220%22%2C%22hKeepAlivePeriod%22%3A0%2C%22hMaxRequestTimes%22%3A%220%22%2C%22hMaxReusableSecs%22%3A%220%22%2C%22maxConnections%22%3A%221%22%7D%7D&alpn=h2,http/1.1#%F0%9F%87%AA%F0%9F%87%AA+%D0%AD%D1%81%D1%82%D0%BE%D0%BD%D0%B8%D1%8F+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://289993d0-e936-48f7-9d72-9fbede53a2ea@66.90.91.140:443?type=xhttp&security=tls&fp=firefox&sni=289993d0.ferrin.uk&path=%2F&mode=auto&alpn=h2#%F0%9F%87%B3%F0%9F%87%B1+%D0%9D%D0%B8%D0%B4%D0%B5%D1%80%D0%BB%D0%B0%D0%BD%D0%B4%D1%8B+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://53bfd766-a2c8-4e33-a914-c9cf06fb843e@5.189.239.201:443?flow=xtls-rprx-vision&type=tcp&security=reality&fp=firefox&sni=de.ussr.party&pbk=SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc#%F0%9F%87%A9%F0%9F%87%AA+%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
-vless://65630f4e-0bc3-4028-949e-3d94805eb660@95.129.236.22:443?type=ws&security=tls&fp=firefox&sni=session.play.stream-stars.org&path=%2Fgateway%2Fv1%2Fws%2F808a14393562e5b9bc3a841456e5481a&alpn=http/1.1#%F0%9F%87%A9%F0%9F%87%AA+%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F+%7C+%F0%9F%94%97+%D0%9A%D0%B0%D1%81%D0%BA%D0%B0%D0%B4+%5B%23%D0%A0%D0%9A%D0%9F%5D
+
+{
+  "dns": {
+    "servers": [
+      "1.1.1.1",
+      "8.8.8.8"
+    ]
+  },
+  "inbounds": [
+    {
+      "tag": "socks-in",
+      "listen": "127.0.0.1",
+      "port": 10808,
+      "protocol": "socks",
+      "settings": {
+        "udp": true
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "NOVA-REALITY",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "test.dawn-eagle.test-cdn-kkk.com",
+            "port": 443,
+            "users": [
+              {
+                "id": "d02282d9-34c3-4c64-93aa-e3623d710ec8",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "quick.lizeg.ru",
+          "fingerprint": "chrome",
+          "publicKey": "-tePObR3oZwGAUOb5kqTYkNWl6rtUKl0RFuzuu06wgw",
+          "shortId": "50",
+          "spiderX": "/"
+        }
+      }
+    },
+    {
+      "tag": "DIRECT",
+      "protocol": "freedom"
+    }
+  ]
+}
+
