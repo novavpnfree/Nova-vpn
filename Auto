@@ -1,5 +1,5 @@
 {
-  "meta": { "serverDescription": "Nova vpn auto⚡" },
+  "meta": { "serverDescription": "🎄 Nova vpn auto❄️" },
   "remarks": "🎄 Nova vpn auto❄️ ",
   "log": { "loglevel": "warning" },
   "dns": {
@@ -11,8 +11,8 @@
     "queryStrategy": "UseIP"
   },
   "inbounds": [
-    { "tag": "socks-in", "port": 10808, "listen": "127.0.0.1", "protocol": "socks", "settings": { "auth": "noauth", "udp": true }, "sniffing": { "enabled": true, "destOverride": ["http", "tls", "quic"] } },
-    { "tag": "http-in", "port": 10809, "listen": "127.0.0.1", "protocol": "http", "settings": {}, "sniffing": { "enabled": true, "destOverride": ["http", "tls", "quic"] } }
+    { "tag": "socks-in", "port": 10808, "listen": "127.0.0.1", "protocol": "socks", "settings": { "auth": "noauth", "udp": true }, "sniffing": { "enabled": true, "destOverride": ["http", "tls", "quic"], "routeOnly": true } },
+    { "tag": "http-in", "port": 10809, "listen": "127.0.0.1", "protocol": "http", "settings": {}, "sniffing": { "enabled": true, "destOverride": ["http", "tls", "quic"], "routeOnly": true } }
   ],
   "outbounds": [
     {
@@ -522,7 +522,7 @@
       "NL6-XHTTP", "DE-XHTTP2", "NL-REALITY2", "GB-REALITY"
     ],
     "probeUrl": "https://www.gstatic.com/generate_204",
-    "probeInterval": "2m",
+    "probeInterval": "5m",
     "enableConcurrency": true
   },
   "routing": {
@@ -544,6 +544,7 @@
     "rules": [
       { "type": "field", "ip": ["geoip:private"], "outboundTag": "direct" },
       { "type": "field", "domain": ["geosite:category-ads-all"], "outboundTag": "block" },
+      { "type": "field", "domain": ["geosite:telegram", "domain:t.me", "domain:telegram.org", "domain:telegram.me", "domain:telegra.ph", "domain:telesco.pe", "domain:cdn-telegram.org", "domain:telegram.dog"], "balancerTag": "auto" },
       { "type": "field", "domain": ["geosite:category-ru", "regexp:..ru$", "regexp:..su$", "regexp:..xn--p1ai$"], "outboundTag": "direct" },
       { "type": "field", "ip": ["geoip:ru"], "outboundTag": "direct" },
       { "type": "field", "network": "tcp,udp", "balancerTag": "auto" }
