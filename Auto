@@ -544,9 +544,28 @@
     "rules": [
       { "type": "field", "ip": ["geoip:private"], "outboundTag": "direct" },
       { "type": "field", "domain": ["geosite:category-ads-all"], "outboundTag": "block" },
+
+      { "type": "field", "domain": [
+          "geosite:openai",
+          "geosite:anthropic",
+          "domain:chatgpt.com", "domain:chat.openai.com", "domain:openai.com", "domain:oaistatic.com", "domain:oaiusercontent.com", "domain:sora.com",
+          "domain:claude.ai", "domain:anthropic.com",
+          "domain:gemini.google.com", "domain:bard.google.com", "domain:aistudio.google.com", "domain:makersuite.google.com",
+          "domain:copilot.microsoft.com", "domain:copilot.github.com", "domain:bing.com",
+          "domain:perplexity.ai", "domain:poe.com", "domain:you.com", "domain:phind.com",
+          "domain:huggingface.co", "domain:hf.co", "domain:replicate.com",
+          "domain:midjourney.com", "domain:stability.ai", "domain:runwayml.com",
+          "domain:character.ai", "domain:c.ai", "domain:pi.ai",
+          "domain:deepseek.com", "domain:chat.deepseek.com", "domain:qwen.ai", "domain:yiyan.baidu.com",
+          "domain:groq.com", "domain:mistral.ai", "domain:cohere.com",
+          "domain:x.ai", "domain:grok.com"
+        ], "balancerTag": "auto" },
+
       { "type": "field", "domain": ["geosite:telegram", "domain:t.me", "domain:telegram.org", "domain:telegram.me", "domain:telegra.ph", "domain:telesco.pe", "domain:cdn-telegram.org", "domain:telegram.dog"], "balancerTag": "auto" },
+
       { "type": "field", "domain": ["geosite:category-ru", "regexp:..ru$", "regexp:..su$", "regexp:..xn--p1ai$"], "outboundTag": "direct" },
       { "type": "field", "ip": ["geoip:ru"], "outboundTag": "direct" },
+
       { "type": "field", "network": "tcp,udp", "balancerTag": "auto" }
     ]
   }
