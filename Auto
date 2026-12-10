@@ -1,8 +1,6 @@
 {
-  "meta": {
-    "serverDescription": "Nova vpn auto⚡"
-  },
-  "remarks": "Nova vpn auto⚡",
+  "meta": { "serverDescription": "Nova vpn auto⚡" },
+  "remarks": "🎄 Nova vpn auto❄️ ",
   "log": { "loglevel": "warning" },
   "dns": {
     "servers": [
@@ -167,11 +165,362 @@
       "protocol": "shadowsocks",
       "settings": { "servers": [{ "address": "18.133.241.233", "port": 443, "method": "2022-blake3-chacha20-poly1305", "password": "Cg2Dw4OhdBZhqbeO9ZTA3g/Gk/AvsrYZGhAJeGnQIx4=" }] }
     },
+    {
+      "tag": "YA1-XHTTP",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "ya1-cdn.stillgrid.net", "port": 443, "users": [{ "id": "331411d9-1814-4b4a-8872-6d72f9b93fe1", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": { "serverName": "ya1-cdn.stillgrid.net", "fingerprint": "firefox", "alpn": ["h2"] },
+        "xhttpSettings": {
+          "path": "/media/v9/live/",
+          "host": "ya1-cdn.stillgrid.net",
+          "mode": "packet-up",
+          "extra": {
+            "mode": "packet-up",
+            "path": "/media/v9/live/",
+            "xmux": { "cMaxReuseTimes": "128-256", "maxConnections": "3", "hKeepAlivePeriod": 45, "hMaxRequestTimes": "600-900", "hMaxReusableSecs": "1800-3000" },
+            "headers": {
+              "Accept": "*/*",
+              "Cookie": "session_id=4cc7268f46e7f5382de1e61d2a2b36e4",
+              "Origin": "https://ya1-cdn.stillgrid.net/",
+              "Referer": "https://ya1-cdn.stillgrid.net/",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:151.0) Gecko/20100101 Firefox/151.0",
+              "Sec-Fetch-Dest": "empty",
+              "Sec-Fetch-Mode": "cors",
+              "Sec-Fetch-Site": "same-origin",
+              "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7"
+            },
+            "noSSEHeader": false,
+            "xPaddingKey": "_dc",
+            "uplinkDataKey": "X-Data",
+            "xPaddingBytes": "48-300",
+            "sessionIDTable": "Base62",
+            "xPaddingHeader": "X-Cache",
+            "xPaddingMethod": "tokenish",
+            "sessionIDLength": "16-32",
+            "uplinkHTTPMethod": "GET",
+            "xPaddingObfsMode": true,
+            "xPaddingPlacement": "queryInHeader",
+            "scMaxBufferedPosts": 120,
+            "scMaxEachPostBytes": 32768,
+            "uplinkDataPlacement": "header",
+            "scMaxConcurrentPosts": 2,
+            "scMinPostsIntervalMs": 2,
+            "serverMaxHeaderBytes": 65536
+          }
+        }
+      }
+    },
+    {
+      "tag": "YACDN4-XHTTP",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "yacdn4.omgcloud.ru", "port": 443, "users": [{ "id": "810b0df4-21a2-4523-8847-c1fa67e06c96", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": { "serverName": "yacdn4.omgcloud.ru", "fingerprint": "edge", "alpn": ["h2"] },
+        "xhttpSettings": {
+          "path": "/api/v2/sync",
+          "host": "yacdn4.omgcloud.ru",
+          "mode": "packet-up",
+          "extra": {
+            "mode": "packet-up",
+            "path": "/api/v2/sync",
+            "hKeepAlivePeriod": 30,
+            "scMaxPosts": 100,
+            "hMaxRequestTimes": "600-900",
+            "hMaxReusableSecs": 1800,
+            "noSSEHeader": false,
+            "scMaxBufferedPosts": 60,
+            "scMaxConcurrentPosts": 1,
+            "scMaxEachPostBytes": "1024-8192",
+            "scMinPostsIntervalMs": "60-75",
+            "scStreamUpServerSecs": "75-210",
+            "xPaddingBytes": "0-0",
+            "uplinkDataKey": "X-Upload",
+            "uplinkDataPlacement": "header",
+            "uplinkHTTPMethod": "GET",
+            "xPaddingHeader": "X-Cache",
+            "xPaddingKey": "_dc",
+            "xPaddingMethod": "tokenish",
+            "xPaddingObfsMode": true,
+            "xPaddingPlacement": "queryInHeader"
+          }
+        }
+      }
+    },
+    {
+      "tag": "GITPACKET-XHTTP",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "95.129.236.76", "port": 443, "users": [{ "id": "63789d1d-c713-4a25-8264-e0c8d8aa95e7", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": { "serverName": "data.gitpacket.pro", "fingerprint": "firefox" },
+        "xhttpSettings": {
+          "path": "/api/v2/data/sfgi9bfo/",
+          "host": "data.gitpacket.pro",
+          "mode": "packet-up",
+          "extra": {
+            "host": "",
+            "path": "",
+            "mode": "packet-up",
+            "headers": null,
+            "xPaddingBytes": "100-1000",
+            "xPaddingObfsMode": true,
+            "xPaddingKey": "xss",
+            "xPaddingHeader": "api_v1",
+            "xPaddingPlacement": "query",
+            "xPaddingMethod": "tokenish",
+            "uplinkHTTPMethod": "GET",
+            "sessionIDPlacement": "query",
+            "sessionIDKey": "auth",
+            "sessionIDTable": "alphabet",
+            "sessionIDLength": "20",
+            "seqPlacement": "query",
+            "seqKey": "id",
+            "uplinkDataPlacement": "body",
+            "uplinkDataKey": "X-Ver",
+            "uplinkChunkSize": "0",
+            "noGRPCHeader": false,
+            "noSSEHeader": true,
+            "scMaxEachPostBytes": "0",
+            "scMinPostsIntervalMs": "0",
+            "scMaxBufferedPosts": 0,
+            "scStreamUpServerSecs": "20-80",
+            "serverMaxHeaderBytes": 0,
+            "xmux": { "maxConcurrency": "8-32", "maxConnections": "0", "cMaxReuseTimes": "36-96", "hMaxRequestTimes": "320-640", "hMaxReusableSecs": "720-1800", "hKeepAlivePeriod": 0 },
+            "downloadSettings": null,
+            "extra": null
+          }
+        }
+      }
+    },
+    {
+      "tag": "H1CLOUD-XHTTP",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "rsvnor.jz0ntuaiib.h1cloud.lol", "port": 443, "users": [{ "id": "687393f3-e3fb-4f25-a4d8-325697bf3d5f", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": { "serverName": "rsvnor.jz0ntuaiib.h1cloud.lol", "fingerprint": "firefox", "alpn": ["h2", "http/1.1"] },
+        "xhttpSettings": {
+          "path": "/api/v1/bs167351/sync/",
+          "host": "rsvnor.jz0ntuaiib.h1cloud.lol",
+          "mode": "packet-up",
+          "extra": {
+            "scMaxEachPostBytes": 32768,
+            "scMinPostsIntervalMs": 15,
+            "uplinkChunkSize": 4096,
+            "uplinkDataKey": "X-Media-Chunk",
+            "uplinkDataPlacement": "header",
+            "uplinkHTTPMethod": "GET",
+            "xmux": { "cMaxLifetimeMs": 0, "cMaxReuseTimes": "36-96", "hKeepAlivePeriod": 15, "hMaxRequestTimes": "320-640", "hMaxReusableSecs": "720-1800", "maxConcurrency": 0, "maxConnections": 8 },
+            "xPaddingBytes": "96-1040",
+            "xPaddingHeader": "X-Media-Token",
+            "xPaddingKey": "_t",
+            "xPaddingMethod": "tokenish",
+            "xPaddingObfsMode": true,
+            "xPaddingPlacement": "queryInHeader"
+          }
+        }
+      }
+    },
+    {
+      "tag": "YA2-XHTTP",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "ya2-cdn.stillgrid.net", "port": 443, "users": [{ "id": "331411d9-1814-4b4a-8872-6d72f9b93fe1", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": { "serverName": "ya2-cdn.stillgrid.net", "fingerprint": "firefox", "alpn": ["h2"] },
+        "xhttpSettings": {
+          "path": "/media/v9/live/",
+          "host": "ya2-cdn.stillgrid.net",
+          "mode": "packet-up",
+          "extra": {
+            "mode": "packet-up",
+            "path": "/media/v9/live/",
+            "xmux": { "cMaxReuseTimes": "128-256", "maxConnections": "3", "hKeepAlivePeriod": 45, "hMaxRequestTimes": "600-900", "hMaxReusableSecs": "1800-3000" },
+            "headers": {
+              "Accept": "*/*",
+              "Cookie": "session_id=f57ba526c0f4e29ecd3fb88946541885",
+              "Origin": "https://ya2-cdn.stillgrid.net/",
+              "Referer": "https://ya2-cdn.stillgrid.net/",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:151.0) Gecko/20100101 Firefox/151.0",
+              "Sec-Fetch-Dest": "empty",
+              "Sec-Fetch-Mode": "cors",
+              "Sec-Fetch-Site": "same-origin",
+              "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7"
+            },
+            "noSSEHeader": false,
+            "xPaddingKey": "_dc",
+            "uplinkDataKey": "X-Data",
+            "xPaddingBytes": "48-300",
+            "sessionIDTable": "Base62",
+            "xPaddingHeader": "X-Cache",
+            "xPaddingMethod": "tokenish",
+            "sessionIDLength": "16-32",
+            "uplinkHTTPMethod": "GET",
+            "xPaddingObfsMode": true,
+            "xPaddingPlacement": "queryInHeader",
+            "scMaxBufferedPosts": 120,
+            "scMaxEachPostBytes": 32768,
+            "uplinkDataPlacement": "header",
+            "scMaxConcurrentPosts": 2,
+            "scMinPostsIntervalMs": 2,
+            "serverMaxHeaderBytes": 65536
+          }
+        }
+      }
+    },
+    {
+      "tag": "FI-REALITY",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "217.198.13.11", "port": 443, "users": [{ "id": "3e58f3a5-aac5-44a9-8187-ef13de47d5e7", "encryption": "none", "flow": "xtls-rprx-vision" }] }] },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": { "serverName": "grove212.h2corp.org", "fingerprint": "firefox", "publicKey": "vCP068rnDYxTCHtDvCKIvRU62ROjg0Z_bxg9gFBObQc", "shortId": "08c179436d2a95fc", "spiderX": "/" },
+        "sockopt": { "tcpNoDelay": true, "tcpFastOpen": true }
+      }
+    },
+    {
+      "tag": "DE-REALITY",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "api.birdnotes.wiki", "port": 443, "users": [{ "id": "106a7dd1-8701-4016-82fb-eb75226390ff", "encryption": "none", "flow": "xtls-rprx-vision" }] }] },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": { "serverName": "api.birdnotes.wiki", "fingerprint": "firefox", "publicKey": "22mH2kO_6Q43slZjf-njD9TMv9xeYMA1P28PzEtqOWo", "shortId": "", "spiderX": "/" },
+        "sockopt": { "tcpNoDelay": true, "tcpFastOpen": true }
+      }
+    },
+    {
+      "tag": "NL-GRPC",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "nl3-48k.wcloud.su", "port": 3019, "users": [{ "id": "c10d882e-f5e0-4015-9987-c566e43ef8ad", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "grpc",
+        "security": "tls",
+        "tlsSettings": { "serverName": "nl3-48k.wcloud.su", "fingerprint": "firefox", "alpn": ["h2"] },
+        "grpcSettings": { "serviceName": "grpc", "multiMode": false },
+        "sockopt": { "tcpNoDelay": true, "tcpFastOpen": true }
+      }
+    },
+    {
+      "tag": "FI-XHTTP2",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "r8.pythonmakemigreat.wiki", "port": 8443, "users": [{ "id": "f8d52ece-fad4-478d-875d-df6eed3befa7", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "reality",
+        "realitySettings": { "serverName": "cdn.study.golangwikito.cfd", "fingerprint": "firefox", "publicKey": "QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", "shortId": "", "spiderX": "/" },
+        "xhttpSettings": {
+          "path": "/",
+          "host": "cdn.study.golangwikito.cfd",
+          "mode": "packet-up",
+          "extra": { "xPaddingBytes": "100-500", "scMaxEachPostBytes": "500000-1000000", "scMinPostsIntervalMs": "20-40", "scMaxBufferedPosts": 10, "xmux": { "maxConnections": "3" } }
+        }
+      }
+    },
+    {
+      "tag": "GIDROKSI-XHTTP",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "87.120.106.147", "port": 443, "users": [{ "id": "a08fd772-52e0-408d-8f6a-dd2cfe73ba42", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "reality",
+        "realitySettings": { "serverName": "game.worldoftanks.com", "fingerprint": "chrome", "publicKey": "iQCvXMQZR-eT2MVmXP7c99cvcle22mVWuKem_345BWM", "shortId": "", "spiderX": "/" },
+        "xhttpSettings": { "path": "/", "host": "game.worldoftanks.com", "mode": "auto" }
+      }
+    },
+    {
+      "tag": "NL6-XHTTP",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "188.72.112.1", "port": 443, "users": [{ "id": "c7b83bdf-74e0-4830-bb84-798d7f98c8c5", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": { "serverName": "cdn-nl6.file-racing.online", "fingerprint": "firefox", "alpn": ["h2", "http/1.1"] },
+        "xhttpSettings": {
+          "path": "/static/main/video/segment.ts/m3d72fe4b2cfd",
+          "host": "cdn-nl6.file-racing.online",
+          "mode": "packet-up",
+          "extra": {
+            "xPaddingBytes": "50-150",
+            "scMaxEachPostBytes": "16384",
+            "scMinPostsIntervalMs": "10",
+            "noGRPCHeader": true,
+            "noSSEHeader": true,
+            "scMaxBufferedPosts": 100,
+            "uplinkDataPlacement": "header",
+            "uplinkChunkSize": "4096",
+            "uplinkHTTPMethod": "GET",
+            "seqPlacement": "query",
+            "seqKey": "chunk_id",
+            "xPaddingObfsMode": true,
+            "xPaddingKey": "x_padding",
+            "xPaddingHeader": "X-Padding",
+            "xPaddingPlacement": "header",
+            "xPaddingMethod": "tokenish",
+            "serverMaxHeaderBytes": 32768,
+            "sessionPlacement": "query",
+            "sessionKey": "auth",
+            "sessionIDPlacement": "query",
+            "sessionIDKey": "auth",
+            "sessionIDLength": "16-32",
+            "xmux": { "maxConnections": "1", "cMaxReuseTimes": "0", "hMaxRequestTimes": "400-600", "hMaxReusableSecs": "120-180", "hKeepAlivePeriod": 0 }
+          }
+        }
+      }
+    },
+    {
+      "tag": "DE-XHTTP2",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "168.113.142.147", "port": 2443, "users": [{ "id": "f7b106e5-16d8-43e7-99c4-1a36f53a67dd", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "reality",
+        "realitySettings": { "serverName": "m2.mincreaft.com", "fingerprint": "firefox", "publicKey": "CyYVfyGKVDNDlRvXNYS_vzzT_DBOqrQllOaPXmNWMgI", "shortId": "0cadd9592aeca56b", "spiderX": "/" },
+        "xhttpSettings": { "path": "/connect/30874eced62ede62", "host": "168.113.142.147", "mode": "auto" }
+      }
+    },
+    {
+      "tag": "NL-REALITY2",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "188.225.34.95", "port": 443, "users": [{ "id": "1b7f90cf-1fb9-4457-892a-a4c4eef01a9b", "encryption": "none", "flow": "xtls-rprx-vision" }] }] },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": { "serverName": "status27.killershop.shop", "fingerprint": "firefox", "publicKey": "LDGw1H2rNAJEVcuDoS0GdoO7wmPqYasJomO_wH1q5HU", "shortId": "1b2a3f", "spiderX": "/" },
+        "sockopt": { "tcpNoDelay": true, "tcpFastOpen": true }
+      }
+    },
+    {
+      "tag": "GB-REALITY",
+      "protocol": "vless",
+      "settings": { "vnext": [{ "address": "157.228.64.25", "port": 47443, "users": [{ "id": "aa96f68a-f7db-5d37-a071-de1e5216228e", "encryption": "none" }] }] },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": { "serverName": "aera-reserve.duckdns.org", "fingerprint": "firefox", "publicKey": "2YpmJrld7oOhI76U0LaU-orxCmPiyWKztRZctECUSR8", "shortId": "6bd1201dde9fb11c", "spiderX": "/" },
+        "sockopt": { "tcpNoDelay": true, "tcpFastOpen": true }
+      }
+    },
     { "tag": "direct", "protocol": "freedom", "settings": {} },
     { "tag": "block", "protocol": "blackhole", "settings": { "response": { "type": "http" } } }
   ],
   "observatory": {
-    "subjectSelector": ["NL-1", "NL-1b", "DE-1", "DE-2", "DE-2b", "DE-3", "DE-4", "DE-5", "DE-6", "DE-7", "NL-xhttp", "FI-1", "ES-xhttp", "JP-vmess", "GB-1", "GB-2"],
+    "subjectSelector": [
+      "NL-1", "NL-1b", "DE-1", "DE-2", "DE-2b", "DE-3", "DE-4", "DE-5", "DE-6", "DE-7",
+      "NL-xhttp", "FI-1", "ES-xhttp", "JP-vmess", "GB-1", "GB-2",
+      "YA1-XHTTP", "YACDN4-XHTTP", "GITPACKET-XHTTP", "H1CLOUD-XHTTP", "YA2-XHTTP",
+      "FI-REALITY", "DE-REALITY", "NL-GRPC", "FI-XHTTP2", "GIDROKSI-XHTTP",
+      "NL6-XHTTP", "DE-XHTTP2", "NL-REALITY2", "GB-REALITY"
+    ],
     "probeUrl": "https://www.gstatic.com/generate_204",
     "probeInterval": "2m",
     "enableConcurrency": true
@@ -181,7 +530,13 @@
     "balancers": [
       {
         "tag": "auto",
-        "selector": ["NL-1", "NL-1b", "DE-1", "DE-2", "DE-2b", "DE-3", "DE-4", "DE-5", "DE-6", "DE-7", "NL-xhttp", "FI-1", "ES-xhttp", "JP-vmess", "GB-1", "GB-2"],
+        "selector": [
+          "NL-1", "NL-1b", "DE-1", "DE-2", "DE-2b", "DE-3", "DE-4", "DE-5", "DE-6", "DE-7",
+          "NL-xhttp", "FI-1", "ES-xhttp", "JP-vmess", "GB-1", "GB-2",
+          "YA1-XHTTP", "YACDN4-XHTTP", "GITPACKET-XHTTP", "H1CLOUD-XHTTP", "YA2-XHTTP",
+          "FI-REALITY", "DE-REALITY", "NL-GRPC", "FI-XHTTP2", "GIDROKSI-XHTTP",
+          "NL6-XHTTP", "DE-XHTTP2", "NL-REALITY2", "GB-REALITY"
+        ],
         "strategy": { "type": "leastPing" },
         "fallbackTag": "NL-1"
       }
