@@ -3,7 +3,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090b1c">
 <meta name="description" content="NOVA VPN — подключение подписки.">
 <title>NOVA VPN — New Year 2027</title>
@@ -11,11 +11,12 @@
 <style>
 :root {
   color-scheme: dark;
-  --bg: #090b1c;
-  --white: #f8f8ff;
+  --white: #f7f8ff;
   --muted: #aab4d1;
   --ice: #a8edff;
   --gold: #ffe0a2;
+  --panel: #151b35;
+  --panel2: #20294a;
 }
 
 * {
@@ -34,22 +35,8 @@ body {
   color: var(--white);
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   background:
-    radial-gradient(ellipse at 50% -15%, rgba(116,105,235,.25), transparent 48%),
-    radial-gradient(ellipse at 0% 54%, rgba(54,174,210,.11), transparent 34%),
-    linear-gradient(145deg, #080a18, #11162e 53%, #080b19);
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -3;
-  pointer-events: none;
-  opacity: .12;
-  background-image:
-    linear-gradient(rgba(220,235,255,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(220,235,255,.035) 1px, transparent 1px);
-  background-size: 58px 58px;
+    radial-gradient(ellipse at 50% -10%, #514b9a55, transparent 45%),
+    linear-gradient(145deg, #080a18, #11162e 55%, #080b19);
 }
 
 button {
@@ -63,190 +50,105 @@ button:focus-visible {
   outline-offset: 4px;
 }
 
-/* СЕВЕРНОЕ СИЯНИЕ — ДЛЯ ПК */
-
-.aurora {
-  position: fixed;
-  inset: -20%;
-  z-index: -2;
-  overflow: hidden;
-  pointer-events: none;
-  filter: blur(62px);
-  opacity: .55;
+.shell {
+  width: min(1100px, calc(100% - 36px));
+  margin: auto;
 }
 
-.aurora i {
-  position: absolute;
-  width: 58vw;
-  height: 35vw;
-  min-width: 400px;
-  min-height: 240px;
-  border-radius: 50%;
-  mix-blend-mode: screen;
-}
+/* СНЕГ — ЛЁГКАЯ CSS-АНИМАЦИЯ */
 
-.aurora i:nth-child(1) {
-  left: -8%;
-  top: 8%;
-  background: radial-gradient(ellipse, #42c7e52b, transparent 72%);
-  animation: aurora1 25s ease-in-out infinite alternate;
-}
-
-.aurora i:nth-child(2) {
-  right: -8%;
-  top: 27%;
-  background: radial-gradient(ellipse, #a06cff32, transparent 72%);
-  animation: aurora2 31s ease-in-out infinite alternate;
-}
-
-.aurora i:nth-child(3) {
-  left: 18%;
-  bottom: -7%;
-  background: radial-gradient(ellipse, #64b9ff20, transparent 72%);
-  animation: aurora3 34s ease-in-out infinite alternate;
-}
-
-#snow {
+.snow {
   position: fixed;
   inset: 0;
-  z-index: 20;
-  width: 100%;
-  height: 100%;
+  z-index: 10;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.ambient {
-  position: fixed;
-  z-index: -1;
-  width: 400px;
-  height: 400px;
-  left: var(--mx, 50%);
-  top: var(--my, 35%);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle, #8ba0ff15, transparent 68%);
+.flake {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  color: #e9f7ff;
+  font-size: var(--size);
+  opacity: .6;
+  animation: snowfall var(--duration) linear infinite;
+  animation-delay: var(--delay);
 }
 
-.shell {
-  position: relative;
-  width: min(1160px, calc(100% - 44px));
-  margin: auto;
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -20px, 0);
+  }
+  to {
+    transform: translate3d(25px, 110vh, 0);
+  }
 }
 
 /* ШАПКА */
 
 .topbar {
-  height: 86px;
+  min-height: 80px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(226,235,255,.1);
-  animation: slideDown .7s both;
+  gap: 12px;
+  border-bottom: 1px solid #ffffff17;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: .18em;
 }
 
 .brand-mark {
   position: relative;
-  display: grid;
-  place-items: center;
   width: 43px;
   height: 43px;
-  border: 1px solid #ffffff94;
-  border-radius: 15px;
-  background: linear-gradient(145deg, #e8f6ff, #9790ff 52%, #53cbe7);
-  box-shadow: inset 0 1px 3px #ffffffcc, 0 7px 20px #8085ff40;
-  animation: logoFloat 5s ease-in-out infinite;
-}
-
-.brand-mark::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border: 1px solid #ffffff66;
-  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff75;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #d8ecff, #8584ed 55%, #53cbe7);
+  color: white;
+  font-size: 23px;
+  font-weight: 900;
+  box-shadow: 0 5px 18px #7778df40;
 }
 
 .brand-name {
-  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 2px;
 }
 
 .brand-sub {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: #aebbd8;
   font-size: 9px;
-  letter-spacing: .25em;
-}
-
-.hat {
-  position: absolute;
-  z-index: 8;
-  width: 31px;
-  height: 28px;
-  top: -17px;
-  left: 9px;
-  transform: rotate(-22deg);
-}
-
-.hat::before {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 1px;
-  width: 23px;
-  height: 22px;
-  background: linear-gradient(145deg, #ff8294, #ed355d 48%, #a8133b);
-  clip-path: polygon(0 100%, 100% 100%, 73% 0);
-}
-
-.hat::after {
-  content: "";
-  position: absolute;
-  left: 1px;
-  bottom: 2px;
-  width: 29px;
-  height: 8px;
-  border-radius: 99px;
-  background: linear-gradient(#fff, #dcecff);
-}
-
-.hat b {
-  position: absolute;
-  right: 0;
-  top: -2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #fff;
+  letter-spacing: 2px;
 }
 
 .top-right {
   display: flex;
-  gap: 10px;
   align-items: center;
+  gap: 9px;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 13px;
+  gap: 7px;
+  padding: 9px 12px;
   border: 1px solid #e0e8ff2b;
-  border-radius: 999px;
+  border-radius: 30px;
   color: #dce8ff;
-  background: #ffffff0f;
+  background: #ffffff0b;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: 1px;
 }
 
 .pill.new-year {
@@ -259,14 +161,12 @@ button:focus-visible {
   height: 6px;
   border-radius: 50%;
   background: #8af0d4;
-  box-shadow: 0 0 8px #8af0d4;
 }
 
 /* ГИРЛЯНДА */
 
 .garland {
-  height: 42px;
-  margin: 0 -4px;
+  height: 37px;
   pointer-events: none;
 }
 
@@ -276,17 +176,17 @@ button:focus-visible {
 }
 
 .garland circle {
-  stroke: #ffffffbd;
-  stroke-width: 1.2;
-  animation: bulb 1.8s ease-in-out infinite alternate;
+  stroke: #ffffffaa;
+  stroke-width: 1;
+  animation: lights 2s ease-in-out infinite alternate;
 }
 
 .garland circle:nth-of-type(3n) {
-  fill: #ff6e8d;
+  fill: #ff718c;
 }
 
 .garland circle:nth-of-type(3n+1) {
-  fill: #a8f0ff;
+  fill: #a8efff;
   animation-delay: -.7s;
 }
 
@@ -295,302 +195,132 @@ button:focus-visible {
   animation-delay: -1.2s;
 }
 
-/* ПЕРВЫЙ ЭКРАН */
+@keyframes lights {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+/* ГЛАВНЫЙ ЭКРАН */
 
 main {
-  padding: 70px 0 65px;
+  padding: 55px 0 48px;
 }
 
 .hero {
-  min-height: 465px;
+  min-height: 420px;
   display: grid;
-  grid-template-columns: 1.07fr .93fr;
+  grid-template-columns: 1.05fr .95fr;
   align-items: center;
-  gap: 44px;
+  gap: 35px;
 }
 
 .hero-copy {
   position: relative;
-  z-index: 2;
-  padding: 18px 0;
+  z-index: 1;
 }
 
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 14px;
+  display: inline-block;
+  padding: 9px 13px;
   border: 1px solid #c1d7ff3b;
-  border-radius: 999px;
+  border-radius: 30px;
   color: #dcecff;
-  background: linear-gradient(120deg, #ffffff1c, #9f84ff14);
+  background: #ffffff0c;
   font-size: 10px;
   font-weight: 850;
-  letter-spacing: .15em;
-  animation: rise .8s both;
-}
-
-.eyebrow span {
-  color: var(--gold);
-  animation: twinkle 2s infinite;
+  letter-spacing: 1.4px;
 }
 
 h1 {
-  margin: 25px 0 18px;
-  font-size: clamp(47px, 6.2vw, 80px);
-  line-height: .96;
-  letter-spacing: -.075em;
+  margin: 24px 0 17px;
+  font-size: clamp(43px, 6vw, 76px);
+  line-height: .99;
+  letter-spacing: -3px;
   font-weight: 900;
-  animation: rise .9s .1s both;
 }
 
 .gradient-text {
-  background: linear-gradient(100deg, #fff, #dad4ff 30%, #9deaff 63%, #ffe1ad);
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gradient 7s ease-in-out infinite;
+  color: #a9e8ff;
 }
 
 .subtitle {
-  max-width: 510px;
+  max-width: 490px;
   color: var(--muted);
-  font-size: clamp(15px, 1.5vw, 17px);
-  line-height: 1.8;
-  animation: rise .9s .2s both;
+  font-size: 16px;
+  line-height: 1.75;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 13px;
   flex-wrap: wrap;
-  margin-top: 30px;
+  margin-top: 27px;
 }
 
 .main-btn {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 59px;
-  padding: 0 27px;
+  min-height: 55px;
+  padding: 0 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 13px;
-  border: 1px solid #ffffff78;
-  border-radius: 19px;
+  gap: 12px;
+  border: 1px solid #ffffff70;
+  border-radius: 16px;
   color: white;
+  background: linear-gradient(110deg, #a99aff, #777cf0 55%, #55bfdc);
+  box-shadow: 0 8px 22px #7778df30;
   font-size: 14px;
   font-weight: 850;
-  background: linear-gradient(115deg, #beabff, #757dff 51%, #51cae7);
-  box-shadow: inset 0 1px 1px #ffffffb8, 0 10px 28px #716fff40;
-  transition: transform .25s, box-shadow .25s;
-}
-
-.main-btn::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -70%;
-  left: -45%;
-  width: 35%;
-  height: 240%;
-  transform: rotate(25deg);
-  background: linear-gradient(90deg, transparent, #ffffff8c, transparent);
-  animation: shine 4s ease-in-out infinite;
+  transition: transform .2s, filter .2s;
 }
 
 .main-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 15px 35px #7185ff50;
+  filter: brightness(1.1);
+  transform: translateY(-2px);
 }
 
 .main-btn:active {
-  transform: scale(.99);
+  transform: scale(.98);
 }
 
 .arrow {
   font-size: 19px;
-  transition: transform .25s;
-}
-
-.main-btn:hover .arrow {
-  transform: translate(3px, -3px);
 }
 
 .micro-note {
-  color: #909bb9;
+  color: #929fbd;
   font-size: 11px;
 }
 
-.micro-note span {
-  color: var(--ice);
-}
-
-/* ОБРАТНЫЙ ОТСЧЁТ */
-
-.countdown {
-  display: inline-block;
-  margin-top: 21px;
-  padding: 13px 17px;
-  border: 1px solid #e2ebff27;
-  border-radius: 18px;
-  background: #ffffff0b;
-  box-shadow: inset 0 1px #ffffff1e;
-}
-
-.countdown-caption {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #cbd9f4;
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: .16em;
-}
-
-.countdown-year {
-  margin-left: auto;
-  color: var(--gold);
-}
-
-.countdown-units {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.countdown-units div {
-  display: grid;
-  gap: 3px;
-  min-width: 34px;
-  text-align: center;
-}
-
-.countdown-units strong {
-  font-size: 21px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(#fff, #bcdcff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.countdown-units span {
-  color: #94a3c4;
-  font-size: 8px;
-}
-
-.countdown-units i {
-  color: #7587b2;
-  font-size: 17px;
-  font-style: normal;
-}
-
-/* LIQUID GLASS */
-
-.glass {
-  position: relative;
-  isolation: isolate;
-  border: 1px solid #ebf4ff38;
-  background:
-    radial-gradient(320px circle at var(--light-x, 50%) var(--light-y, 0%), #ffffff1c, transparent 58%),
-    linear-gradient(145deg, #ffffff1b, #ffffff06 46%, #93abff0e);
-  box-shadow:
-    inset 0 1px 0 #ffffff3d,
-    0 18px 45px #02071730;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
-.glass::after {
-  content: "";
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(135deg, #ffffff70, #ffffff12 28%, transparent 52%, #b3dbff30 78%, #ffffff35);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
+/* ЦЕНТРАЛЬНАЯ КАРТОЧКА */
 
 .visual {
   position: relative;
-  min-height: 440px;
   display: grid;
   place-items: center;
-  perspective: 900px;
-  animation: rise 1s .3s both;
-}
-
-.aura {
-  position: absolute;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  background: conic-gradient(from 20deg, #5ddcff2e, #9f77ff54, #5ddcff14, #be9fff38);
-  filter: blur(35px);
-  animation: aura 7s ease-in-out infinite;
-}
-
-.orbit {
-  position: absolute;
-  width: 340px;
-  height: 340px;
-  border: 1px solid #c1daff2e;
-  border-radius: 50%;
-  transform: rotateX(68deg) rotate(-25deg);
-  animation: orbit 25s linear infinite;
-}
-
-.orbit::before,
-.orbit::after {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #b9f1ff;
-  box-shadow: 0 0 12px #b9f1ff;
-}
-
-.orbit::before {
-  top: 17%;
-  left: 17%;
-}
-
-.orbit::after {
-  right: 12%;
-  bottom: 20%;
-}
-
-.orbit.second {
-  width: 395px;
-  height: 395px;
-  border-style: dashed;
-  opacity: .4;
-  animation: orbitReverse 38s linear infinite;
+  min-height: 390px;
 }
 
 .core-card {
   position: relative;
-  width: min(100%, 390px);
-  min-height: 350px;
+  width: min(100%, 370px);
+  min-height: 335px;
+  padding: 23px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 24px;
   overflow: hidden;
-  border-radius: 32px;
-  transform: perspective(1100px) rotateX(var(--tilt-y, 3deg)) rotateY(var(--tilt-x, -6deg));
-  transition: transform .2s;
+  border: 1px solid #dceaff38;
+  border-radius: 29px;
+  background: linear-gradient(145deg, #273455, #151c39 75%);
+  box-shadow: 0 16px 40px #00000035;
+  animation: cardFloat 6s ease-in-out infinite;
+}
+
+@keyframes cardFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 .core-top,
@@ -598,205 +328,140 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .core-label {
   color: #c7d5f1;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: .17em;
+  letter-spacing: 1.4px;
 }
 
 .snow-tag {
   padding: 7px 10px;
   border: 1px solid #cbe4ff33;
-  border-radius: 999px;
+  border-radius: 30px;
   color: #ffe9c3;
-  background: #ffffff12;
-  font-size: 10px;
+  background: #ffffff0c;
+  font-size: 9px;
 }
 
 .emblem-zone {
   position: relative;
   display: grid;
   place-items: center;
-  padding: 31px 0 20px;
-}
-
-.emblem-halo {
-  position: absolute;
-  width: 195px;
-  height: 195px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #7cc8ff30, #9f7dff15 46%, transparent 70%);
-  animation: aura 5s ease-in-out infinite;
+  padding: 32px 0 22px;
 }
 
 .emblem-ring {
   position: absolute;
-  width: 180px;
-  height: 180px;
-  border: 1px solid #cde2ff66;
-  border-radius: 44px;
+  width: 168px;
+  height: 168px;
+  border: 1px solid #cde2ff55;
+  border-radius: 42px;
   transform: rotate(45deg);
-  animation: ring 18s linear infinite;
 }
 
 .emblem {
   position: relative;
-  width: 126px;
-  height: 126px;
+  width: 116px;
+  height: 116px;
   display: grid;
   place-items: center;
-  border: 1px solid #ffffffae;
-  border-radius: 39px;
+  border: 1px solid #ffffffaa;
+  border-radius: 35px;
   color: white;
-  font-size: 55px;
+  font-size: 52px;
   font-weight: 900;
-  background: radial-gradient(circle at 27% 17%, #fff, #d7edff 12%, #aaa9ff 38%, #7774ed 66%, #4db8d9);
-  box-shadow:
-    inset 0 2px 3px #ffffffeb,
-    inset 0 -8px 18px #2c378d40,
-    0 15px 40px #6f84ff55;
-  animation: emblemFloat 4.5s ease-in-out infinite;
+  background: linear-gradient(145deg, #e3f5ff, #aaa5ff 48%, #55bfdc);
+  box-shadow: inset 0 2px 3px #ffffffdd, 0 12px 28px #7778df55;
+  animation: emblemFloat 5s ease-in-out infinite;
+}
+
+@keyframes emblemFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
 }
 
 .emblem::after {
   content: "";
   position: absolute;
   inset: 8px;
-  border: 1px solid #ffffff5c;
-  border-radius: 31px;
-}
-
-.emblem .hat {
-  left: 50%;
-  top: -23px;
-  transform: translateX(-50%) rotate(-19deg) scale(1.16);
+  border: 1px solid #ffffff77;
+  border-radius: 28px;
 }
 
 .emblem-star {
   position: absolute;
-  color: #e8fbff;
+  color: #fff0bd;
   font-size: 18px;
-  text-shadow: 0 0 12px #b5f1ff;
-  animation: twinkle 2.4s infinite;
 }
 
 .emblem-star.one {
-  top: 18px;
-  right: 25px;
+  top: 16px;
+  right: 30px;
 }
 
 .emblem-star.two {
-  bottom: 28px;
-  left: 26px;
-  font-size: 12px;
+  bottom: 24px;
+  left: 28px;
+  font-size: 13px;
 }
 
 .core-title {
   text-align: center;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 850;
-  letter-spacing: -.04em;
 }
 
 .core-subtitle {
   margin-top: 7px;
   color: #b6c1df;
   text-align: center;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .core-bottom {
-  padding-top: 17px;
+  padding-top: 15px;
   border-top: 1px solid #e9efff21;
   color: #aebbd8;
-  font-size: 10px;
+  font-size: 9px;
 }
 
-.chip,
-.gift {
+.floating-decoration {
   position: absolute;
-  z-index: 7;
+  z-index: 2;
+  padding: 10px 13px;
   border: 1px solid #e1edff38;
-  border-radius: 16px;
+  border-radius: 14px;
   color: #e8f4ff;
-  background: #141d3a;
-  box-shadow: 0 8px 18px #00000028;
-}
-
-.chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 14px;
+  background: #18213f;
+  box-shadow: 0 7px 18px #00000030;
   font-size: 11px;
-  font-weight: 750;
-  animation: chipFloat 5s ease-in-out infinite;
+  animation: decorationFloat 5s ease-in-out infinite;
 }
 
-.chip b {
-  color: var(--ice);
+.floating-decoration.left {
+  left: -12px;
+  bottom: 65px;
 }
 
-.chip.left {
-  left: -20px;
-  bottom: 76px;
-}
-
-.chip.right {
+.floating-decoration.right {
   right: -12px;
-  top: 75px;
+  top: 65px;
   animation-delay: -2s;
 }
 
-.gift {
-  width: 49px;
-  height: 49px;
-  display: grid;
-  place-items: center;
-  border-radius: 16px;
-  font-size: 25px;
-  animation: giftFloat 5s ease-in-out infinite;
+@keyframes decorationFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
-.gift.one {
-  right: 2px;
-  bottom: 25px;
-}
-
-.gift.two {
-  left: 3px;
-  top: 42px;
-  width: 42px;
-  height: 42px;
-  font-size: 20px;
-  animation-delay: -2s;
-}
-
-.sparkle {
-  position: absolute;
-  color: #fff0bd;
-  text-shadow: 0 0 12px #ffe8a5;
-  animation: twinkle 2.5s infinite;
-}
-
-.sparkle.one {
-  left: 13%;
-  top: 19%;
-}
-
-.sparkle.two {
-  right: 12%;
-  bottom: 18%;
-}
-
-/* ИНФОРМАЦИЯ */
+/* ОБЩИЕ СЕКЦИИ */
 
 .section-heading {
-  margin: 75px auto 23px;
+  margin: 58px auto 22px;
   text-align: center;
 }
 
@@ -804,30 +469,27 @@ h1 {
   color: #aeeaff;
   font-size: 10px;
   font-weight: 850;
-  letter-spacing: .2em;
+  letter-spacing: 2px;
 }
 
 .section-heading h2 {
-  margin: 10px 0 0;
-  font-size: clamp(25px, 3.8vw, 36px);
-  letter-spacing: -.055em;
+  margin: 9px 0 0;
+  font-size: clamp(25px, 3.5vw, 35px);
+  letter-spacing: -1px;
 }
 
 .features {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 13px;
 }
 
 .feature {
-  min-height: 150px;
-  padding: 21px;
-  border-radius: 23px;
-  transition: transform .25s;
-}
-
-.feature:hover {
-  transform: translateY(-4px);
+  min-height: 145px;
+  padding: 19px;
+  border: 1px solid #dceaff20;
+  border-radius: 20px;
+  background: #151c35;
 }
 
 .feature-icon {
@@ -835,11 +497,11 @@ h1 {
   height: 39px;
   display: grid;
   place-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 13px;
   border: 1px solid #d8e6ff33;
-  border-radius: 14px;
+  border-radius: 13px;
   color: #c9f1ff;
-  background: linear-gradient(145deg, #b4d5ff30, #9071ff20);
+  background: #333d6555;
   font-size: 18px;
 }
 
@@ -855,18 +517,108 @@ h1 {
   line-height: 1.65;
 }
 
+/* РАЗДЕЛ AUTO */
+
+.auto-section {
+  position: relative;
+  margin-top: 22px;
+  padding: 26px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  border: 1px solid #9d9bff60;
+  border-radius: 25px;
+  background:
+    linear-gradient(115deg, #222b50, #252047 55%, #172d49);
+  box-shadow: 0 10px 28px #05081840;
+}
+
+.auto-section::before {
+  content: "AUTO";
+  position: absolute;
+  right: 20%;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ffffff06;
+  font-size: 100px;
+  font-weight: 900;
+  letter-spacing: -7px;
+  pointer-events: none;
+}
+
+.auto-content {
+  position: relative;
+  z-index: 1;
+}
+
+.auto-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid #a9eaff42;
+  border-radius: 30px;
+  color: #c9f5ff;
+  background: #ffffff0c;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.3px;
+}
+
+.auto-title {
+  margin: 13px 0 8px;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.auto-description {
+  max-width: 540px;
+  margin: 0;
+  color: #bdc9e2;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.auto-button {
+  position: relative;
+  z-index: 1;
+  min-height: 54px;
+  padding: 0 23px;
+  border: 1px solid #ffffff75;
+  border-radius: 15px;
+  color: white;
+  background: linear-gradient(110deg, #8e87f5, #5d9fe1);
+  box-shadow: 0 8px 20px #11112e55;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: transform .2s, filter .2s;
+}
+
+.auto-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+/* ИНСТРУКЦИЯ */
+
 .steps {
   display: grid;
   grid-template-columns: .8fr 1.2fr;
-  gap: 25px;
+  gap: 22px;
   align-items: center;
   margin-top: 18px;
-  padding: 25px;
-  border-radius: 26px;
+  padding: 24px;
+  border: 1px solid #dceaff20;
+  border-radius: 23px;
+  background: #151c35;
 }
 
 .steps-title {
-  font-size: 21px;
+  margin-top: 7px;
+  font-size: 20px;
   font-weight: 850;
 }
 
@@ -880,14 +632,14 @@ h1 {
 .steps-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
+  gap: 8px;
 }
 
 .step {
   padding: 12px;
   border: 1px solid #e2ebff1f;
-  border-radius: 16px;
-  background: #050a1a38;
+  border-radius: 15px;
+  background: #080e21;
 }
 
 .step-number {
@@ -910,31 +662,34 @@ h1 {
   line-height: 1.5;
 }
 
+/* НОВОГОДНИЙ БЛОК */
+
 .holiday {
   display: flex;
   align-items: center;
-  gap: 17px;
-  margin-top: 20px;
-  padding: 20px;
-  border-radius: 23px;
+  gap: 15px;
+  margin-top: 19px;
+  padding: 19px;
+  border: 1px solid #e7d2a32c;
+  border-radius: 21px;
+  background: linear-gradient(110deg, #292542, #17233c);
 }
 
 .holiday-icon {
-  width: 49px;
-  height: 49px;
+  width: 47px;
+  height: 47px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border: 1px solid #ffffff33;
-  border-radius: 16px;
-  background: #ffffff17;
-  font-size: 25px;
+  border-radius: 15px;
+  background: #ffffff12;
+  font-size: 24px;
 }
 
 .holiday-copy strong {
   display: block;
-  margin-top: 5px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .holiday-copy p {
@@ -947,20 +702,19 @@ h1 {
 .holiday-stars {
   margin-left: auto;
   color: #ffe4a3;
-  font-size: 19px;
-  animation: twinkle 3s infinite;
+  font-size: 18px;
   white-space: nowrap;
 }
 
 footer {
-  padding: 24px 0 30px;
+  padding: 23px 0 28px;
   border-top: 1px solid #e2ebff17;
   color: #7f89a6;
   text-align: center;
   font-size: 11px;
 }
 
-/* ОКНО ПОДКЛЮЧЕНИЯ */
+/* ОКНО ПОДПИСКИ */
 
 .backdrop {
   position: fixed;
@@ -969,10 +723,8 @@ footer {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: #040712d9;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  padding: 17px;
+  background: #040712e8;
 }
 
 .backdrop.open {
@@ -983,58 +735,85 @@ footer {
 .modal {
   position: relative;
   width: min(470px, 100%);
-  padding: 27px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
   border: 1px solid #ffffff38;
-  border-radius: 27px;
-  background: linear-gradient(145deg, #2a3156, #10132b);
-  box-shadow: inset 0 1px #ffffff47, 0 20px 50px #0008;
-  animation: modalPop .25s ease-out;
+  border-radius: 25px;
+  background: linear-gradient(145deg, #283153, #11162e);
+  box-shadow: 0 20px 55px #0009;
+  animation: modalPop .22s ease-out;
 }
 
 .close {
   position: absolute;
-  top: 15px;
-  right: 15px;
-  width: 37px;
-  height: 37px;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
   border: 1px solid #ffffff29;
-  border-radius: 13px;
+  border-radius: 12px;
   color: #e1e9ff;
   background: #ffffff14;
   font-size: 21px;
 }
 
 .modal-icon {
-  width: 52px;
-  height: 52px;
+  width: 50px;
+  height: 50px;
   display: grid;
   place-items: center;
   border: 1px solid #ffffff80;
-  border-radius: 17px;
+  border-radius: 16px;
   background: linear-gradient(145deg, #def4ff, #a6a4ff 48%, #63cce8);
   font-size: 23px;
 }
 
 .modal h2 {
-  margin: 19px 0 8px;
-  font-size: 25px;
+  margin: 17px 0 8px;
+  font-size: 24px;
 }
 
-.modal p {
+.modal-description {
   margin: 0;
   color: #bdc9e2;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
-.link-box {
-  margin: 21px 0 13px;
+/* ПРЕДУПРЕЖДЕНИЕ AUTO */
+
+.auto-warning {
+  display: none;
+  margin-top: 17px;
   padding: 14px;
-  border: 1px solid #d7e5ff2e;
+  border: 1px solid #ffcf7a55;
   border-radius: 15px;
-  color: #d9e8ff;
-  background: #0508166b;
+  color: #ffe6b7;
+  background: #5d401e35;
   font-size: 12px;
+  line-height: 1.65;
+}
+
+.auto-warning strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #ffd98d;
+  font-size: 13px;
+}
+
+.auto-warning.visible {
+  display: block;
+}
+
+.link-box {
+  margin: 18px 0 12px;
+  padding: 13px;
+  border: 1px solid #d7e5ff2e;
+  border-radius: 14px;
+  color: #d9e8ff;
+  background: #05081680;
+  font-size: 11px;
   line-height: 1.65;
   overflow-wrap: anywhere;
   user-select: all;
@@ -1042,12 +821,11 @@ footer {
 
 .copy-btn {
   width: 100%;
-  min-height: 54px;
+  min-height: 52px;
   border: 1px solid #ffffff66;
-  border-radius: 16px;
+  border-radius: 15px;
   color: white;
   background: linear-gradient(110deg, #b2a1ff, #7e8dff 55%, #58c5e1);
-  box-shadow: inset 0 1px #ffffff8c, 0 8px 22px #6a7af033;
   font-weight: 850;
 }
 
@@ -1056,26 +834,26 @@ footer {
 }
 
 .hint {
-  margin-top: 12px !important;
-  color: #929fbd !important;
+  margin: 11px 0 0;
+  color: #929fbd;
   text-align: center;
-  font-size: 11px !important;
+  font-size: 10px;
 }
 
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 25px;
+  bottom: 22px;
   z-index: 40;
-  transform: translate(-50%, 15px);
+  transform: translate(-50%, 12px);
   opacity: 0;
   pointer-events: none;
-  padding: 12px 17px;
+  padding: 12px 16px;
   border: 1px solid #adf5e23d;
-  border-radius: 14px;
+  border-radius: 13px;
   color: #d3fff2;
   background: #123734;
-  font-size: 13px;
+  font-size: 12px;
   transition: opacity .2s, transform .2s;
   white-space: nowrap;
 }
@@ -1085,116 +863,28 @@ footer {
   opacity: 1;
 }
 
-/* ПОЯВЛЕНИЕ БЛОКОВ */
-
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity .55s, transform .55s;
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* АНИМАЦИИ */
-
-@keyframes aurora1 {
-  to { transform: translate(20%, 23%) rotate(9deg) scale(1.18); }
-}
-
-@keyframes aurora2 {
-  to { transform: translate(-24%, 22%) rotate(-11deg) scale(1.2); }
-}
-
-@keyframes aurora3 {
-  to { transform: translate(8%, -18%) rotate(-8deg) scale(1.22); }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-18px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: .55; transform: scale(.9); }
-  50% { opacity: 1; transform: scale(1.12); }
-}
-
-@keyframes gradient {
-  0%, 100% { background-position: 0 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes shine {
-  0%, 35% { left: -50%; }
-  75%, 100% { left: 125%; }
-}
-
-@keyframes logoFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-
-@keyframes aura {
-  0%, 100% { opacity: .5; transform: scale(.9); }
-  50% { opacity: .9; transform: scale(1.08); }
-}
-
-@keyframes orbit {
-  to { transform: rotateX(68deg) rotate(335deg); }
-}
-
-@keyframes orbitReverse {
-  to { transform: rotateX(72deg) rotate(-326deg); }
-}
-
-@keyframes ring {
-  to { transform: rotate(405deg); }
-}
-
-@keyframes emblemFloat {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-6px) rotate(3deg); }
-}
-
-@keyframes chipFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
-@keyframes giftFloat {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -6px; }
-}
-
-@keyframes bulb {
-  0% { opacity: .55; transform: scale(.85); }
-  100% { opacity: 1; transform: scale(1.12); }
-}
-
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
 @keyframes modalPop {
-  from { opacity: 0; transform: translateY(10px) scale(.98); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* ПЛАНШЕТЫ */
+/* ТЕЛЕФОНЫ */
 
-@media (max-width: 900px) {
+@media (max-width: 850px) {
   .hero {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 12px;
     text-align: center;
   }
 
@@ -1211,56 +901,17 @@ footer {
   }
 
   .visual {
-    min-height: 410px;
+    min-height: 370px;
   }
 }
 
-/* ТЕЛЕФОНЫ — ОБЛЕГЧЁННЫЙ РЕЖИМ */
-
-@media (max-width: 760px), (pointer: coarse) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  body {
-    background:
-      radial-gradient(ellipse at 50% -10%, rgba(116,105,235,.19), transparent 48%),
-      linear-gradient(145deg, #080a18, #11162e 53%, #080b19);
-  }
-
-  body::before {
-    display: none;
-  }
-
-  .aurora,
-  .ambient,
-  #snow {
-    display: none !important;
-  }
-
-  /* Убираем дорогие эффекты */
-
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-
-  .glass {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background: linear-gradient(145deg, #202b50, #151c39);
-    box-shadow: 0 7px 22px #00000020;
-  }
-
-  .glass::after {
-    display: none;
+@media (max-width: 650px) {
+  .shell {
+    width: calc(100% - 26px);
   }
 
   .topbar {
-    height: 73px;
+    min-height: 69px;
   }
 
   .top-right .pill:first-child {
@@ -1268,164 +919,78 @@ footer {
   }
 
   .pill {
-    padding: 8px 10px;
-  }
-
-  .new-year {
+    padding: 8px 9px;
     font-size: 9px;
   }
 
   .garland {
-    height: 30px;
-  }
-
-  .garland circle {
-    animation: none !important;
+    height: 27px;
   }
 
   main {
-    padding: 44px 0;
-  }
-
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 15px;
-    text-align: center;
-  }
-
-  .hero-copy {
-    padding: 5px 0;
+    padding: 38px 0;
   }
 
   h1 {
-    font-size: clamp(42px, 10vw, 65px);
-  }
-
-  .gradient-text {
-    background-size: auto;
+    font-size: clamp(39px, 10vw, 59px);
+    letter-spacing: -2px;
   }
 
   .subtitle {
-    font-size: 15px;
-    line-height: 1.65;
-  }
-
-  .actions {
-    justify-content: center;
-    margin-top: 23px;
-  }
-
-  .main-btn {
-    min-height: 54px;
-    padding: 0 21px;
-    box-shadow: 0 7px 20px #716fff25;
-  }
-
-  .main-btn::before {
-    display: none;
-  }
-
-  .countdown {
-    margin-top: 17px;
-    padding: 12px 14px;
-    background: #17203c;
+    font-size: 14px;
   }
 
   .visual {
-    min-height: 355px;
-    perspective: none;
-    animation: none;
+    min-height: 340px;
   }
 
   .core-card {
-    width: min(100%, 350px);
-    min-height: 320px;
+    max-width: 340px;
+    min-height: 310px;
     padding: 19px;
-    transform: none !important;
-    background: linear-gradient(145deg, #263255, #171d3a);
-  }
-
-  .orbit {
-    width: 285px;
-    height: 285px;
-    animation: none !important;
-  }
-
-  .orbit.second {
-    width: 325px;
-    height: 325px;
-    animation: none !important;
-  }
-
-  .aura,
-  .emblem-halo {
-    display: none;
+    animation: none;
   }
 
   .emblem-ring {
-    width: 155px;
-    height: 155px;
-    animation: none !important;
+    width: 150px;
+    height: 150px;
   }
 
   .emblem {
-    width: 108px;
-    height: 108px;
-    border-radius: 33px;
-    font-size: 47px;
-    animation: none !important;
+    width: 105px;
+    height: 105px;
+    font-size: 46px;
+    animation: none;
   }
 
-  .chip {
-    padding: 9px 10px;
-    font-size: 10px;
-    animation: none !important;
+  .floating-decoration {
+    animation: none;
+    padding: 8px 9px;
+    font-size: 9px;
   }
 
-  .chip.left {
+  .floating-decoration.left {
     left: -2px;
     bottom: 35px;
   }
 
-  .chip.right {
+  .floating-decoration.right {
     right: -2px;
-    top: 25px;
-  }
-
-  .gift {
-    width: 42px;
-    height: 42px;
-    font-size: 21px;
-    animation: none !important;
-  }
-
-  .gift.two {
-    width: 36px;
-    height: 36px;
-    font-size: 17px;
-  }
-
-  .sparkle,
-  .emblem-star {
-    animation: none !important;
-  }
-
-  .section-heading {
-    margin: 48px auto 20px;
+    top: 22px;
   }
 
   .features {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 9px;
   }
 
   .feature {
     min-height: 0;
     display: grid;
     grid-template-columns: 40px 1fr;
-    column-gap: 12px;
+    column-gap: 11px;
     align-items: center;
-    padding: 15px;
+    padding: 14px;
   }
 
   .feature-icon {
@@ -1437,10 +1002,29 @@ footer {
     margin-top: 4px;
   }
 
+  .auto-section {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 19px;
+  }
+
+  .auto-section::before {
+    right: 7%;
+    font-size: 76px;
+  }
+
+  .auto-title {
+    font-size: 24px;
+  }
+
+  .auto-button {
+    width: 100%;
+  }
+
   .steps {
     grid-template-columns: 1fr;
     gap: 15px;
-    padding: 17px;
+    padding: 16px;
   }
 
   .steps-list {
@@ -1448,7 +1032,7 @@ footer {
   }
 
   .step {
-    padding: 10px 7px;
+    padding: 9px 6px;
   }
 
   .step strong {
@@ -1460,14 +1044,14 @@ footer {
   }
 
   .holiday {
-    padding: 15px;
+    padding: 14px;
     gap: 10px;
   }
 
   .holiday-icon {
     width: 40px;
     height: 40px;
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .holiday-copy strong {
@@ -1479,125 +1063,44 @@ footer {
   }
 
   .holiday-stars {
-    font-size: 13px;
+    font-size: 12px;
   }
 
-  .countdown-units {
-    gap: 8px;
-  }
-
-  .countdown-units strong {
-    font-size: 19px;
-  }
-
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .backdrop {
-    padding: 12px;
-    background: #040712ed;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+  .flake:nth-child(n+9) {
+    display: none;
   }
 
   .modal {
-    width: 100%;
-    max-width: 450px;
-    padding: 24px 19px;
-    background: #171d3a;
-    box-shadow: 0 15px 40px #0008;
-    animation: none;
-  }
-
-  .modal h2 {
-    font-size: 23px;
-  }
-
-  .copy-btn {
-    min-height: 52px;
-  }
-
-  footer {
-    padding-bottom: 24px;
+    padding: 22px 18px;
+    max-height: 92vh;
   }
 }
 
 @media (max-width: 390px) {
-  .shell {
-    width: calc(100% - 24px);
-  }
-
   .brand {
     gap: 8px;
-    font-size: 12px;
   }
 
   .brand-mark {
-    width: 36px;
-    height: 36px;
+    width: 37px;
+    height: 37px;
   }
 
-  .new-year {
+  .brand-name {
+    font-size: 12px;
+  }
+
+  .brand-sub {
     font-size: 8px;
-    gap: 5px;
   }
 
-  .visual {
-    min-height: 335px;
-  }
-
-  .countdown {
-    padding: 11px 12px;
-  }
-
-  .countdown-units {
-    gap: 6px;
-  }
-
-  .countdown-units div {
-    min-width: 28px;
-  }
-
-  .countdown-units strong {
-    font-size: 17px;
+  .pill.new-year {
+    font-size: 8px;
   }
 
   .holiday-stars {
     display: none;
   }
-
-  .core-label {
-    font-size: 9px;
-  }
-
-  .snow-tag {
-    font-size: 9px;
-  }
-}
-
-/* СЛАБЫЕ УСТРОЙСТВА И ЭКОНОМИЯ РЕСУРСОВ */
-
-body.lite-mode .aurora,
-body.lite-mode .ambient,
-body.lite-mode #snow {
-  display: none !important;
-}
-
-body.lite-mode .glass {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  background: linear-gradient(145deg, #202b50, #151c39);
-}
-
-body.lite-mode .glass::after {
-  display: none;
-}
-
-body.lite-mode .reveal {
-  opacity: 1;
-  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1609,38 +1112,38 @@ body.lite-mode .reveal {
     scroll-behavior: auto !important;
   }
 
-  .aurora,
-  #snow,
-  .ambient {
-    display: none !important;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
+  .snow {
+    display: none;
   }
 }
 </style>
 </head>
 
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="ambient" aria-hidden="true"></div>
-<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- СНЕГ -->
+<div class="snow" aria-hidden="true">
+  <span class="flake" style="--x:5%;--size:12px;--duration:13s;--delay:-4s">❄</span>
+  <span class="flake" style="--x:14%;--size:9px;--duration:17s;--delay:-10s">•</span>
+  <span class="flake" style="--x:24%;--size:13px;--duration:15s;--delay:-7s">❄</span>
+  <span class="flake" style="--x:35%;--size:8px;--duration:19s;--delay:-13s">•</span>
+  <span class="flake" style="--x:45%;--size:11px;--duration:14s;--delay:-2s">❄</span>
+  <span class="flake" style="--x:55%;--size:9px;--duration:18s;--delay:-11s">•</span>
+  <span class="flake" style="--x:65%;--size:13px;--duration:16s;--delay:-6s">❄</span>
+  <span class="flake" style="--x:75%;--size:8px;--duration:20s;--delay:-15s">•</span>
+  <span class="flake" style="--x:85%;--size:12px;--duration:15s;--delay:-8s">❄</span>
+  <span class="flake" style="--x:94%;--size:9px;--duration:18s;--delay:-3s">•</span>
+</div>
 
 <div class="shell">
 
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark">
-      <span class="hat" aria-hidden="true"><b></b></span>
-      N
-    </span>
-
-    <span>
-      <span class="brand-name">NOVA VPN</span>
-      <span class="brand-sub">WINTER EXPERIENCE</span>
-    </span>
+    <div class="brand-mark">N</div>
+    <div>
+      <div class="brand-name">NOVA VPN</div>
+      <div class="brand-sub">WINTER EXPERIENCE</div>
+    </div>
   </div>
 
   <div class="top-right">
@@ -1650,7 +1153,7 @@ body.lite-mode .reveal {
     </div>
 
     <div class="pill new-year">
-      <span>✧</span> NEW YEAR 2027 <span>✦</span>
+      ✧ NEW YEAR 2027 ✦
     </div>
   </div>
 </header>
@@ -1679,123 +1182,114 @@ body.lite-mode .reveal {
 
 <section class="hero">
 
-<div class="hero-copy">
-  <div class="eyebrow">
-    <span>✦</span> НОВОГОДНЯЯ НОЧЬ · 2027 <span>✧</span>
-  </div>
+  <div class="hero-copy">
+    <div class="eyebrow">✦ НОВОГОДНЯЯ НОЧЬ · 2027 ✦</div>
 
-  <h1>
-    Поймай свой<br>
-    <span class="gradient-text">новогодний поток.</span>
-  </h1>
+    <h1>
+      Поймай свой<br>
+      <span class="gradient-text">новогодний поток.</span>
+    </h1>
 
-  <p class="subtitle">
-    Подключи подписку NOVA VPN за пару нажатий.
-    Скопируй ссылку и добавь её в своё VPN-приложение —
-    всё просто и без лишних действий.
-  </p>
+    <p class="subtitle">
+      Подключи подписку NOVA VPN за пару нажатий.
+      Скопируй ссылку и добавь её в своё VPN-приложение —
+      всё просто и без лишних действий.
+    </p>
 
-  <div class="actions">
-    <button class="main-btn" id="openModal">
-      Подключить подписку <span class="arrow">↗</span>
-    </button>
-    <span class="micro-note">❄ Всего пара нажатий</span>
-  </div>
-
-  <div class="countdown">
-    <div class="countdown-caption">
-      ✦ ДО НОВОГО ГОДА
-      <span class="countdown-year" id="countdownYear">2027</span>
-    </div>
-
-    <div class="countdown-units">
-      <div><strong id="cdDays">00</strong><span>дней</span></div>
-      <i>:</i>
-      <div><strong id="cdHours">00</strong><span>часов</span></div>
-      <i>:</i>
-      <div><strong id="cdMinutes">00</strong><span>минут</span></div>
-      <i>:</i>
-      <div><strong id="cdSeconds">00</strong><span>секунд</span></div>
+    <div class="actions">
+      <button class="main-btn" id="openStandard">
+        Подключить подписку <span class="arrow">↗</span>
+      </button>
+      <span class="micro-note">❄ Всего пара нажатий</span>
     </div>
   </div>
-</div>
 
-<div class="visual">
-  <div class="aura"></div>
-  <div class="orbit"></div>
-  <div class="orbit second"></div>
+  <div class="visual">
+    <div class="floating-decoration left">✧ Liquid Glass</div>
+    <div class="floating-decoration right">❄ Winter mode</div>
 
-  <div class="core-card glass">
-    <div class="core-top">
-      <span class="core-label">NOVA · CONNECTION HUB</span>
-      <span class="snow-tag">✦ NEW YEAR 2027</span>
-    </div>
-
-    <div>
-      <div class="emblem-zone">
-        <div class="emblem-halo"></div>
-        <div class="emblem-ring"></div>
-
-        <div class="emblem">
-          <span class="hat" aria-hidden="true"><b></b></span>
-          N
-        </div>
-
-        <span class="emblem-star one">✦</span>
-        <span class="emblem-star two">✧</span>
+    <div class="core-card">
+      <div class="core-top">
+        <span class="core-label">NOVA · CONNECTION HUB</span>
+        <span class="snow-tag">✦ NEW YEAR 2027</span>
       </div>
 
-      <div class="core-title">Твоя связь. Твои правила.</div>
-      <div class="core-subtitle">NOVA VPN — подключение в твоём ритме</div>
-    </div>
+      <div>
+        <div class="emblem-zone">
+          <div class="emblem-ring"></div>
+          <div class="emblem">N</div>
+          <span class="emblem-star one">✦</span>
+          <span class="emblem-star two">✧</span>
+        </div>
 
-    <div class="core-bottom">
-      <span>DESIGNED FOR YOUR CONNECTION</span>
-      <strong>❄ NOVA</strong>
+        <div class="core-title">Твоя связь. Твои правила.</div>
+        <div class="core-subtitle">NOVA VPN — подключение в твоём ритме</div>
+      </div>
+
+      <div class="core-bottom">
+        <span>DESIGNED FOR YOUR CONNECTION</span>
+        <strong>❄ NOVA</strong>
+      </div>
     </div>
   </div>
-
-  <div class="chip left"><b>✧</b> Liquid Glass UI</div>
-  <div class="chip right"><b>❄</b> Winter mode</div>
-  <div class="gift one">🎁</div>
-  <div class="gift two">🔔</div>
-  <div class="sparkle one">✦</div>
-  <div class="sparkle two">✧</div>
-</div>
 
 </section>
 
-<div class="section-heading reveal">
+<div class="section-heading">
   <div class="kicker">NOVA EXPERIENCE</div>
   <h2>Всё нужное — под рукой</h2>
 </div>
 
 <section class="features">
-  <article class="feature glass reveal">
+
+  <article class="feature">
     <div class="feature-icon">⌁</div>
     <strong>Быстрый старт</strong>
     <p>Открой окно подключения и скопируй ссылку одним нажатием.</p>
   </article>
 
-  <article class="feature glass reveal">
+  <article class="feature">
     <div class="feature-icon">◇</div>
     <strong>Просто и понятно</strong>
     <p>Никаких сложных форм — только нужная ссылка подписки.</p>
   </article>
 
-  <article class="feature glass reveal">
+  <article class="feature">
     <div class="feature-icon">↗</div>
     <strong>Для твоего приложения</strong>
     <p>Вставь скопированную ссылку в VPN-приложение, которое поддерживает подписки.</p>
   </article>
+
 </section>
 
-<section class="steps glass reveal">
+<!-- НОВЫЙ РАЗДЕЛ AUTO -->
+
+<section class="auto-section">
+
+  <div class="auto-content">
+    <div class="auto-badge">✦ NOVA SPECIAL · AUTO</div>
+
+    <h2 class="auto-title">NOVA VPN AUTO</h2>
+
+    <p class="auto-description">
+      Автоматическая подписка NOVA VPN.
+      Нажми кнопку подключения, скопируй специальную ссылку
+      и добавь её в своё VPN-приложение.
+    </p>
+  </div>
+
+  <button class="auto-button" id="openAuto">
+    Подключить AUTO ↗
+  </button>
+
+</section>
+
+<section class="steps">
   <div>
     <div class="kicker">ТРИ ПРОСТЫХ ШАГА</div>
     <div class="steps-title">Подключение без путаницы</div>
     <div class="steps-desc">
-      Скопируй адрес подписки на сайте, а затем добавь его
+      Скопируй адрес подписки, а затем добавь его
       в настройках своего VPN-приложения.
     </div>
   </div>
@@ -1821,9 +1315,8 @@ body.lite-mode .reveal {
   </div>
 </section>
 
-<section class="holiday glass reveal">
+<section class="holiday">
   <div class="holiday-icon">🎄</div>
-
   <div class="holiday-copy">
     <strong>Пусть новый год будет ярче!</strong>
     <p>
@@ -1831,35 +1324,42 @@ body.lite-mode .reveal {
       С наступающим 2027 годом!
     </p>
   </div>
-
   <div class="holiday-stars">✦ ✧ ✦</div>
 </section>
 
 </main>
 
 <footer>
-  © <span id="year"></span> NOVA VPN · NEW YEAR EXPERIENCE · ✦ 2027
+  © 2027 NOVA VPN · NEW YEAR EXPERIENCE · ✦
 </footer>
 
 </div>
 
-<!-- ОКНО ПОДПИСКИ -->
+<!-- ОБЩЕЕ ОКНО ПОДПИСКИ -->
 
 <div class="backdrop" id="backdrop"
      role="dialog" aria-modal="true"
      aria-labelledby="modalTitle" aria-hidden="true">
 
   <div class="modal">
+
     <button class="close" id="closeModal" aria-label="Закрыть">×</button>
 
     <div class="modal-icon">✧</div>
 
     <h2 id="modalTitle">Подключение NOVA VPN</h2>
 
-    <p>
+    <p class="modal-description" id="modalDescription">
       Скопируй ссылку подписки, затем добавь её
       в своё VPN-приложение.
     </p>
+
+    <div class="auto-warning" id="autoWarning">
+      <strong>⚠ ВНИМАНИЕ!</strong>
+      Если приложение показывает н/д или сообщение
+      «сервер не отвечает», не обращайте внимания.
+      Подписка должна работать.
+    </div>
 
     <div class="link-box" id="linkBox"></div>
 
@@ -1867,7 +1367,8 @@ body.lite-mode .reveal {
       Скопировать ссылку
     </button>
 
-    <p class="hint">Адрес будет скопирован в буфер обмена.</p>
+    <p class="hint">Ссылка будет скопирована в буфер обмена.</p>
+
   </div>
 </div>
 
@@ -1879,380 +1380,77 @@ body.lite-mode .reveal {
 (() => {
   'use strict';
 
-  const SUBSCRIPTION_URL =
-    'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/Real%20nova%20vpn';
+  /* ССЫЛКИ ПОДПИСОК */
+
+  const SUBSCRIPTIONS = {
+    standard:
+      'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/Real%20nova%20vpn',
+
+    auto:
+      'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/%F0%9F%8E%84NOVA%20VPN%20AUTO%E2%9D%84%EF%B8%8F%22%2C'
+  };
 
   const $ = id => document.getElementById(id);
 
   const backdrop = $('backdrop');
-  const openButton = $('openModal');
+  const openStandard = $('openStandard');
+  const openAuto = $('openAuto');
   const closeButton = $('closeModal');
   const copyButton = $('copyButton');
+  const linkBox = $('linkBox');
+  const autoWarning = $('autoWarning');
   const toast = $('toast');
-  const canvas = $('snow');
 
-  const reducedMotion =
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const touchDevice =
-    window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-
-  const connection = navigator.connection;
-
-  const saveData = !!(connection && connection.saveData);
-
-  const weakDevice =
-    (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
-    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
-
-  const liteMode = touchDevice || saveData || weakDevice;
-
-  if (liteMode) {
-    document.body.classList.add('lite-mode');
-  }
-
+  let currentType = 'standard';
   let toastTimer = null;
-  let countdownTimer = null;
+  let copyResetTimer = null;
 
-  $('year').textContent = new Date().getFullYear();
-  $('linkBox').textContent = SUBSCRIPTION_URL;
+  /* ОТКРЫТИЕ ОКНА */
 
-  /* ОБРАТНЫЙ ОТСЧЁТ */
+  function openModal(type) {
+    currentType = type;
 
-  function updateCountdown() {
-    const now = new Date();
+    const isAuto = type === 'auto';
 
-    const target = new Date(
-      now.getFullYear() + 1,
-      0, 1, 0, 0, 0
-    );
+    $('modalTitle').textContent = isAuto
+      ? 'Подключение NOVA VPN AUTO'
+      : 'Подключение NOVA VPN';
 
-    let diff = Math.max(0, target - now);
+    $('modalDescription').textContent = isAuto
+      ? 'Скопируй специальную AUTO-ссылку и добавь её в своё VPN-приложение.'
+      : 'Скопируй ссылку подписки, затем добавь её в своё VPN-приложение.';
 
-    const days = Math.floor(diff / 86400000);
-    diff %= 86400000;
+    linkBox.textContent = SUBSCRIPTIONS[type];
 
-    const hours = Math.floor(diff / 3600000);
-    diff %= 3600000;
+    autoWarning.classList.toggle('visible', isAuto);
 
-    const minutes = Math.floor(diff / 60000);
-    const seconds = Math.floor(diff / 1000) % 60;
+    copyButton.textContent = isAuto
+      ? 'Скопировать AUTO-ссылку'
+      : 'Скопировать ссылку';
 
-    const put = (id, value) => {
-      $(id).textContent = String(value).padStart(2, '0');
-    };
+    copyButton.classList.remove('copied');
 
-    put('cdDays', days);
-    put('cdHours', hours);
-    put('cdMinutes', minutes);
-    put('cdSeconds', seconds);
+    backdrop.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
 
-    $('countdownYear').textContent = target.getFullYear();
+    document.body.style.overflow = 'hidden';
+
+    closeButton.focus();
   }
 
-  function startCountdown() {
-    if (countdownTimer !== null) return;
+  /* ЗАКРЫТИЕ ОКНА */
 
-    updateCountdown();
+  function closeModal() {
+    backdrop.classList.remove('open');
+    backdrop.setAttribute('aria-hidden', 'true');
 
-    countdownTimer = window.setInterval(
-      updateCountdown,
-      1000
-    );
-  }
+    document.body.style.overflow = '';
 
-  function stopCountdown() {
-    if (countdownTimer === null) return;
-
-    clearInterval(countdownTimer);
-    countdownTimer = null;
-  }
-
-  startCountdown();
-
-  /* СНЕГОПАД ТОЛЬКО НА ПК И НЕСЛАБЫХ УСТРОЙСТВАХ */
-
-  if (
-    !liteMode &&
-    !reducedMotion &&
-    canvas
-  ) {
-    const ctx = canvas.getContext('2d', {
-      alpha: true
-    });
-
-    if (ctx) {
-      let width = 0;
-      let height = 0;
-      let ratio = 1;
-      let frame = 0;
-      let running = false;
-      let lastDraw = 0;
-      let resizeTimer = null;
-
-      const flakes = [];
-      const frameInterval = 1000 / 30;
-
-      function makeFlake(initial = false) {
-        return {
-          x: Math.random() * width,
-          y: initial ? Math.random() * height : -10,
-          radius: .8 + Math.random() * 1.3,
-          speed: .4 + Math.random() * .8,
-          drift: .15 + Math.random() * .45,
-          phase: Math.random() * Math.PI * 2,
-          phaseSpeed: .007 + Math.random() * .01,
-          alpha: .25 + Math.random() * .4
-        };
-      }
-
-      function resizeSnow() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-
-        ratio = Math.min(
-          window.devicePixelRatio || 1,
-          1.25
-        );
-
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
-
-        canvas.style.width = width + 'px';
-        canvas.style.height = height + 'px';
-
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-        const count = Math.min(
-          42,
-          Math.max(16, Math.round(width / 30))
-        );
-
-        while (flakes.length < count) {
-          flakes.push(makeFlake(true));
-        }
-
-        while (flakes.length > count) {
-          flakes.pop();
-        }
-      }
-
-      function drawSnow(timestamp) {
-        if (!running) return;
-
-        if (timestamp - lastDraw < frameInterval) {
-          frame = requestAnimationFrame(drawSnow);
-          return;
-        }
-
-        lastDraw = timestamp;
-
-        ctx.clearRect(0, 0, width, height);
-
-        ctx.fillStyle = 'rgba(235,248,255,.7)';
-
-        for (const flake of flakes) {
-          flake.phase += flake.phaseSpeed;
-          flake.x += Math.sin(flake.phase) * flake.drift;
-          flake.y += flake.speed;
-
-          if (flake.y > height + 10) {
-            flake.y = -10;
-            flake.x = Math.random() * width;
-          }
-
-          if (flake.x < -10) flake.x = width + 10;
-          if (flake.x > width + 10) flake.x = -10;
-
-          ctx.globalAlpha = flake.alpha;
-
-          ctx.beginPath();
-          ctx.arc(
-            flake.x,
-            flake.y,
-            flake.radius,
-            0,
-            Math.PI * 2
-          );
-          ctx.fill();
-        }
-
-        ctx.globalAlpha = 1;
-
-        frame = requestAnimationFrame(drawSnow);
-      }
-
-      function startSnow() {
-        if (running || document.hidden) return;
-
-        running = true;
-        lastDraw = 0;
-
-        frame = requestAnimationFrame(drawSnow);
-      }
-
-      function stopSnow() {
-        running = false;
-        cancelAnimationFrame(frame);
-      }
-
-      function scheduleResize() {
-        clearTimeout(resizeTimer);
-
-        resizeTimer = setTimeout(() => {
-          resizeSnow();
-        }, 150);
-      }
-
-      resizeSnow();
-      startSnow();
-
-      window.addEventListener(
-        'resize',
-        scheduleResize,
-        { passive: true }
-      );
-
-      document.addEventListener(
-        'visibilitychange',
-        () => {
-          if (document.hidden) {
-            stopSnow();
-          } else {
-            startSnow();
-          }
-        }
-      );
+    if (currentType === 'auto') {
+      openAuto.focus();
+    } else {
+      openStandard.focus();
     }
-  }
-
-  /* ЭФФЕКТ СВЕТА — ТОЛЬКО НА МОЩНЫХ ПК */
-
-  const finePointer =
-    window.matchMedia('(pointer: fine)').matches;
-
-  if (
-    finePointer &&
-    !liteMode &&
-    !reducedMotion
-  ) {
-    const panels = [
-      ...document.querySelectorAll('.glass')
-    ];
-
-    const core = document.querySelector('.core-card');
-
-    let queued = false;
-    let lastPointer = null;
-
-    window.addEventListener(
-      'pointermove',
-      event => {
-        lastPointer = event;
-
-        if (queued) return;
-
-        queued = true;
-
-        requestAnimationFrame(() => {
-          queued = false;
-
-          const pointer = lastPointer;
-
-          document.documentElement.style.setProperty(
-            '--mx',
-            pointer.clientX + 'px'
-          );
-
-          document.documentElement.style.setProperty(
-            '--my',
-            pointer.clientY + 'px'
-          );
-
-          for (const panel of panels) {
-            const rect = panel.getBoundingClientRect();
-
-            if (
-              pointer.clientX >= rect.left - 20 &&
-              pointer.clientX <= rect.right + 20 &&
-              pointer.clientY >= rect.top - 20 &&
-              pointer.clientY <= rect.bottom + 20
-            ) {
-              panel.style.setProperty(
-                '--light-x',
-                pointer.clientX - rect.left + 'px'
-              );
-
-              panel.style.setProperty(
-                '--light-y',
-                pointer.clientY - rect.top + 'px'
-              );
-            }
-          }
-
-          if (core) {
-            const rect = core.getBoundingClientRect();
-
-            const x =
-              (pointer.clientX - rect.left) / rect.width - .5;
-
-            const y =
-              (pointer.clientY - rect.top) / rect.height - .5;
-
-            if (
-              Math.abs(x) < .95 &&
-              Math.abs(y) < .95
-            ) {
-              core.style.setProperty(
-                '--tilt-x',
-                x * 5 + 'deg'
-              );
-
-              core.style.setProperty(
-                '--tilt-y',
-                -y * 4 + 'deg'
-              );
-            }
-          }
-        });
-      },
-      { passive: true }
-    );
-  }
-
-  /* ПОЯВЛЕНИЕ СЕКЦИЙ */
-
-  const revealItems = [
-    ...document.querySelectorAll('.reveal')
-  ];
-
-  if (
-    !liteMode &&
-    !reducedMotion &&
-    'IntersectionObserver' in window
-  ) {
-    const observer = new IntersectionObserver(
-      (entries, currentObserver) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            currentObserver.unobserve(entry.target);
-          }
-        }
-      },
-      {
-        threshold: .1,
-        rootMargin: '0px 0px -25px 0px'
-      }
-    );
-
-    revealItems.forEach(item => {
-      observer.observe(item);
-    });
-  } else {
-    revealItems.forEach(item => {
-      item.classList.add('visible');
-    });
   }
 
   /* УВЕДОМЛЕНИЯ */
@@ -2265,72 +1463,54 @@ body.lite-mode .reveal {
 
     toastTimer = setTimeout(() => {
       toast.classList.remove('show');
-    }, 2400);
+    }, 2500);
   }
 
-  /* ОТКРЫТИЕ И ЗАКРЫТИЕ ОКНА */
-
-  function openModal() {
-    backdrop.classList.add('open');
-    backdrop.setAttribute('aria-hidden', 'false');
-
-    document.body.style.overflow = 'hidden';
-
-    closeButton.focus();
-  }
-
-  function closeModal() {
-    backdrop.classList.remove('open');
-    backdrop.setAttribute('aria-hidden', 'true');
-
-    document.body.style.overflow = '';
-
-    openButton.focus();
-  }
-
-  /* КОПИРОВАНИЕ ССЫЛКИ */
+  /* КОПИРОВАНИЕ */
 
   async function copySubscription() {
+    const text = SUBSCRIPTIONS[currentType];
+
     try {
-      if (
-        navigator.clipboard &&
-        window.isSecureContext
-      ) {
-        await navigator.clipboard.writeText(
-          SUBSCRIPTION_URL
-        );
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
       } else {
         const input = document.createElement('textarea');
 
-        input.value = SUBSCRIPTION_URL;
+        input.value = text;
         input.readOnly = true;
-        input.setAttribute('aria-hidden', 'true');
-
         input.style.position = 'fixed';
         input.style.left = '-9999px';
-        input.style.top = '0';
 
         document.body.appendChild(input);
-
         input.select();
         input.setSelectionRange(0, input.value.length);
 
-        const copied = document.execCommand('copy');
+        const success = document.execCommand('copy');
 
         input.remove();
 
-        if (!copied) {
-          throw new Error('Clipboard unavailable');
+        if (!success) {
+          throw new Error('Copy failed');
         }
       }
 
       copyButton.textContent = '✓ Скопировано';
       copyButton.classList.add('copied');
 
-      showToast('Ссылка скопирована в буфер обмена');
+      showToast(
+        currentType === 'auto'
+          ? 'AUTO-ссылка скопирована'
+          : 'Ссылка скопирована'
+      );
 
-      setTimeout(() => {
-        copyButton.textContent = 'Скопировать ссылку';
+      clearTimeout(copyResetTimer);
+
+      copyResetTimer = setTimeout(() => {
+        copyButton.textContent = currentType === 'auto'
+          ? 'Скопировать AUTO-ссылку'
+          : 'Скопировать ссылку';
+
         copyButton.classList.remove('copied');
       }, 2200);
 
@@ -2339,15 +1519,19 @@ body.lite-mode .reveal {
     }
   }
 
-  /* ОБРАБОТЧИКИ */
+  /* СОБЫТИЯ */
 
-  openButton.addEventListener('click', openModal);
+  openStandard.addEventListener('click', () => {
+    openModal('standard');
+  });
+
+  openAuto.addEventListener('click', () => {
+    openModal('auto');
+  });
+
   closeButton.addEventListener('click', closeModal);
 
-  copyButton.addEventListener(
-    'click',
-    copySubscription
-  );
+  copyButton.addEventListener('click', copySubscription);
 
   backdrop.addEventListener('click', event => {
     if (event.target === backdrop) {
@@ -2364,17 +1548,8 @@ body.lite-mode .reveal {
     }
   });
 
-  /* ПАУЗА НЕОБЯЗАТЕЛЬНЫХ ЗАДАЧ В ФОНОВОЙ ВКЛАДКЕ */
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      stopCountdown();
-    } else {
-      startCountdown();
-    }
-  });
-
 })();
 </script>
+
 </body>
 </html>
