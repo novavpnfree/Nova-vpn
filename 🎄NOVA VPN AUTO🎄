@@ -1,5 +1,5 @@
 {
-  "remarks": "NOVA VPN AUTO",
+  "remarks": "🎄NOVA VPN AUTO❄️",
   "log": {
     "loglevel": "warning"
   },
@@ -86,13 +86,11 @@
             "uplinkHTTPMethod": "GET",
             "xPaddingObfsMode": true,
             "xPaddingPlacement": "query",
-            "scMaxBufferedPosts": 64,
-            "scMaxEachPostBytes": "1536-6144",
             "uplinkDataPlacement": "header",
+            "scMaxEachPostBytes": "1536-6144",
             "scMinPostsIntervalMs": "10-30",
-            "serverMaxHeaderBytes": 32768,
-            "SessionIDKey": "media_sid",
-            "SessionIDPlacement": "path"
+            "sessionIDKey": "media_sid",
+            "sessionIDPlacement": "path"
           }
         }
       }
