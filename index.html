@@ -36,6 +36,7 @@ body {
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   background:
     radial-gradient(ellipse at 50% -10%, #514b9a55, transparent 45%),
+    radial-gradient(ellipse at 0% 55%, #258da51c, transparent 35%),
     linear-gradient(145deg, #080a18, #11162e 55%, #080b19);
 }
 
@@ -55,7 +56,7 @@ button:focus-visible {
   margin: auto;
 }
 
-/* СНЕГ — ЛЁГКАЯ CSS-АНИМАЦИЯ */
+/* ЛЁГКИЙ СНЕГОПАД */
 
 .snow {
   position: fixed;
@@ -67,21 +68,21 @@ button:focus-visible {
 
 .flake {
   position: absolute;
-  top: -20px;
+  top: -25px;
   left: var(--x);
   color: #e9f7ff;
   font-size: var(--size);
-  opacity: .6;
-  animation: snowfall var(--duration) linear infinite;
-  animation-delay: var(--delay);
+  opacity: .55;
+  animation: snowfall var(--duration) linear var(--delay) infinite;
+  will-change: transform;
 }
 
 @keyframes snowfall {
   from {
-    transform: translate3d(0, -20px, 0);
+    transform: translate3d(0, -25px, 0) rotate(0deg);
   }
   to {
-    transform: translate3d(25px, 110vh, 0);
+    transform: translate3d(22px, 110vh, 0) rotate(100deg);
   }
 }
 
@@ -94,6 +95,7 @@ button:focus-visible {
   justify-content: space-between;
   gap: 12px;
   border-bottom: 1px solid #ffffff17;
+  animation: slideDown .65s ease both;
 }
 
 .brand {
@@ -115,6 +117,7 @@ button:focus-visible {
   font-size: 23px;
   font-weight: 900;
   box-shadow: 0 5px 18px #7778df40;
+  animation: logoFloat 4s ease-in-out infinite;
 }
 
 .brand-name {
@@ -161,6 +164,8 @@ button:focus-visible {
   height: 6px;
   border-radius: 50%;
   background: #8af0d4;
+  box-shadow: 0 0 8px #8af0d4;
+  animation: dotPulse 2s ease-in-out infinite;
 }
 
 /* ГИРЛЯНДА */
@@ -173,31 +178,43 @@ button:focus-visible {
 .garland svg {
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
 .garland circle {
   stroke: #ffffffaa;
   stroke-width: 1;
-  animation: lights 2s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lights 1.9s ease-in-out infinite alternate;
 }
 
 .garland circle:nth-of-type(3n) {
   fill: #ff718c;
+  filter: drop-shadow(0 0 3px #ff718c);
 }
 
 .garland circle:nth-of-type(3n+1) {
   fill: #a8efff;
+  filter: drop-shadow(0 0 3px #a8efff);
   animation-delay: -.7s;
 }
 
 .garland circle:nth-of-type(3n+2) {
   fill: #ffe5a0;
+  filter: drop-shadow(0 0 3px #ffe5a0);
   animation-delay: -1.2s;
 }
 
 @keyframes lights {
-  from { opacity: .55; }
-  to { opacity: 1; }
+  from {
+    opacity: .55;
+    transform: scale(.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
 }
 
 /* ГЛАВНЫЙ ЭКРАН */
@@ -217,6 +234,7 @@ main {
 .hero-copy {
   position: relative;
   z-index: 1;
+  animation: fadeUp .75s .08s both;
 }
 
 .eyebrow {
@@ -231,6 +249,12 @@ main {
   letter-spacing: 1.4px;
 }
 
+.eyebrow span {
+  display: inline-block;
+  color: var(--gold);
+  animation: starPulse 2.5s ease-in-out infinite;
+}
+
 h1 {
   margin: 24px 0 17px;
   font-size: clamp(43px, 6vw, 76px);
@@ -240,7 +264,13 @@ h1 {
 }
 
 .gradient-text {
-  color: #a9e8ff;
+  background: linear-gradient(100deg, #fff, #c9bdff 38%, #a9e8ff 75%, #ffe1ad);
+  background-size: 180% 100%;
+  background-position: 0 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShimmer 7s ease-in-out infinite alternate;
 }
 
 .subtitle {
@@ -259,6 +289,9 @@ h1 {
 }
 
 .main-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 55px;
   padding: 0 22px;
   display: inline-flex;
@@ -275,9 +308,20 @@ h1 {
   transition: transform .2s, filter .2s;
 }
 
+.main-btn::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, #ffffff55, transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  animation: buttonShine 5s ease-in-out infinite;
+}
+
 .main-btn:hover {
   filter: brightness(1.1);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
 .main-btn:active {
@@ -286,6 +330,11 @@ h1 {
 
 .arrow {
   font-size: 19px;
+  transition: transform .2s;
+}
+
+.main-btn:hover .arrow {
+  transform: translate(3px, -3px);
 }
 
 .micro-note {
@@ -300,6 +349,7 @@ h1 {
   display: grid;
   place-items: center;
   min-height: 390px;
+  animation: fadeUp .85s .2s both;
 }
 
 .core-card {
@@ -313,18 +363,38 @@ h1 {
   overflow: hidden;
   border: 1px solid #dceaff38;
   border-radius: 29px;
-  background: linear-gradient(145deg, #273455, #151c39 75%);
-  box-shadow: 0 16px 40px #00000035;
+  background:
+    linear-gradient(145deg, #2b385c, #1c2545 60%, #151c39);
+  box-shadow:
+    inset 0 1px #ffffff20,
+    0 16px 40px #00000035;
   animation: cardFloat 6s ease-in-out infinite;
 }
 
+.core-card::before {
+  content: "";
+  position: absolute;
+  top: -75px;
+  right: -55px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: #a4baff0c;
+  pointer-events: none;
+}
+
 @keyframes cardFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 .core-top,
 .core-bottom {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -361,6 +431,7 @@ h1 {
   border: 1px solid #cde2ff55;
   border-radius: 42px;
   transform: rotate(45deg);
+  animation: ringPulse 5s ease-in-out infinite;
 }
 
 .emblem {
@@ -375,13 +446,10 @@ h1 {
   font-size: 52px;
   font-weight: 900;
   background: linear-gradient(145deg, #e3f5ff, #aaa5ff 48%, #55bfdc);
-  box-shadow: inset 0 2px 3px #ffffffdd, 0 12px 28px #7778df55;
+  box-shadow:
+    inset 0 2px 3px #ffffffdd,
+    0 12px 28px #7778df55;
   animation: emblemFloat 5s ease-in-out infinite;
-}
-
-@keyframes emblemFloat {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-5px) rotate(2deg); }
 }
 
 .emblem::after {
@@ -396,6 +464,7 @@ h1 {
   position: absolute;
   color: #fff0bd;
   font-size: 18px;
+  animation: starPulse 2.7s ease-in-out infinite;
 }
 
 .emblem-star.one {
@@ -407,6 +476,7 @@ h1 {
   bottom: 24px;
   left: 28px;
   font-size: 13px;
+  animation-delay: -1.2s;
 }
 
 .core-title {
@@ -454,15 +524,40 @@ h1 {
 }
 
 @keyframes decorationFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
-/* ОБЩИЕ СЕКЦИИ */
+@keyframes emblemFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+@keyframes ringPulse {
+  0%, 100% {
+    transform: rotate(45deg) scale(1);
+    opacity: .65;
+  }
+  50% {
+    transform: rotate(45deg) scale(1.035);
+    opacity: 1;
+  }
+}
+
+/* СЕКЦИИ */
 
 .section-heading {
   margin: 58px auto 22px;
   text-align: center;
+  animation: fadeUp .7s .25s both;
 }
 
 .kicker {
@@ -490,6 +585,26 @@ h1 {
   border: 1px solid #dceaff20;
   border-radius: 20px;
   background: #151c35;
+  transition: transform .22s, border-color .22s, background .22s;
+  animation: fadeUp .65s both;
+}
+
+.feature:nth-child(1) {
+  animation-delay: .08s;
+}
+
+.feature:nth-child(2) {
+  animation-delay: .16s;
+}
+
+.feature:nth-child(3) {
+  animation-delay: .24s;
+}
+
+.feature:hover {
+  transform: translateY(-5px);
+  border-color: #a8edff55;
+  background: #1b2544;
 }
 
 .feature-icon {
@@ -530,9 +645,14 @@ h1 {
   overflow: hidden;
   border: 1px solid #9d9bff60;
   border-radius: 25px;
-  background:
-    linear-gradient(115deg, #222b50, #252047 55%, #172d49);
+  background: linear-gradient(115deg, #222b50, #252047 55%, #172d49);
   box-shadow: 0 10px 28px #05081840;
+  animation: fadeUp .7s .2s both;
+  transition: border-color .25s, transform .25s;
+}
+
+.auto-section:hover {
+  border-color: #b5c5ff85;
 }
 
 .auto-section::before {
@@ -541,7 +661,7 @@ h1 {
   right: 20%;
   top: 50%;
   transform: translateY(-50%);
-  color: #ffffff06;
+  color: #ffffff07;
   font-size: 100px;
   font-weight: 900;
   letter-spacing: -7px;
@@ -585,6 +705,8 @@ h1 {
 .auto-button {
   position: relative;
   z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 54px;
   padding: 0 23px;
   border: 1px solid #ffffff75;
@@ -597,8 +719,19 @@ h1 {
   transition: transform .2s, filter .2s;
 }
 
+.auto-button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #ffffff55, transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  animation: buttonShine 5.8s ease-in-out infinite;
+}
+
 .auto-button:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   filter: brightness(1.1);
 }
 
@@ -614,6 +747,7 @@ h1 {
   border: 1px solid #dceaff20;
   border-radius: 23px;
   background: #151c35;
+  animation: fadeUp .7s .25s both;
 }
 
 .steps-title {
@@ -640,6 +774,12 @@ h1 {
   border: 1px solid #e2ebff1f;
   border-radius: 15px;
   background: #080e21;
+  transition: border-color .2s, transform .2s;
+}
+
+.step:hover {
+  transform: translateY(-3px);
+  border-color: #a8edff55;
 }
 
 .step-number {
@@ -673,6 +813,7 @@ h1 {
   border: 1px solid #e7d2a32c;
   border-radius: 21px;
   background: linear-gradient(110deg, #292542, #17233c);
+  animation: fadeUp .7s .3s both;
 }
 
 .holiday-icon {
@@ -685,6 +826,7 @@ h1 {
   border-radius: 15px;
   background: #ffffff12;
   font-size: 24px;
+  animation: treeFloat 3.5s ease-in-out infinite;
 }
 
 .holiday-copy strong {
@@ -704,7 +846,10 @@ h1 {
   color: #ffe4a3;
   font-size: 18px;
   white-space: nowrap;
+  animation: starPulse 3s ease-in-out infinite;
 }
+
+/* ПОДВАЛ */
 
 footer {
   padding: 23px 0 28px;
@@ -742,7 +887,7 @@ footer {
   border-radius: 25px;
   background: linear-gradient(145deg, #283153, #11162e);
   box-shadow: 0 20px 55px #0009;
-  animation: modalPop .22s ease-out;
+  animation: modalPop .24s ease-out;
 }
 
 .close {
@@ -756,6 +901,12 @@ footer {
   color: #e1e9ff;
   background: #ffffff14;
   font-size: 21px;
+  transition: background .2s, transform .2s;
+}
+
+.close:hover {
+  background: #ffffff27;
+  transform: rotate(90deg);
 }
 
 .modal-icon {
@@ -804,6 +955,7 @@ footer {
 
 .auto-warning.visible {
   display: block;
+  animation: fadeUp .25s ease both;
 }
 
 .link-box {
@@ -827,6 +979,15 @@ footer {
   color: white;
   background: linear-gradient(110deg, #b2a1ff, #7e8dff 55%, #58c5e1);
   font-weight: 850;
+  transition: filter .2s, transform .2s;
+}
+
+.copy-btn:hover {
+  filter: brightness(1.1);
+}
+
+.copy-btn:active {
+  transform: scale(.98);
 }
 
 .copy-btn.copied {
@@ -863,6 +1024,88 @@ footer {
   opacity: 1;
 }
 
+/* АНИМАЦИИ */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes dotPulse {
+  0%, 100% {
+    opacity: .65;
+    transform: scale(.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes starPulse {
+  0%, 100% {
+    opacity: .65;
+    transform: scale(.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes textShimmer {
+  from {
+    background-position: 0 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes buttonShine {
+  0%, 65% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  90%, 100% {
+    transform: translateX(350%) skewX(-20deg);
+  }
+}
+
+@keyframes treeFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -871,7 +1114,7 @@ footer {
 @keyframes modalPop {
   from {
     opacity: 0;
-    transform: translateY(9px) scale(.98);
+    transform: translateY(10px) scale(.98);
   }
   to {
     opacity: 1;
@@ -879,7 +1122,7 @@ footer {
   }
 }
 
-/* ТЕЛЕФОНЫ */
+/* ПЛАНШЕТЫ */
 
 @media (max-width: 850px) {
   .hero {
@@ -904,6 +1147,8 @@ footer {
     min-height: 370px;
   }
 }
+
+/* ТЕЛЕФОНЫ */
 
 @media (max-width: 650px) {
   .shell {
@@ -948,25 +1193,26 @@ footer {
     max-width: 340px;
     min-height: 310px;
     padding: 19px;
-    animation: none;
+    animation-duration: 8s;
   }
 
   .emblem-ring {
     width: 150px;
     height: 150px;
+    animation-duration: 7s;
   }
 
   .emblem {
     width: 105px;
     height: 105px;
     font-size: 46px;
-    animation: none;
+    animation-duration: 6s;
   }
 
   .floating-decoration {
-    animation: none;
     padding: 8px 9px;
     font-size: 9px;
+    animation-duration: 7s;
   }
 
   .floating-decoration.left {
@@ -991,6 +1237,7 @@ footer {
     column-gap: 11px;
     align-items: center;
     padding: 14px;
+    animation: none;
   }
 
   .feature-icon {
@@ -1066,13 +1313,22 @@ footer {
     font-size: 12px;
   }
 
-  .flake:nth-child(n+9) {
+  .flake:nth-child(n+6) {
     display: none;
   }
 
   .modal {
     padding: 22px 18px;
     max-height: 92vh;
+  }
+
+  .hero-copy,
+  .visual,
+  .section-heading,
+  .auto-section,
+  .steps,
+  .holiday {
+    animation-duration: .5s;
   }
 }
 
@@ -1102,6 +1358,8 @@ footer {
     display: none;
   }
 }
+
+/* ОТКЛЮЧЕНИЕ АНИМАЦИЙ ПО ЗАПРОСУ СИСТЕМЫ */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1183,7 +1441,9 @@ footer {
 <section class="hero">
 
   <div class="hero-copy">
-    <div class="eyebrow">✦ НОВОГОДНЯЯ НОЧЬ · 2027 ✦</div>
+    <div class="eyebrow">
+      <span>✦</span> НОВОГОДНЯЯ НОЧЬ · 2027 <span>✧</span>
+    </div>
 
     <h1>
       Поймай свой<br>
@@ -1262,7 +1522,7 @@ footer {
 
 </section>
 
-<!-- НОВЫЙ РАЗДЕЛ AUTO -->
+<!-- РАЗДЕЛ AUTO -->
 
 <section class="auto-section">
 
@@ -1335,7 +1595,7 @@ footer {
 
 </div>
 
-<!-- ОБЩЕЕ ОКНО ПОДПИСКИ -->
+<!-- ОКНО ПОДПИСКИ -->
 
 <div class="backdrop" id="backdrop"
      role="dialog" aria-modal="true"
@@ -1387,7 +1647,7 @@ footer {
       'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/Real%20nova%20vpn',
 
     auto:
-      'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/%F0%9F%8E%84NOVA%20VPN%20AUTO%E2%9D%84%EF%B8%8F%22%2C'
+      'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/%F0%9F%8E%84NOVA%20VPN%20AUTO%F0%9F%8E%84'
   };
 
   const $ = id => document.getElementById(id);
@@ -1429,6 +1689,8 @@ footer {
       : 'Скопировать ссылку';
 
     copyButton.classList.remove('copied');
+
+    clearTimeout(copyResetTimer);
 
     backdrop.classList.add('open');
     backdrop.setAttribute('aria-hidden', 'false');
@@ -1479,8 +1741,10 @@ footer {
 
         input.value = text;
         input.readOnly = true;
+        input.setAttribute('aria-hidden', 'true');
         input.style.position = 'fixed';
         input.style.left = '-9999px';
+        input.style.top = '0';
 
         document.body.appendChild(input);
         input.select();
