@@ -1,14 +1,22 @@
 {
-  "remarks": "🎄NOVA VPN AUTO❄️",
+  "remarks": "NOVA VPN STABLE (YT + Games)",
   "log": {
-    "loglevel": "warning"
+    "loglevel": "error"
   },
   "dns": {
     "servers": [
-      "https://1.1.1.1/dns-query",
-      "8.8.8.8"
+      {
+        "address": "1.1.1.1",
+        "port": 53
+      },
+      {
+        "address": "8.8.8.8",
+        "port": 53
+      },
+      "77.88.8.8"
     ],
-    "queryStrategy": "UseIP"
+    "queryStrategy": "UseIPv4",
+    "disableCache": false
   },
   "inbounds": [
     {
@@ -53,7 +61,7 @@
         "security": "tls",
         "tlsSettings": {
           "serverName": "cdn24.sharfvpn.top",
-          "fingerprint": "qq",
+          "fingerprint": "chrome",
           "alpn": [
             "h2",
             "http/1.1"
@@ -65,10 +73,10 @@
           "mode": "packet-up",
           "extra": {
             "xmux": {
-              "cMaxReuseTimes": "128-256",
+              "cMaxReuseTimes": "256-512",
               "maxConcurrency": "8-16",
-              "hKeepAlivePeriod": 30,
-              "hMaxRequestTimes": "600-1000",
+              "hKeepAlivePeriod": 25,
+              "hMaxRequestTimes": "600-1200",
               "hMaxReusableSecs": "1800-3600"
             },
             "seqKey": "offset",
@@ -81,23 +89,54 @@
             "xPaddingKey": "q",
             "seqPlacement": "query",
             "uplinkDataKey": "X-Playback-Token",
-            "xPaddingBytes": "48-320",
+            "xPaddingBytes": "48-200",
             "xPaddingMethod": "tokenish",
             "uplinkHTTPMethod": "GET",
             "xPaddingObfsMode": true,
             "xPaddingPlacement": "query",
             "uplinkDataPlacement": "header",
-            "scMaxEachPostBytes": "1536-6144",
-            "scMinPostsIntervalMs": "10-30",
+            "scMaxEachPostBytes": "4096-16384",
+            "scMinPostsIntervalMs": "5-15",
             "sessionIDKey": "media_sid",
             "sessionIDPlacement": "path"
           }
+        },
+        "sockopt": {
+          "dialerProxy": "fragment",
+          "tcpNoDelay": true,
+          "tcpKeepAliveIdle": 30,
+          "tcpKeepAliveInterval": 10
+        }
+      }
+    },
+    {
+      "tag": "fragment",
+      "protocol": "freedom",
+      "settings": {
+        "fragment": {
+          "packets": "tlshello",
+          "length": "80-160",
+          "interval": "10-20"
+        },
+        "domainStrategy": "UseIPv4"
+      },
+      "streamSettings": {
+        "sockopt": {
+          "tcpNoDelay": true
         }
       }
     },
     {
       "tag": "direct",
-      "protocol": "freedom"
+      "protocol": "freedom",
+      "settings": {
+        "domainStrategy": "UseIPv4"
+      },
+      "streamSettings": {
+        "sockopt": {
+          "tcpNoDelay": true
+        }
+      }
     },
     {
       "tag": "block",
@@ -110,7 +149,10 @@
       {
         "type": "field",
         "ip": [
-          "geoip:private"
+          "geoip:private",
+          "1.1.1.1",
+          "8.8.8.8",
+          "77.88.8.8"
         ],
         "outboundTag": "direct"
       },
@@ -120,6 +162,37 @@
           "geosite:category-ads-all"
         ],
         "outboundTag": "block"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "domain:youtube.com",
+          "domain:youtu.be",
+          "domain:googlevideo.com",
+          "domain:ytimg.com",
+          "domain:supercell.com",
+          "domain:supercell.net",
+          "domain:brawlstars.com",
+          "domain:clashofclans.com",
+          "domain:clashroyale.com",
+          "domain:haydaygame.com",
+          "domain:callofduty.com",
+          "domain:activision.com",
+          "domain:blizzard.com",
+          "domain:battle.net",
+          "domain:telegram.org",
+          "domain:t.me",
+          "domain:cdn-telegram.org",
+          "domain:telegram-cdn.org",
+          "domain:openai.com",
+          "domain:chatgpt.com",
+          "domain:claude.ai",
+          "domain:anthropic.com",
+          "domain:gemini.google.com",
+          "domain:x.ai",
+          "domain:grok.x.ai"
+        ],
+        "outboundTag": "proxy"
       },
       {
         "type": "field",
