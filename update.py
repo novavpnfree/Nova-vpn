@@ -39,24 +39,22 @@ SOURCES = [
 
 SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
 MAX_SOURCE_BYTES = 12 * 1024 * 1024
-# Publish up to 700 Happ-compatible nodes with balanced source quotas.
-MAX_NODES = 700
-MIN_NODES_TO_PUBLISH = 600
-SOURCE_LIMITS = {
-    "Apex BS": 110,
-    "Apex BL": 180,
-    "Korol Xray JSON": 150,
-    "VLESSFORU": 90,
-    "Pizduk sub": 40,
-    "Pizduk wl": 8,
-    "Matin super-sub": 122,
-}
+# Happ uses only the four original feed URLs; other feeds remain available
+# to refresh the separate NOVA Xray JSON profiles below.
+HAPP_SOURCE_NAMES = (
+    "Pizduk sub",
+    "Pizduk wl",
+    "VLESSFORU",
+    "Matin super-sub",
+)
+MAX_NODES = 500
+MIN_NODES_TO_PUBLISH = 20
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
-USER_AGENT = "NOVA-Happ-Subscription-Builder/2.2"
+USER_AGENT = "NOVA-Happ-Subscription-Builder/2.3"
 JSON_STATS = Counter()
 
 
-HEADER = """#profile-title: 🎄 NOVA VPN AUTO ❄️
+HEADER = """#profile-title: 🎄NOVA VPN🎄
 #profile-update-interval: 1
 #subscription-autoconnect: 1
 #subscription-autoconnect-type: lowestdelay
@@ -459,7 +457,12 @@ def parse_payload(text, depth=0):
             found.extend(parse_payload(decoded, depth + 1))
     return found
 async def fetch_source(session, semaphore, name, url):
-    headers = {"User-Agent": USER_AGENT, "Accept": "text/plain,application/json,*/*"}
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/plain,application/json,*/*",
+        "Cache-Control": "no-cache, no-store, max-age=0",
+        "Pragma": "no-cache",
+    }
     async with semaphore:
         for attempt in range(3):
             try:
@@ -1124,72 +1127,70 @@ async def main():
         collected.extend((name, link) for link in valid)
         print("[SOURCE] " + name + ": received " + str(len(valid)) + " valid links")
 
-    unique = []
-    seen = set()
-    duplicate_count = 0
-    rejected_count = 0
-    selected_per_source = Counter()
+    happ_source_failures = [
+        name for name in HAPP_SOURCE_NAMES
+        if any(failed_name == name for failed_name, _error in failed_sources)
+    ]
 
-    def add_candidate(source_name, link):
-        nonlocal duplicate_count, rejected_count
-        key = normalize_link_key(link)
-        if key in seen:
-            duplicate_count += 1
-            return False
-        if not valid_share_link(link):
-            rejected_count += 1
-            return False
-        seen.add(key)
-        unique.append(link)
-        selected_per_source[source_name] += 1
-        return True
+    if happ_source_failures:
+        print("[HAPP] update skipped because an original source did not load: "
+              + ", ".join(happ_source_failures)
+              + ". Keeping the previous happ.txt to avoid a partial list.")
+    else:
+        # Rebuild from the current contents of the original feeds on every run.
+        # A server removed upstream disappears here; a newly published server is added.
+        happ_candidates = []
+        for source_name in HAPP_SOURCE_NAMES:
+            happ_candidates.extend(source_nodes.get(source_name, []))
 
-    # Fixed quotas stop the huge JSON feed from flooding Happ with hundreds of entries.
-    # Recently refreshed alive_plain feeds have the highest priority.
-    for source_name, _url in SOURCES:
-        quota = SOURCE_LIMITS.get(source_name, 0)
-        for link in source_nodes.get(source_name, []):
-            if selected_per_source[source_name] >= quota or len(unique) >= MAX_NODES:
-                break
-            add_candidate(source_name, link)
-        print("[SELECT] " + source_name + ": " + str(selected_per_source[source_name]) + "/" + str(quota))
+        unique = []
+        seen = set()
+        duplicate_count = 0
+        rejected_count = 0
 
-    # Fill missing quota slots from other current feeds, still respecting MAX_NODES.
-    if len(unique) < MAX_NODES:
-        for source_name, _url in SOURCES:
-            for link in source_nodes.get(source_name, []):
-                if len(unique) >= MAX_NODES:
-                    break
-                add_candidate(source_name, link)
+        for link in happ_candidates:
+            key = normalize_link_key(link)
+            if key in seen:
+                duplicate_count += 1
+                continue
+            if not valid_share_link(link):
+                rejected_count += 1
+                continue
+            seen.add(key)
+            unique.append(link)
             if len(unique) >= MAX_NODES:
                 break
 
-    print("[LIMIT] selected " + str(len(unique)) + "/" + str(MAX_NODES) + " nodes")
+        print("[HAPP] original_sources=" + str(len(HAPP_SOURCE_NAMES))
+              + ", raw_valid=" + str(len(happ_candidates))
+              + ", unique_selected=" + str(len(unique))
+              + ", duplicates=" + str(duplicate_count)
+              + ", rejected=" + str(rejected_count))
+        print("[LIMIT] selected " + str(len(unique)) + "/" + str(MAX_NODES) + " nodes")
+
+        # Do not wipe a good subscription if the upstream feeds return almost nothing.
+        if len(unique) < MIN_NODES_TO_PUBLISH:
+            print("[HAPP] refusing to replace happ.txt: only "
+                  + str(len(unique)) + " unique nodes; minimum is "
+                  + str(MIN_NODES_TO_PUBLISH)
+                  + ". Keeping the previous subscription.")
+        else:
+            output = HEADER + "\\n".join(unique) + "\\n"
+            with open("happ.txt", "r", encoding="utf-8") as existing_file:
+                old_output = existing_file.read()
+            if output == old_output:
+                print("[WRITE] happ.txt unchanged")
+            else:
+                with open("happ.txt", "w", encoding="utf-8", newline="\\n") as output_file:
+                    output_file.write(output)
+                print("[WRITE] happ.txt updated with "
+                      + str(len(unique)) + " current Happ links")
+
     print("[JSON-SUMMARY] " + json.dumps(JSON_STATS, ensure_ascii=False, sort_keys=True))
     print("[SUMMARY] sources=" + str(len(SOURCES))
-          + ", raw_valid=" + str(len(collected))
-          + ", unique=" + str(len(unique))
-          + ", duplicates=" + str(duplicate_count)
-          + ", rejected=" + str(rejected_count)
-          + ", failed_sources=" + str(len(failed_sources)))
-
-    # Never replace a previously good subscription with an empty/broken result.
-    if len(unique) < MIN_NODES_TO_PUBLISH:
-        raise SystemExit(
-            "Refusing to overwrite happ.txt: only "
-            + str(len(unique)) + " valid unique nodes; minimum is "
-            + str(MIN_NODES_TO_PUBLISH)
-        )
-
-    output = HEADER + "\n".join(unique) + "\n"
-    with open("happ.txt", "r", encoding="utf-8") as existing_file:
-        old_output = existing_file.read()
-    if output == old_output:
-        print("[WRITE] happ.txt unchanged")
-    else:
-        with open("happ.txt", "w", encoding="utf-8", newline="\n") as output_file:
-            output_file.write(output)
-        print("[WRITE] happ.txt updated with " + str(len(unique)) + " unique Happ links")
+          + ", failed_sources=" + str(len(failed_sources))
+          + ", happ_sources=" + str(len(HAPP_SOURCE_NAMES))
+          + ", cap=" + str(MAX_NODES))
 
     # Refresh both Nova Xray JSON profiles even when happ.txt has not changed.
     korol_text = next(
