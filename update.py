@@ -843,14 +843,12 @@ async def main():
         old_output = existing_file.read()
     if output == old_output:
         print("[WRITE] happ.txt unchanged")
-        return
+    else:
+        with open("happ.txt", "w", encoding="utf-8", newline="\n") as output_file:
+            output_file.write(output)
+        print("[WRITE] happ.txt updated with " + str(len(unique)) + " unique Happ links")
 
-    with open("happ.txt", "w", encoding="utf-8", newline="\n") as output_file:
-        output_file.write(output)
-
-    print("[WRITE] happ.txt updated with " + str(len(unique)) + " unique Happ links")
-
-    # Refresh both Nova Xray JSON profiles from the same freshly downloaded Xray source.
+    # Refresh both Nova Xray JSON profiles even when happ.txt has not changed.
     korol_text = next(
         (body for name, body, error in results
          if name == "Korol Xray JSON" and not error and body),
