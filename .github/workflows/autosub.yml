@@ -30,8 +30,8 @@ jobs:
           pip install aiohttp aiohttp_socks
       - run: python update.py
       - run: |
-          git add happ.txt
-          if git diff --cached --quiet -- happ.txt; then
+          git add happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"
+          if git diff --cached --quiet -- happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"; then
             echo "happ.txt unchanged"
             exit 0
           fi
