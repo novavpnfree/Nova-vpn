@@ -36,14 +36,24 @@ SOURCES = [
 
 SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
 MAX_SOURCE_BYTES = 12 * 1024 * 1024
-MAX_NODES = 2500
-MIN_NODES_TO_PUBLISH = 30
+# Keep the published Happ list small to reduce ping checks and UI stalls.
+MAX_NODES = 90
+MIN_NODES_TO_PUBLISH = 20
+SOURCE_LIMITS = {
+    "Apex BS": 30,
+    "Apex BL": 30,
+    "Korol Xray JSON": 15,
+    "VLESSFORU": 8,
+    "Pizduk sub": 3,
+    "Pizduk wl": 2,
+    "Matin super-sub": 2,
+}
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
-USER_AGENT = "NOVA-Happ-Subscription-Builder/2.1"
+USER_AGENT = "NOVA-Happ-Subscription-Builder/2.2"
 JSON_STATS = Counter()
 
 
-HEADER = """#profile-title: Auto Happ
+HEADER = """#profile-title: 🎄 NOVA VPN AUTO ❄️
 #profile-update-interval: 1
 #subscription-autoconnect: 1
 #subscription-autoconnect-type: lowestdelay
@@ -483,13 +493,15 @@ async def main():
 
     collected = []
     source_counts = {}
+    source_nodes = {}
     failed_sources = []
 
-    # Process source order intentionally: live-filtered lists win duplicate names.
+    # Store feeds separately; this lets the output use a balanced small sample.
     for name, body, error in results:
         if error or body is None:
             failed_sources.append((name, error or "empty response"))
             source_counts[name] = 0
+            source_nodes[name] = []
             print("[SOURCE] " + name + ": failed (" + (error or "empty response") + ")")
             continue
 
@@ -502,6 +514,7 @@ async def main():
                 valid.append(candidate)
 
         source_counts[name] = len(valid)
+        source_nodes[name] = valid
         collected.extend((name, link) for link in valid)
         print("[SOURCE] " + name + ": received " + str(len(valid)) + " valid links")
 
@@ -509,21 +522,43 @@ async def main():
     seen = set()
     duplicate_count = 0
     rejected_count = 0
+    selected_per_source = Counter()
 
-    for source_name, link in collected:
+    def add_candidate(source_name, link):
+        nonlocal duplicate_count, rejected_count
         key = normalize_link_key(link)
         if key in seen:
             duplicate_count += 1
-            continue
+            return False
         if not valid_share_link(link):
             rejected_count += 1
-            continue
+            return False
         seen.add(key)
         unique.append(link)
-        if len(unique) >= MAX_NODES:
-            print("[LIMIT] Reached MAX_NODES=" + str(MAX_NODES))
-            break
+        selected_per_source[source_name] += 1
+        return True
 
+    # Fixed quotas stop the huge JSON feed from flooding Happ with hundreds of entries.
+    # Recently refreshed alive_plain feeds have the highest priority.
+    for source_name, _url in SOURCES:
+        quota = SOURCE_LIMITS.get(source_name, 0)
+        for link in source_nodes.get(source_name, []):
+            if selected_per_source[source_name] >= quota or len(unique) >= MAX_NODES:
+                break
+            add_candidate(source_name, link)
+        print("[SELECT] " + source_name + ": " + str(selected_per_source[source_name]) + "/" + str(quota))
+
+    # Fill missing quota slots from other current feeds, still respecting MAX_NODES.
+    if len(unique) < MAX_NODES:
+        for source_name, _url in SOURCES:
+            for link in source_nodes.get(source_name, []):
+                if len(unique) >= MAX_NODES:
+                    break
+                add_candidate(source_name, link)
+            if len(unique) >= MAX_NODES:
+                break
+
+    print("[LIMIT] selected " + str(len(unique)) + "/" + str(MAX_NODES) + " nodes")
     print("[JSON-SUMMARY] " + json.dumps(JSON_STATS, ensure_ascii=False, sort_keys=True))
     print("[SUMMARY] sources=" + str(len(SOURCES))
           + ", raw_valid=" + str(len(collected))
