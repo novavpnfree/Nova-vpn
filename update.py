@@ -15,6 +15,8 @@ from urllib.parse import (
     urlencode,
     urlsplit,
     urldefrag,
+    parse_qs,
+    unquote,
 )
 
 import aiohttp
@@ -711,15 +713,357 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
     return True
 
 
-def refresh_nova_json_profiles(korol_text):
-    pool = extract_xray_node_pool(korol_text)
+
+MAX_AUTO_JSON_NODES = 750
+
+
+def share_uri_to_xray(link, source_name, index):
+    """Convert supported V2Ray share URIs into Xray outbound dictionaries."""
+    try:
+        raw = str(link or "").strip()
+        if "://" not in raw:
+            return None
+        scheme = raw.split("://", 1)[0].lower()
+        tag = "src-" + re.sub(r"[^a-z0-9]+", "-", source_name.lower()).strip("-")[:12]
+        tag += "-" + str(index).zfill(4)
+
+        if scheme == "vmess":
+            payload = raw.split("://", 1)[1].split("#", 1)[0].split("?", 1)[0]
+            decoded = b64decode_text(payload)
+            if not decoded:
+                return None
+            vm = json.loads(decoded)
+            address = vm.get("add")
+            port = vm.get("port")
+            user_id = vm.get("id")
+            if not address or not valid_port(port) or not user_id:
+                return None
+
+            network = str(vm.get("net") or "tcp").lower()
+            if network == "raw":
+                network = "tcp"
+            stream = build_stream_settings(
+                network=network,
+                security="tls" if str(vm.get("tls") or "").lower() == "tls" else "none",
+                sni=vm.get("sni") or "",
+                fingerprint=vm.get("fp") or "",
+                alpn=vm.get("alpn") or "",
+                host=vm.get("host") or "",
+                path=vm.get("path") or "",
+                header_type=vm.get("type") or "",
+                service_name=vm.get("path") if network == "grpc" else "",
+            )
+            return {
+                "tag": tag,
+                "protocol": "vmess",
+                "settings": {
+                    "vnext": [{
+                        "address": str(address),
+                        "port": int(port),
+                        "users": [{
+                            "id": str(user_id),
+                            "alterId": int(vm.get("aid") or 0),
+                            "security": str(vm.get("scy") or "auto"),
+                        }],
+                    }]
+                },
+                "streamSettings": stream,
+            }
+
+        # Parse the URI after the custom scheme. All fields stay source-controlled.
+        parsed = urlsplit(raw)
+        query = {key: values[-1] for key, values in parse_qs(parsed.query, keep_blank_values=True).items()}
+        if scheme == "ss":
+            return shadowsocks_uri_to_xray(raw, tag)
+
+        try:
+            address = parsed.hostname
+            port = parsed.port
+        except ValueError:
+            return None
+        if not address or not valid_port(port):
+            return None
+
+        username = unquote(parsed.username or "")
+        password = unquote(parsed.password or "")
+        network = str(query.get("type") or "tcp").lower()
+        if network in ("raw", ""):
+            network = "tcp"
+        if network not in ("tcp", "ws", "grpc", "xhttp", "splithttp", "httpupgrade"):
+            return None
+
+        security = str(query.get("security") or "none").lower()
+        if security not in ("none", "tls", "reality"):
+            return None
+
+        stream = build_stream_settings(
+            network=network,
+            security=security,
+            sni=query.get("sni") or "",
+            fingerprint=query.get("fp") or "",
+            alpn=query.get("alpn") or "",
+            host=query.get("host") or "",
+            path=query.get("path") or "",
+            header_type=query.get("headerType") or "",
+            service_name=query.get("serviceName") or "",
+            authority=query.get("authority") or "",
+            mode=query.get("mode") or "",
+            extra=query.get("extra") or "",
+            public_key=query.get("pbk") or "",
+            short_id=query.get("sid") or "",
+            spider_x=query.get("spx") or "",
+            allow_insecure=query.get("allowInsecure") or query.get("insecure") or "",
+            obfs=query.get("obfs") or "",
+            obfs_password=query.get("obfs-password") or "",
+        )
+
+        if scheme == "vless":
+            if not username:
+                return None
+            user = {"id": username, "encryption": query.get("encryption") or "none"}
+            if query.get("flow"):
+                user["flow"] = query["flow"]
+            return {
+                "tag": tag,
+                "protocol": "vless",
+                "settings": {
+                    "vnext": [{
+                        "address": address,
+                        "port": int(port),
+                        "users": [user],
+                    }]
+                },
+                "streamSettings": stream,
+            }
+
+        if scheme == "trojan":
+            credential = username or password
+            if not credential:
+                return None
+            return {
+                "tag": tag,
+                "protocol": "trojan",
+                "settings": {
+                    "servers": [{
+                        "address": address,
+                        "port": int(port),
+                        "password": credential,
+                    }]
+                },
+                "streamSettings": stream,
+            }
+
+        if scheme in ("hysteria2", "hy2"):
+            credential = username or password
+            if not credential:
+                return None
+            hs = {"version": 2, "auth": credential}
+            if query.get("obfs", "").lower() == "salamander" and query.get("obfs-password"):
+                hs["udpmask"] = [{
+                    "type": "salamander",
+                    "settings": {"password": query["obfs-password"]},
+                }]
+            tls = stream.get("tlsSettings") or {}
+            tls.setdefault("alpn", ["h3"])
+            return {
+                "tag": tag,
+                "protocol": "hysteria",
+                "settings": {
+                    "version": 2,
+                    "address": address,
+                    "port": int(port),
+                    "auth": credential,
+                },
+                "streamSettings": {
+                    "network": "hysteria",
+                    "security": "tls",
+                    "tlsSettings": tls,
+                    "hysteriaSettings": hs,
+                },
+            }
+
+    except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+        return None
+    return None
+
+
+def shadowsocks_uri_to_xray(raw, tag):
+    """Convert SIP002 and Base64 Shadowsocks URIs."""
+    try:
+        body = raw.split("://", 1)[1].split("#", 1)[0]
+        body = body.split("?", 1)[0]
+        method = password = address = port = None
+
+        if "@" in body:
+            userinfo, endpoint = body.rsplit("@", 1)
+            decoded = b64decode_text(unquote(userinfo))
+            auth = decoded if decoded else unquote(userinfo)
+            if ":" not in auth:
+                return None
+            method, password = auth.split(":", 1)
+            endpoint = urlsplit("//" + endpoint)
+            address, port = endpoint.hostname, endpoint.port
+        else:
+            decoded = b64decode_text(body)
+            if not decoded or "@" not in decoded:
+                return None
+            auth, endpoint_text = decoded.rsplit("@", 1)
+            if ":" not in auth:
+                return None
+            method, password = auth.split(":", 1)
+            endpoint = urlsplit("//" + endpoint_text)
+            address, port = endpoint.hostname, endpoint.port
+
+        if not method or password is None or not address or not valid_port(port):
+            return None
+        return {
+            "tag": tag,
+            "protocol": "shadowsocks",
+            "settings": {
+                "servers": [{
+                    "address": address,
+                    "port": int(port),
+                    "method": method,
+                    "password": password,
+                }]
+            },
+            "streamSettings": {"network": "tcp"},
+        }
+    except (ValueError, TypeError):
+        return None
+
+
+def build_stream_settings(
+    network, security, sni="", fingerprint="", alpn="", host="", path="",
+    header_type="", service_name="", authority="", mode="", extra="",
+    public_key="", short_id="", spider_x="", allow_insecure="",
+    obfs="", obfs_password="",
+):
+    """Build streamSettings for common VLESS/VMess/Trojan share-link transports."""
+    stream = {"network": network, "security": security}
+
+    if security == "tls":
+        tls = {}
+        if sni:
+            tls["serverName"] = sni
+        if fingerprint:
+            tls["fingerprint"] = fingerprint
+        if alpn:
+            tls["alpn"] = [item.strip() for item in alpn.split(",") if item.strip()]
+        if allow_insecure.lower() in ("1", "true"):
+            tls["allowInsecure"] = True
+        stream["tlsSettings"] = tls
+
+    elif security == "reality":
+        reality = {}
+        if sni:
+            reality["serverName"] = sni
+        if fingerprint:
+            reality["fingerprint"] = fingerprint
+        if public_key:
+            reality["publicKey"] = public_key
+        if short_id:
+            reality["shortId"] = short_id
+        if spider_x:
+            reality["spiderX"] = spider_x
+        stream["realitySettings"] = reality
+
+    if network == "ws":
+        ws = {}
+        if path:
+            ws["path"] = path
+        if host:
+            ws["headers"] = {"Host": host}
+        stream["wsSettings"] = ws
+
+    elif network == "grpc":
+        grpc = {}
+        if service_name:
+            grpc["serviceName"] = service_name
+        if authority:
+            grpc["authority"] = authority
+        if mode == "multi":
+            grpc["multiMode"] = True
+        stream["grpcSettings"] = grpc
+
+    elif network in ("xhttp", "splithttp"):
+        xhttp = {}
+        if path:
+            xhttp["path"] = path
+        if host:
+            xhttp["host"] = host
+        if mode:
+            xhttp["mode"] = mode
+        if extra:
+            try:
+                xhttp["extra"] = json.loads(extra)
+            except json.JSONDecodeError:
+                pass
+        key = "xhttpSettings" if network == "xhttp" else "splithttpSettings"
+        stream[key] = xhttp
+
+    elif network == "httpupgrade":
+        upgrade = {}
+        if path:
+            upgrade["path"] = path
+        if host:
+            upgrade["host"] = host
+        stream["httpupgradeSettings"] = upgrade
+
+    elif network == "tcp" and header_type and header_type != "none":
+        stream["tcpSettings"] = {"header": {"type": header_type}}
+
+    return stream
+
+
+def refresh_nova_json_profiles(korol_text, source_nodes=None):
+    """Build Nova JSON profiles from the current content of every subscription URL."""
+    pool = []
+    seen = set()
+    source_nodes = source_nodes or {}
+
+    # First priority: upstream lists explicitly published as alive_plain.
+    # Then other current subscriptions; every run fetches their latest URL contents.
+    source_order = [
+        "Apex BS", "Apex BL", "VLESSFORU", "Pizduk sub",
+        "Pizduk wl", "Matin super-sub",
+    ]
+    for source_name in source_order:
+        links = source_nodes.get(source_name, [])
+        converted = 0
+        for index, link in enumerate(links, start=1):
+            outbound = share_uri_to_xray(link, source_name, index)
+            if outbound is None:
+                continue
+            identity = xray_node_identity(outbound)
+            if identity is None or identity in seen:
+                continue
+            seen.add(identity)
+            pool.append(outbound)
+            converted += 1
+        print("[Xray profiles] " + source_name + ": converted " + str(converted)
+              + "/" + str(len(links)) + " share links")
+
+    # Add current Xray-native outbounds after alive-filtered share-link sources.
+    json_pool = extract_xray_node_pool(korol_text) if korol_text else []
+    json_added = 0
+    for outbound in json_pool:
+        identity = xray_node_identity(outbound)
+        if identity is None or identity in seen:
+            continue
+        seen.add(identity)
+        pool.append(copy.deepcopy(outbound))
+        json_added += 1
+    print("[Xray profiles] Xray JSON additional nodes: " + str(json_added))
+    print("[Xray profiles] combined unique pool: " + str(len(pool)))
+
     if len(pool) < 10:
-        print("[Xray profiles] skipped both JSON profiles: insufficient fresh pool")
+        print("[Xray profiles] skipped JSON profiles: insufficient fresh pool")
         return
 
-    # Lightweight AUTO profile and a larger but still compact BS profile.
+    # AUTO is capped at 750. BS remains compact to avoid adding another heavy profile.
     auto_nodes = select_xray_nodes(pool, {
-        "cdn": 3, "reality": 6, "hysteria": 2, "other": 1
+        "cdn": 220, "reality": 400, "hysteria": 70, "other": 60
     })
     bs_nodes = select_xray_nodes(pool, {
         "cdn": 10, "reality": 13, "hysteria": 5, "other": 2
@@ -739,7 +1083,6 @@ def refresh_nova_json_profiles(korol_text):
         bs_nodes,
         "bs",
     )
-
 
 async def main():
     connector = aiohttp.TCPConnector(limit=12, ttl_dns_cache=300)
@@ -855,7 +1198,7 @@ async def main():
         None,
     )
     if korol_text:
-        refresh_nova_json_profiles(korol_text)
+        refresh_nova_json_profiles(korol_text, source_nodes)
     else:
         print("[Xray profiles] Korol JSON source unavailable; keeping previous Nova profiles")
 
