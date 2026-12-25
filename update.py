@@ -1175,13 +1175,13 @@ async def main():
                   + str(MIN_NODES_TO_PUBLISH)
                   + ". Keeping the previous subscription.")
         else:
-            output = HEADER + "\\n".join(unique) + "\\n"
+            output = HEADER + "\n".join(unique) + "\n"
             with open("happ.txt", "r", encoding="utf-8") as existing_file:
                 old_output = existing_file.read()
             if output == old_output:
                 print("[WRITE] happ.txt unchanged")
             else:
-                with open("happ.txt", "w", encoding="utf-8", newline="\\n") as output_file:
+                with open("happ.txt", "w", encoding="utf-8", newline="\n") as output_file:
                     output_file.write(output)
                 print("[WRITE] happ.txt updated with "
                       + str(len(unique)) + " current Happ links")
