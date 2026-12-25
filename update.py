@@ -5,6 +5,7 @@
 import asyncio
 import base64
 import binascii
+import copy
 import json
 import re
 from collections import Counter
@@ -478,6 +479,268 @@ async def fetch_source(session, semaphore, name, url):
         return name, None, error or "fetch failed"
 
 
+
+NODE_PROTOCOLS = {"vless", "vmess", "trojan", "hysteria", "hysteria2", "shadowsocks"}
+
+
+def xray_node_identity(outbound):
+    """Stable identity for deduplicating Xray outbound nodes."""
+    if not isinstance(outbound, dict):
+        return None
+    protocol = str(outbound.get("protocol") or "").lower()
+    settings = outbound.get("settings") or {}
+    stream = outbound.get("streamSettings") or {}
+
+    address = port = credential = ""
+    if protocol in ("vless", "vmess"):
+        servers = settings.get("vnext") or []
+        if not servers:
+            return None
+        server = servers[0]
+        users = server.get("users") or []
+        if not users:
+            return None
+        user = users[0]
+        address, port, credential = server.get("address"), server.get("port"), user.get("id")
+    elif protocol in ("hysteria", "hysteria2"):
+        address = settings.get("address")
+        port = settings.get("port")
+        hs = stream.get("hysteriaSettings") or {}
+        credential = hs.get("auth") or settings.get("auth") or settings.get("password")
+    else:
+        servers = settings.get("servers") or []
+        if not servers:
+            return None
+        server = servers[0]
+        address, port = server.get("address"), server.get("port")
+        credential = server.get("password")
+        if protocol == "shadowsocks":
+            credential = str(server.get("method") or "") + ":" + str(credential or "")
+
+    if not address or not valid_port(port) or not credential:
+        return None
+
+    tls = stream.get("tlsSettings") or {}
+    reality = stream.get("realitySettings") or {}
+    return (
+        protocol, str(address).lower(), str(int(port)), str(credential),
+        str(stream.get("network") or ""), str(stream.get("security") or ""),
+        str(tls.get("serverName") or reality.get("serverName") or ""),
+        str(reality.get("publicKey") or ""),
+        str((stream.get("xhttpSettings") or {}).get("path") or
+            (stream.get("wsSettings") or {}).get("path") or
+            (stream.get("grpcSettings") or {}).get("serviceName") or ""),
+    )
+
+
+def extract_xray_node_pool(text):
+    """Get fresh server outbounds from the upstream Xray JSON, not its routing profile."""
+    try:
+        payload = json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        print("[Xray profiles] source is not valid JSON")
+        return []
+
+    configs = payload if isinstance(payload, list) else [payload]
+    source_config = next(
+        (item for item in configs
+         if isinstance(item, dict) and "Все" in str(item.get("remarks") or "")),
+        next((item for item in configs if isinstance(item, dict) and isinstance(item.get("outbounds"), list)), None),
+    )
+    if not isinstance(source_config, dict):
+        print("[Xray profiles] no config with outbounds found")
+        return []
+
+    pool = []
+    seen = set()
+    for outbound in source_config.get("outbounds") or []:
+        if not isinstance(outbound, dict):
+            continue
+        protocol = str(outbound.get("protocol") or "").lower()
+        if protocol not in NODE_PROTOCOLS:
+            continue
+        identity = xray_node_identity(outbound)
+        if identity is None or identity in seen:
+            continue
+
+        stream = outbound.get("streamSettings") or {}
+        network = str(stream.get("network") or "tcp").lower()
+        security = str(stream.get("security") or "none").lower()
+
+        if protocol in ("vless", "vmess") and network not in (
+            "tcp", "raw", "ws", "grpc", "xhttp", "splithttp", "httpupgrade"
+        ):
+            continue
+        if security not in ("none", "tls", "reality"):
+            continue
+
+        seen.add(identity)
+        pool.append(copy.deepcopy(outbound))
+
+    print("[Xray profiles] fresh unique node pool: " + str(len(pool)))
+    return pool
+
+
+def categorize_xray_node(outbound):
+    protocol = str(outbound.get("protocol") or "").lower()
+    stream = outbound.get("streamSettings") or {}
+    network = str(stream.get("network") or "").lower()
+    security = str(stream.get("security") or "").lower()
+
+    if protocol == "vless" and network in ("xhttp", "ws") and security == "tls":
+        return "cdn"
+    if protocol == "vless" and security == "reality":
+        return "reality"
+    if protocol in ("hysteria", "hysteria2"):
+        return "hysteria"
+    return "other"
+
+
+def select_xray_nodes(pool, quotas):
+    """Pick a compact, balanced mix while retaining upstream transport settings."""
+    buckets = {"cdn": [], "reality": [], "hysteria": [], "other": []}
+    for node in pool:
+        buckets[categorize_xray_node(node)].append(node)
+
+    selected = []
+    used = set()
+    for category in ("cdn", "reality", "hysteria", "other"):
+        for node in buckets[category][:quotas.get(category, 0)]:
+            identity = xray_node_identity(node)
+            if identity and identity not in used:
+                used.add(identity)
+                selected.append((category, copy.deepcopy(node)))
+
+    # Fill quotas from any remaining supported nodes if a category is short.
+    target = sum(quotas.values())
+    if len(selected) < target:
+        for node in pool:
+            identity = xray_node_identity(node)
+            if identity and identity not in used:
+                used.add(identity)
+                selected.append((categorize_xray_node(node), copy.deepcopy(node)))
+                if len(selected) >= target:
+                    break
+
+    return selected
+
+
+def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
+    """Replace only server outbounds; preserve DNS, routing, inbounds and policies."""
+    try:
+        with open(path, "r", encoding="utf-8") as source_file:
+            config = json.load(source_file)
+    except (OSError, json.JSONDecodeError) as exc:
+        print("[Xray profiles] cannot read " + path + ": " + type(exc).__name__)
+        return False
+
+    if not isinstance(config, dict) or not isinstance(config.get("outbounds"), list):
+        print("[Xray profiles] invalid template: " + path)
+        return False
+
+    if len(selected) < 5:
+        print("[Xray profiles] not enough fresh nodes for " + path)
+        return False
+
+    new_nodes = []
+    cdn_tags = []
+    fast_tags = []
+    for index, (category, outbound) in enumerate(selected, start=1):
+        tag = ("p-" + str(index).zfill(2)) if tag_prefix == "p-" else ("S" + str(index).zfill(3))
+        outbound["tag"] = tag
+        new_nodes.append(outbound)
+        if category == "cdn":
+            cdn_tags.append(tag)
+        else:
+            fast_tags.append(tag)
+
+    # Preserve every non-server outbound (direct, block, loopback, etc.).
+    preserved = [
+        copy.deepcopy(item)
+        for item in config["outbounds"]
+        if str(item.get("protocol") or "").lower() not in NODE_PROTOCOLS
+    ]
+    config["outbounds"] = new_nodes + preserved
+    config["remarks"] = remarks
+
+    routing = config.get("routing") or {}
+    for balancer in routing.get("balancers") or []:
+        if balancer.get("tag") == "auto" and profile_kind == "auto":
+            balancer["selector"] = ["p-"]
+            if new_nodes:
+                balancer["fallbackTag"] = new_nodes[0]["tag"]
+        elif balancer.get("tag") == "cdn" and profile_kind == "bs":
+            balancer["selector"] = cdn_tags
+            if cdn_tags:
+                balancer["fallbackTag"] = cdn_tags[0]
+        elif balancer.get("tag") == "fast" and profile_kind == "bs":
+            balancer["selector"] = fast_tags
+
+    if profile_kind == "bs":
+        observatory = config.get("observatory") or {}
+        if observatory.get("subjectSelector") is not None:
+            observatory["subjectSelector"] = ["S"]
+        config["observatory"] = observatory
+    else:
+        observatory = config.get("observatory") or config.get("burstObservatory") or {}
+        if observatory.get("subjectSelector") is not None:
+            observatory["subjectSelector"] = ["p-"]
+        if "observatory" in config:
+            config["observatory"] = observatory
+        elif "burstObservatory" in config:
+            config["burstObservatory"] = observatory
+
+    temp_path = path + ".tmp"
+    try:
+        with open(temp_path, "w", encoding="utf-8", newline="\n") as output_file:
+            json.dump(config, output_file, ensure_ascii=False, indent=2)
+            output_file.write("\n")
+        import os
+        os.replace(temp_path, path)
+    except OSError as exc:
+        print("[Xray profiles] cannot write " + path + ": " + type(exc).__name__)
+        try:
+            os.remove(temp_path)
+        except OSError:
+            pass
+        return False
+
+    print("[Xray profiles] " + path + ": " + str(len(new_nodes))
+          + " fresh servers (cdn=" + str(len(cdn_tags))
+          + ", fast=" + str(len(fast_tags)) + ")")
+    return True
+
+
+def refresh_nova_json_profiles(korol_text):
+    pool = extract_xray_node_pool(korol_text)
+    if len(pool) < 10:
+        print("[Xray profiles] skipped both JSON profiles: insufficient fresh pool")
+        return
+
+    # Lightweight AUTO profile and a larger but still compact BS profile.
+    auto_nodes = select_xray_nodes(pool, {
+        "cdn": 3, "reality": 6, "hysteria": 2, "other": 1
+    })
+    bs_nodes = select_xray_nodes(pool, {
+        "cdn": 10, "reality": 13, "hysteria": 5, "other": 2
+    })
+
+    refresh_json_profile(
+        "🎄NOVA VPN AUTO🎄",
+        "🎄 NOVA VPN AUTO ❄️",
+        "p-",
+        auto_nodes,
+        "auto",
+    )
+    refresh_json_profile(
+        "🎄NOVA VPN BS AUTO🎄",
+        "🎄 NOVA VPN BS AUTO ❄️",
+        "S",
+        bs_nodes,
+        "bs",
+    )
+
+
 async def main():
     connector = aiohttp.TCPConnector(limit=12, ttl_dns_cache=300)
     semaphore = asyncio.Semaphore(8)
@@ -586,6 +849,17 @@ async def main():
         output_file.write(output)
 
     print("[WRITE] happ.txt updated with " + str(len(unique)) + " unique Happ links")
+
+    # Refresh both Nova Xray JSON profiles from the same freshly downloaded Xray source.
+    korol_text = next(
+        (body for name, body, error in results
+         if name == "Korol Xray JSON" and not error and body),
+        None,
+    )
+    if korol_text:
+        refresh_nova_json_profiles(korol_text)
+    else:
+        print("[Xray profiles] Korol JSON source unavailable; keeping previous Nova profiles")
 
 
 if __name__ == "__main__":
