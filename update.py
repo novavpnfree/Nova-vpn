@@ -452,7 +452,9 @@ async def fetch_source(session, semaphore, name, url):
             try:
                 async with session.get(url, headers=headers) as response:
                     if response.status == 200:
-                        raw = await response.content.read(MAX_SOURCE_BYTES + 1)
+                        if response.content_length and response.content_length > MAX_SOURCE_BYTES:
+                            return name, None, "response too large"
+                        raw = await response.read()
                         if len(raw) > MAX_SOURCE_BYTES:
                             return name, None, "response too large"
                         return name, raw.decode("utf-8-sig", errors="replace"), None
