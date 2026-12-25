@@ -39,17 +39,17 @@ SOURCES = [
 
 SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
 MAX_SOURCE_BYTES = 12 * 1024 * 1024
-# Keep the published Happ list small to reduce ping checks and UI stalls.
-MAX_NODES = 90
-MIN_NODES_TO_PUBLISH = 20
+# Publish up to 700 Happ-compatible nodes with balanced source quotas.
+MAX_NODES = 700
+MIN_NODES_TO_PUBLISH = 600
 SOURCE_LIMITS = {
-    "Apex BS": 30,
-    "Apex BL": 30,
-    "Korol Xray JSON": 15,
-    "VLESSFORU": 8,
-    "Pizduk sub": 3,
-    "Pizduk wl": 2,
-    "Matin super-sub": 2,
+    "Apex BS": 110,
+    "Apex BL": 180,
+    "Korol Xray JSON": 150,
+    "VLESSFORU": 90,
+    "Pizduk sub": 40,
+    "Pizduk wl": 8,
+    "Matin super-sub": 122,
 }
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
 USER_AGENT = "NOVA-Happ-Subscription-Builder/2.2"
