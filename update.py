@@ -39,7 +39,8 @@ MAX_SOURCE_BYTES = 12 * 1024 * 1024
 MAX_NODES = 2500
 MIN_NODES_TO_PUBLISH = 30
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
-USER_AGENT = "NOVA-Happ-Subscription-Builder/2.0"
+USER_AGENT = "NOVA-Happ-Subscription-Builder/2.1"
+JSON_STATS = Counter()
 
 
 HEADER = """#profile-title: Auto Happ
@@ -76,56 +77,56 @@ def valid_port(value):
 
 
 def valid_share_link(link):
-    """Reject malformed records before they get into the Happ list."""
+    """Validate the endpoint without rejecting valid custom-scheme URI details."""
     if not isinstance(link, str) or len(link) > 12000:
         return False
-
     link = link.strip().lstrip("\ufeff")
-    if not link.startswith(SCHEMES):
+    if "://" not in link:
         return False
 
-    try:
-        parsed = urlsplit(link)
-        scheme = parsed.scheme.lower()
+    scheme, rest = link.split("://", 1)
+    scheme = scheme.lower()
+    if scheme not in ("vless", "vmess", "trojan", "hysteria2", "hy2", "ss", "socks"):
+        return False
 
-        if scheme == "vmess":
-            payload = parsed.netloc or parsed.path
-            data = b64decode_text(payload)
-            if not data:
-                return False
-            obj = json.loads(data)
+    if scheme == "vmess":
+        payload = rest.split("#", 1)[0].split("?", 1)[0]
+        decoded = b64decode_text(payload)
+        if not decoded:
+            return False
+        try:
+            obj = json.loads(decoded)
             return bool(
                 isinstance(obj, dict)
                 and obj.get("add")
                 and obj.get("id")
                 and valid_port(obj.get("port"))
             )
-
-        if scheme == "ss":
-            if parsed.hostname and valid_port(parsed.port):
-                return bool(parsed.username or parsed.password)
-            # SIP002 full-Base64 form: ss://base64(method:password@host:port)
-            payload = (parsed.netloc or parsed.path).split("@", 1)[0]
-            decoded = b64decode_text(payload)
-            if decoded and "@" in decoded:
-                endpoint = decoded.rsplit("@", 1)[-1]
-                host_port = urlsplit("//" + endpoint)
-                return bool(host_port.hostname and valid_port(host_port.port))
+        except (ValueError, TypeError):
             return False
 
-        if scheme == "socks":
-            return bool(parsed.hostname and valid_port(parsed.port))
+    authority = rest.split("?", 1)[0].split("#", 1)[0].split("/", 1)[0]
+    if scheme == "ss" and "@" not in authority:
+        decoded = b64decode_text(authority)
+        if decoded and "@" in decoded:
+            authority = decoded.rsplit("@", 1)[1]
 
+    if "@" in authority:
+        auth, endpoint = authority.rsplit("@", 1)
+        if scheme != "socks" and not auth:
+            return False
+    else:
+        endpoint = authority
         if scheme in ("vless", "trojan", "hysteria2", "hy2"):
-            has_auth = bool(parsed.username or parsed.password)
-            return bool(parsed.hostname and valid_port(parsed.port) and has_auth)
+            return False
 
-    except (ValueError, TypeError, json.JSONDecodeError):
+    match = re.match(r"^(.+):(\d+)$", endpoint)
+    if not match:
         return False
-
-    return False
-
-
+    host = match.group(1)
+    if not host or (":" in host and not (host.startswith("[") and host.endswith("]"))):
+        return False
+    return valid_port(match.group(2))
 def normalize_link_key(link):
     """Ignore display names and query ordering when removing duplicates."""
     without_fragment = urldefrag(link.strip()).url
@@ -378,35 +379,44 @@ def xray_outbound_to_links(outbound, index=0):
 
 
 def walk_json(value):
-    """Yield share links converted from Xray JSON configurations."""
+    """Yield links from Xray JSON while isolating malformed individual outbounds."""
     if isinstance(value, list):
         for item in value:
             yield from walk_json(item)
         return
-
     if not isinstance(value, dict):
         return
 
     if isinstance(value.get("outbounds"), list):
+        JSON_STATS["config_objects"] += 1
         for index, outbound in enumerate(value["outbounds"]):
-            for link in xray_outbound_to_links(outbound, index):
-                yield link
+            proto = str((outbound or {}).get("protocol") or "unknown").lower() if isinstance(outbound, dict) else "unknown"
+            JSON_STATS["outbounds_" + proto] += 1
+            try:
+                links = xray_outbound_to_links(outbound, index)
+                if links:
+                    JSON_STATS["converted_links"] += len(links)
+                elif proto in ("vless", "vmess", "trojan", "hysteria", "hysteria2", "shadowsocks"):
+                    JSON_STATS["unconverted_supported"] += 1
+                yield from links
+            except Exception as exc:
+                JSON_STATS["conversion_errors"] += 1
+                if JSON_STATS["conversion_errors"] <= 5:
+                    print("[JSON] skipped malformed outbound: " + type(exc).__name__)
 
-    # Some feeds wrap configurations in nested keys.
     for key in ("configs", "items", "data", "proxies"):
         nested = value.get(key)
         if isinstance(nested, (dict, list)):
             yield from walk_json(nested)
-
-
-def parse_payload(text):
-    """Read JSON, plain URI lines, and Base64-wrapped subscription bodies."""
+def parse_payload(text, depth=0):
+    """Read JSON, plain URI lines, and nested Base64 subscription bodies."""
     found = []
+    if depth > 4:
+        return found
     text = (text or "").lstrip("\ufeff").strip()
     if not text:
         return found
 
-    # Xray JSON or other JSON wrappers.
     if text.startswith("{") or text.startswith("["):
         try:
             obj = json.loads(text)
@@ -415,33 +425,26 @@ def parse_payload(text):
                 for item in obj:
                     if isinstance(item, str) and item.startswith(SCHEMES):
                         found.append(item.strip())
-        except (json.JSONDecodeError, TypeError, ValueError):
-            pass
+        except (json.JSONDecodeError, TypeError, ValueError) as exc:
+            print("[JSON] document parse failed: " + type(exc).__name__)
 
-    # Normal text subscriptions and one-link-per-line Base64 wrappers.
     for raw_line in text.splitlines():
         line = raw_line.strip().lstrip("\ufeff").strip(" \t\r\n\"',")
         if not line:
             continue
-
         if line.startswith(SCHEMES):
             found.append(line)
             continue
-
-        # Some providers Base64-encode each complete URI or a full subscription.
         if len(line) >= 40 and re.fullmatch(r"[A-Za-z0-9_+/=-]+", line):
             decoded = b64decode_text(line)
-            if decoded and ("://" in decoded or decoded.lstrip().startswith(("{", "["))):
-                found.extend(parse_payload(decoded))
-    # A whole-file Base64 subscription may have line breaks or metadata stripped.
-    if not found and "://" not in text and len(text) >= 80:
+            if decoded and decoded != line:
+                found.extend(parse_payload(decoded, depth + 1))
+
+    if not found and depth < 4 and "://" not in text and len(text) >= 80:
         decoded = b64decode_text(text)
-        if decoded and ("://" in decoded or decoded.lstrip().startswith(("{", "["))):
-            found.extend(parse_payload(decoded))
-
+        if decoded and decoded != text:
+            found.extend(parse_payload(decoded, depth + 1))
     return found
-
-
 async def fetch_source(session, semaphore, name, url):
     headers = {"User-Agent": USER_AGENT, "Accept": "text/plain,application/json,*/*"}
     async with semaphore:
@@ -489,6 +492,7 @@ async def main():
             continue
 
         candidates = parse_payload(body)
+        print("[PARSE] " + name + ": candidates=" + str(len(candidates)) + ", bytes=" + str(len(body.encode("utf-8"))))
         valid = []
         for candidate in candidates:
             candidate = candidate.strip()
@@ -518,6 +522,7 @@ async def main():
             print("[LIMIT] Reached MAX_NODES=" + str(MAX_NODES))
             break
 
+    print("[JSON-SUMMARY] " + json.dumps(JSON_STATS, ensure_ascii=False, sort_keys=True))
     print("[SUMMARY] sources=" + str(len(SOURCES))
           + ", raw_valid=" + str(len(collected))
           + ", unique=" + str(len(unique))
