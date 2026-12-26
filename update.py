@@ -23,14 +23,15 @@ import aiohttp
 
 
 SOURCES = [
-    # User's retained sources: all PizdukVPN feeds and VLESSFORU.
+    # Pizduk remains in AUTO and Happ; it is excluded from BS AUTO only.
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
     ("Pizduk wl", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
     ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
-
-    # Additional feeds requested by the user.
     ("TGMansion sub", "https://tgmansion.site/sub/6c93edbc4dd85e1c"),
     ("TGMansion wl", "https://tgmansion.site/sub/6c93edbc4dd85e1c/wl"),
+    ("Bunker Premium", "https://hub.mos.ru/akelladejavu/bunker-premium/-/raw/main/pass_b64.txt"),
+    ("Pozor", "https://pozor.bond/sub/8ka8lwpfuf8r"),
+    ("Wepogp", "https://is.wepogp.gay/bypass-hwid-lock-3z5O6BFAaJQzGlamvtSo?payload=PJ0nm4%2Bk2CKVSlC9I7sp9drQcQsvhtill1AUQ7QTZxNa9WEfQmD/CoUZQAsC1ijniA4mn3EKN0ilnFmeY5CB7s9sUbEWR9PgKefXlkzebx0%3D"),
 ]
 
 SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
@@ -42,6 +43,9 @@ HAPP_SOURCE_NAMES = (
     "VLESSFORU",
     "TGMansion sub",
     "TGMansion wl",
+    "Bunker Premium",
+    "Pozor",
+    "Wepogp",
 )
 MAX_NODES = 500
 MIN_NODES_TO_PUBLISH = 20
@@ -1026,7 +1030,10 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
     source_order = [
         "Pizduk sub", "Pizduk wl", "VLESSFORU",
         "TGMansion sub", "TGMansion wl",
+        "Bunker Premium", "Pozor", "Wepogp",
     ]
+    bs_pool = []
+    bs_seen = set()
     for source_name in source_order:
         links = source_nodes.get(source_name, [])
         converted = 0
@@ -1039,6 +1046,10 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
                 continue
             seen.add(identity)
             pool.append(outbound)
+            # BS AUTO gets every selected feed except the two Pizduk feeds.
+            if source_name not in ("Pizduk sub", "Pizduk wl") and identity not in bs_seen:
+                bs_seen.add(identity)
+                bs_pool.append(copy.deepcopy(outbound))
             converted += 1
         print("[Xray profiles] " + source_name + ": converted " + str(converted)
               + "/" + str(len(links)) + " share links")
@@ -1064,7 +1075,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
     auto_nodes = select_xray_nodes(pool, {
         "cdn": 220, "reality": 400, "hysteria": 70, "other": 60
     })
-    bs_nodes = select_xray_nodes(pool, {
+    bs_nodes = select_xray_nodes(bs_pool, {
         "cdn": 10, "reality": 13, "hysteria": 5, "other": 2
     })
 
