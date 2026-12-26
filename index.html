@@ -9,11 +9,9 @@
 <title>NOVA VPN — Winter 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Шрифты грузятся без блокировки отрисовки: если Google Fonts медленный или недоступен, сайт всё равно показывается сразу -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Golos+Text:wght@400;500;600;700&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Golos+Text:wght@400;500;600;700&display=swap"></noscript>
 <script>
-/* Определяем «вес» эффектов ДО первой отрисовки: full — мощный ПК, normal — обычный телефон, lite — слабое устройство */
 (function () {
   var d = document.documentElement;
   d.className = d.className.replace('no-js', 'js');
@@ -33,11 +31,6 @@
 })();
 </script>
 <style>
-/* =====================================================
-   NOVA VPN · Winter 2027
-   Принципы: никаких backdrop-filter / blur / анимации теней.
-   Анимируются только transform и opacity (композитор GPU).
-   ===================================================== */
 :root{
   color-scheme:dark;
   --night-0:#040a19;--night-1:#071229;--night-2:#0b1b3b;
@@ -62,7 +55,9 @@ button{font:inherit;color:inherit}
 .wrap{width:min(var(--wrap),calc(100% - 32px));margin-inline:auto}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- небо (статика, один слой) ---------- */
+[data-lazy]{content-visibility:auto;contain-intrinsic-size:auto 600px}
+
+/* ---------- небо ---------- */
 .sky{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;
   background:
     radial-gradient(70% 45% at 10% -4%,rgba(58,138,214,.42),transparent 70%),
@@ -82,7 +77,7 @@ button{font:inherit;color:inherit}
 @keyframes aurora{to{transform:translate3d(7%,4%,0)}}
 @keyframes comet{0%{opacity:0;transform:translate3d(-10vw,0,0) rotate(14deg)}3%{opacity:1}14%{opacity:0;transform:translate3d(110vw,28vh,0) rotate(14deg)}100%{opacity:0;transform:translate3d(110vw,28vh,0) rotate(14deg)}}
 
-/* ---------- снег: тайл с точками едет вниз ровно на свой размер (бесшовно, только transform) ---------- */
+/* ---------- снег ---------- */
 .snow{position:fixed;left:0;top:0;width:100%;height:100vh;overflow:hidden;pointer-events:none;z-index:30}
 .snow i,.gfl{position:absolute;left:0;top:calc(var(--tile) * -1);width:100%;height:calc(100% + var(--tile));background-repeat:repeat;
   animation:fall var(--dur) linear infinite;will-change:transform}
@@ -94,7 +89,7 @@ button{font:inherit;color:inherit}
 [data-fx="normal"] .snow .s3,[data-fx="lite"] .snow .s3,[data-fx="lite"] .snow .s2{display:none}
 .modal-open .snow i{animation-play-state:paused}
 
-/* ---------- верхняя полоска прогресса ---------- */
+/* ---------- прогресс ---------- */
 .progress{position:fixed;left:0;top:0;width:100%;height:3px;z-index:120;pointer-events:none;background:linear-gradient(90deg,var(--ice),var(--gold));transform:scaleX(0);transform-origin:0 50%}
 
 /* ---------- шапка ---------- */
@@ -122,7 +117,7 @@ button{font:inherit;color:inherit}
 .mnav.open{display:grid}
 .mnav a{padding:14px 6px;border-top:1px solid var(--line);color:var(--soft);font-size:16px;font-weight:500;text-decoration:none}
 
-/* ---------- гирлянда и шары (прокручиваются вместе со страницей) ---------- */
+/* ---------- гирлянда ---------- */
 .garland{position:absolute;left:0;top:var(--head);width:100%;height:46px;z-index:20;pointer-events:none}
 .garland .gl{position:absolute;left:0;top:0}
 .gl-a{animation:twA 3s ease-in-out infinite}
@@ -151,13 +146,16 @@ button{font:inherit;color:inherit}
 .btn--gold{color:#1c1405;border-color:rgba(255,244,214,.8);background:linear-gradient(180deg,#ffe9b4,#f0c96f 55%,#d6a24a);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 22px -8px rgba(214,162,74,.55)}
 .btn--ghost{color:#dcecff;border-color:rgba(169,220,255,.3);background:rgba(30,80,130,.22)}
 .btn--ice{color:#f3f9ff;border-color:rgba(169,220,255,.5);background:linear-gradient(180deg,#5fa4d8,#2d679c 60%,#1d4568);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -8px rgba(45,103,156,.6)}
+.btn--pine{color:#06281c;border-color:rgba(127,224,181,.7);background:linear-gradient(180deg,#a8f3cf,#4eb389 55%,#2a8766);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 22px -8px rgba(55,181,139,.5)}
 .btn--wide{width:100%}
+.btn--sm{min-height:40px;padding:0 18px;font-size:13.5px}
 @media (hover:hover){
   .nav a:hover{color:#fff}.nav a:hover::after{transform:scaleX(1)}
   .btn:hover{transform:translateY(-2px)}
   .btn--gold:hover{filter:brightness(1.07)}
   .btn--ghost:hover{border-color:rgba(242,209,138,.55);background:rgba(40,100,160,.32)}
   .btn--ice:hover{filter:brightness(1.1)}
+  .btn--pine:hover{filter:brightness(1.05)}
 }
 
 /* ---------- секции ---------- */
@@ -166,6 +164,8 @@ button{font:inherit;color:inherit}
 .sh h2,.count h2,.ny h2{margin:0;font:600 clamp(34px,8vw,56px)/1.08 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
 .sh h2 em,.ny h2 em{color:var(--gold);font-weight:500}
 .sh p{margin:14px auto 0;max-width:520px;color:var(--soft);font-size:15px}
+.sh .eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:6px 13px;border:1px solid rgba(242,209,138,.28);border-radius:99px;color:#f0d99f;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:rgba(214,162,74,.06)}
+.sh .eyebrow svg{width:12px;height:12px}
 
 /* ---------- hero ---------- */
 .hero{display:grid;gap:28px;padding:50px 0 44px;align-items:center}
@@ -182,8 +182,8 @@ button{font:inherit;color:inherit}
 .cta{display:flex;flex-direction:column;gap:10px;margin-top:26px}
 .note{display:flex;align-items:flex-start;gap:9px;margin:16px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
 .note svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px;color:#7fe0b5}
-.stats{display:flex;margin:30px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
-.stats>div{flex:1 1 0;padding:0 12px}
+.stats{display:flex;flex-wrap:wrap;margin:30px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
+.stats>div{flex:1 1 0;min-width:80px;padding:0 12px}
 .stats>div:first-child{padding-left:0}
 .stats>div+div{border-left:1px solid var(--line)}
 .stats dt{font:600 30px/1 var(--f-display);color:var(--gold);font-feature-settings:"lnum" 1}
@@ -226,6 +226,109 @@ button{font:inherit;color:inherit}
 .trust>div{display:flex;align-items:center;gap:12px;min-height:76px;padding:14px 16px;background:rgba(8,19,42,.94);color:var(--soft);font-size:14px;line-height:1.35}
 .trust svg{width:22px;height:22px;flex:0 0 auto;color:var(--gold)}
 
+/* ---------- технологии ---------- */
+.tech{display:grid;gap:1px;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--line)}
+.tech-item{position:relative;padding:26px 22px 24px;background:var(--panel);overflow:hidden}
+.tech-item::before{content:'';position:absolute;left:-40px;top:-40px;width:160px;height:160px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,var(--c,rgba(214,236,255,.14)),transparent 70%)}
+.tech-ico{position:relative;display:grid;place-items:center;width:50px;height:50px;border:1px solid rgba(169,220,255,.3);border-radius:14px;color:var(--ice);background:rgba(169,220,255,.08)}
+.tech-ico svg{width:24px;height:24px}
+.tech-item h3{position:relative;margin:18px 0 0;font:600 22px/1.2 var(--f-display)}
+.tech-item p{position:relative;margin:8px 0 0;color:var(--soft);font-size:14px;line-height:1.6}
+.tech-tags{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.tech-tag{padding:4px 10px;border:1px solid var(--line-strong);border-radius:99px;color:var(--muted);font-size:11.5px;font-weight:500}
+
+/* ---------- сравнительная таблица ---------- */
+.compare{border:1px solid var(--line-strong);border-radius:26px;overflow:hidden;background:radial-gradient(120% 60% at 100% 0%,rgba(70,140,200,.14),transparent 60%),linear-gradient(160deg,#0f2447,#08152f)}
+.compare-head{display:grid;grid-template-columns:1fr 1fr 1fr;padding:22px 20px 16px;gap:10px;border-bottom:1px solid var(--line)}
+.compare-head>div{text-align:center}
+.compare-head h3{margin:0;font:600 20px/1.1 var(--f-display)}
+.compare-head h3 em{color:var(--gold);font-weight:500}
+.compare-head small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.compare-row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:14px 20px;gap:10px;border-bottom:1px solid var(--line)}
+.compare-row:last-child{border-bottom:0}
+.compare-row .cell{display:flex;align-items:center;justify-content:center;min-height:34px;text-align:center;color:var(--soft);font-size:14px}
+.compare-row .cell.yes{color:#7fe0b5;font-weight:600}
+.compare-row .cell.no{color:var(--muted);opacity:.5}
+.compare-row .cell .dot-y,.compare-row .cell .dot-n{width:9px;height:9px;border-radius:50%;display:inline-block}
+.compare-row .cell .dot-y{background:#7fe0b5;box-shadow:0 0 0 3px rgba(127,224,181,.18)}
+.compare-row .cell .dot-n{background:rgba(149,170,197,.3)}
+.compare-foot{padding:18px 20px;background:rgba(4,10,26,.4);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px}
+.compare-foot svg{width:14px;height:14px;color:var(--gold)}
+
+/* ---------- квиз ---------- */
+.quiz{position:relative;border:1px solid rgba(242,209,138,.3);border-radius:26px;padding:28px 20px 30px;overflow:hidden;
+  background:radial-gradient(100% 80% at 0% 0%,rgba(242,209,138,.14),transparent 60%),radial-gradient(80% 80% at 100% 100%,rgba(55,130,200,.18),transparent 60%),linear-gradient(160deg,#0f2447,#08152f)}
+.quiz::before{content:'';position:absolute;left:-80px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(242,209,138,.12),transparent 70%);pointer-events:none}
+.quiz-head{position:relative;display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.quiz-head .q-ico{flex:0 0 auto;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:#1d1406;font:700 22px/1 var(--f-display);background:linear-gradient(145deg,#fff5d6,#f0c96f 50%,#b9852f);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.quiz-head .q-text{flex:1;min-width:0}
+.quiz-head h3{margin:0;font:600 clamp(20px,4.5vw,26px)/1.15 var(--f-display)}
+.quiz-head h3 em{color:var(--gold);font-weight:500}
+.quiz-head .q-sub{display:block;margin-top:3px;color:var(--muted);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.quiz-progress{position:relative;display:flex;gap:6px;margin-bottom:22px}
+.quiz-progress .step-dot{flex:1;height:4px;border-radius:99px;background:rgba(168,205,243,.14);overflow:hidden;position:relative}
+.quiz-progress .step-dot>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#fff0bd);border-radius:99px;transition:width .45s var(--ease)}
+.quiz-progress .step-dot.done>i{width:100%}
+.quiz-progress .step-dot.active>i{width:50%}
+.quiz-step{position:relative;animation:quizIn .4s var(--ease) both}
+@keyframes quizIn{from{opacity:0;transform:translate3d(12px,0,0)}to{opacity:1;transform:none}}
+.quiz-step .q{margin:0 0 6px;color:var(--text);font:600 clamp(20px,4.5vw,28px)/1.2 var(--f-display)}
+.quiz-step .q em{color:var(--gold);font-weight:500}
+.quiz-step .q-hint{margin:0 0 20px;color:var(--muted);font-size:14px}
+.quiz-opts{display:grid;gap:10px}
+.quiz-opt{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;padding:14px 16px;border:1px solid var(--line-strong);border-radius:18px;background:rgba(4,10,26,.5);color:var(--soft);font-size:15px;text-align:left;cursor:pointer;transition:border-color .2s,background-color .2s,transform .2s}
+.quiz-opt:active{transform:scale(.99)}
+.quiz-opt:hover,.quiz-opt:focus-visible{border-color:rgba(242,209,138,.5);background:rgba(214,162,74,.08);color:#fff;outline:none}
+.quiz-opt .q-emoji{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-size:22px;background:rgba(169,220,255,.08);border:1px solid rgba(169,220,255,.22)}
+.quiz-opt .q-body{flex:1;min-width:0}
+.quiz-opt .q-body b{display:block;font-size:15px;font-weight:600;color:#fff;margin-bottom:2px}
+.quiz-opt .q-body small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+.quiz-opt .q-arrow{flex:0 0 auto;width:22px;height:22px;color:var(--muted);transition:transform .2s,color .2s}
+.quiz-opt:hover .q-arrow{transform:translate3d(3px,0,0);color:var(--gold)}
+
+.quiz-result{display:none;position:relative;padding:26px 22px;border:1px solid rgba(242,209,138,.5);border-radius:22px;background:radial-gradient(100% 80% at 50% 0%,rgba(242,209,138,.18),transparent 70%),linear-gradient(160deg,#122a52,#09172f);text-align:center;overflow:hidden}
+.quiz-result::before{content:'';position:absolute;left:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(242,209,138,.2),transparent 70%);pointer-events:none}
+.quiz-result.on{display:block;animation:quizIn .45s var(--ease) both}
+.quiz-result .r-ico{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:20px;margin:0 auto 16px;color:#1d1406;font:700 36px/1 var(--f-display);
+  background:linear-gradient(145deg,#fff5d6,#f0c96f 48%,#b9852f);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 16px 30px -16px rgba(214,162,74,.6)}
+.quiz-result .r-ico.ice{color:#fff;background:linear-gradient(145deg,#a9dcff,#4a8cc4 55%,#1d4568);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 30px -16px rgba(45,103,156,.6)}
+.quiz-result .r-tag{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid rgba(242,209,138,.35);border-radius:99px;color:#f0d99f;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:rgba(214,162,74,.1);margin-bottom:10px}
+.quiz-result h4{position:relative;margin:0 0 8px;font:600 clamp(24px,5.5vw,32px)/1.1 var(--f-display)}
+.quiz-result h4 em{color:var(--gold);font-weight:500}
+.quiz-result .r-role{position:relative;display:block;margin:4px auto 14px;color:var(--ice);font:italic 500 16px/1 var(--f-display)}
+.quiz-result p{position:relative;margin:0 auto 20px;max-width:420px;color:var(--soft);font-size:14.5px;line-height:1.65}
+.quiz-result .r-features{position:relative;display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 22px;text-align:left}
+.quiz-result .r-features li{display:flex;align-items:flex-start;gap:9px;color:var(--soft);font-size:13.5px;line-height:1.5;list-style:none}
+.quiz-result .r-features li svg{width:16px;height:16px;flex:0 0 auto;margin-top:2px;color:#7fe0b5}
+.quiz-again{display:inline-flex;align-items:center;gap:8px;margin-top:14px;color:var(--muted);font-size:13px;cursor:pointer;background:none;border:0;text-decoration:underline;text-underline-offset:3px}
+.quiz-again:hover{color:var(--gold)}
+
+/* ---------- безопасность ---------- */
+.secure{display:grid;gap:16px}
+.secure-card{position:relative;display:flex;gap:16px;padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#0c1f42,#07142c);overflow:hidden}
+.secure-card::before{content:'';position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,rgba(127,224,181,.1),transparent 70%);pointer-events:none}
+.secure-ico{position:relative;flex:0 0 auto;display:grid;place-items:center;width:54px;height:54px;border-radius:16px;color:#06281c;
+  background:linear-gradient(145deg,#a8f3cf,#4eb389 55%,#2a8766);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.secure-ico svg{width:26px;height:26px}
+.secure-body{position:relative;min-width:0}
+.secure-body h3{margin:2px 0 6px;font:600 20px/1.2 var(--f-display)}
+.secure-body p{margin:0;color:var(--soft);font-size:14px;line-height:1.6}
+
+/* ---------- поддержка ---------- */
+.support{display:grid;gap:12px}
+.support-card{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);transition:transform .2s,border-color .2s;text-decoration:none}
+.support-card:hover{transform:translateY(-2px);border-color:rgba(169,220,255,.35)}
+.support-ico{flex:0 0 auto;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;color:#1d1406;font:700 17px/1 var(--f-display);background:linear-gradient(145deg,#fff5d6,#f0c96f 50%,#b9852f)}
+.support-ico.ice{color:#fff;background:linear-gradient(145deg,#a9dcff,#4a8cc4 55%,#1d4568)}
+.support-ico.pine{color:#06281c;background:linear-gradient(145deg,#7fe0b5,#37b58b 55%,#1c6f51)}
+.support-body{min-width:0;flex:1}
+.support-body b{display:block;color:#fff;font-size:15px;font-weight:600}
+.support-body small{display:block;margin-top:2px;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.support-card svg.arrow{width:16px;height:16px;color:var(--muted);flex:0 0 auto;transition:transform .2s}
+.support-card:hover svg.arrow{transform:translate3d(3px,0,0);color:var(--gold)}
+
 /* ---------- отсчёт ---------- */
 .count{display:grid;gap:22px;padding:24px 16px;border:1px solid var(--line-strong);border-radius:26px;
   background:radial-gradient(80% 120% at 100% 0%,rgba(55,130,200,.3),transparent 60%),linear-gradient(145deg,#10284f,#08142e)}
@@ -240,7 +343,7 @@ button{font:inherit;color:inherit}
 .cell span{display:block;margin-top:8px;color:var(--muted);font-size:12px}
 .cheers{grid-column:1/-1;padding:12px 0;color:var(--gold);font:italic 600 clamp(34px,8vw,58px)/1.1 var(--f-display);text-align:center}
 
-/* ---------- возможности: «оконная рама» ---------- */
+/* ---------- возможности ---------- */
 .panes{display:grid;gap:1px;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--line)}
 .pane{position:relative;padding:26px 24px 28px;background:var(--panel);overflow:hidden}
 .pane::before{content:'';position:absolute;left:0;top:0;width:150px;height:150px;pointer-events:none;background:radial-gradient(circle at 0 0,rgba(214,236,255,.11),transparent 68%)}
@@ -304,6 +407,22 @@ button{font:inherit;color:inherit}
 .sign{display:inline-flex;align-items:center;gap:9px;margin-top:22px;color:var(--gold);font:italic 600 20px/1 var(--f-display)}
 .sign svg{width:13px;height:13px}
 
+/* ---------- новогоднее письмо ---------- */
+.letter{position:relative;padding:30px 22px;border:1px solid rgba(242,209,138,.28);border-radius:26px;overflow:hidden;
+  background:radial-gradient(80% 80% at 50% 0%,rgba(242,209,138,.14),transparent 60%),linear-gradient(160deg,#0f2447,#08152f)}
+.letter-env{position:relative;width:min(260px,70%);aspect-ratio:1.4;margin:0 auto 18px;cursor:pointer}
+.letter-env svg{width:100%;height:100%;display:block}
+.letter-env .flap{transform-origin:50% 0%;transition:transform .55s var(--ease)}
+.letter-env.open .flap{transform:rotateX(180deg)}
+.letter-env .note{transform-origin:50% 100%;transition:transform .55s var(--ease) .15s}
+.letter-env.open .note{transform:translate3d(0,-32%,0)}
+.letter-body{max-width:560px;margin:0 auto;text-align:center;display:none;animation:fadein .4s ease both}
+.letter-body.on{display:block}
+.letter-body h3{margin:0 0 10px;font:600 clamp(24px,5vw,32px)/1.15 var(--f-display)}
+.letter-body h3 em{color:var(--gold);font-weight:500}
+.letter-body p{margin:0 0 14px;color:var(--soft);font-size:14.5px;line-height:1.7}
+.letter-sign{display:block;margin-top:10px;color:var(--gold);font:italic 600 18px/1 var(--f-display)}
+
 /* ---------- лес и футер ---------- */
 .skyline{position:relative;height:150px;margin-top:40px;overflow:hidden;pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(46,110,180,.3) 78%,rgba(64,132,205,.38))}
@@ -321,6 +440,10 @@ button{font:inherit;color:inherit}
 .fbrand div span{display:block;margin-top:2px;color:var(--muted);font-size:12px}
 .flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px}
 .flinks a{padding:6px 0;color:var(--muted);font-size:14px;text-decoration:none}
+.fsocial{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.fsocial a{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line-strong);border-radius:50%;color:var(--soft);transition:transform .2s,border-color .2s,color .2s}
+.fsocial a:hover{transform:translateY(-2px);border-color:rgba(242,209,138,.45);color:var(--gold)}
+.fsocial svg{width:16px;height:16px}
 .fbot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 22px;border-top:1px solid rgba(168,205,243,.1);color:#7d92ad;font-size:12.5px;text-align:center}
 
 /* ---------- окно подписки ---------- */
@@ -362,10 +485,46 @@ button{font:inherit;color:inherit}
 .totop svg{width:19px;height:19px}
 .confetti{position:fixed;left:0;top:0;width:100%;height:100%;z-index:140;pointer-events:none}
 
+/* ---------- чат-виджет ---------- */
+.chat{position:fixed;right:14px;bottom:14px;z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.chat-btn{position:relative;display:grid;place-items:center;width:56px;height:56px;border:1px solid rgba(242,209,138,.5);border-radius:50%;cursor:pointer;touch-action:manipulation;
+  background:linear-gradient(145deg,#fff5d6,#f0c96f 45%,#b9852f);color:#1d1406;box-shadow:0 10px 22px -8px rgba(214,162,74,.55),inset 0 1px 0 rgba(255,255,255,.7);
+  transition:transform .2s}
+.chat-btn:active{transform:scale(.96)}
+.chat-btn svg{width:24px;height:24px}
+.chat-btn .badge{position:absolute;top:-4px;right:-4px;display:grid;place-items:center;width:22px;height:22px;border:2px solid #050b1c;border-radius:50%;color:#fff;font-size:11px;font-weight:700;background:var(--berry)}
+.chat-bubble{max-width:260px;padding:12px 14px;border:1px solid rgba(242,209,138,.35);border-radius:14px 14px 4px 14px;background:#0c1e3f;color:var(--soft);font-size:13.5px;line-height:1.5;
+  animation:rise .4s var(--ease) both}
+.chat-bubble::after{content:'';position:absolute;right:-6px;bottom:10px;width:12px;height:12px;background:#0c1e3f;border-right:1px solid rgba(242,209,138,.35);border-top:1px solid rgba(242,209,138,.35);transform:rotate(45deg)}
+.chat-panel{position:fixed;right:14px;bottom:80px;z-index:91;width:calc(100vw - 28px);max-width:360px;height:min(500px,calc(100vh - 110px));border:1px solid var(--line-strong);border-radius:22px;overflow:hidden;
+  display:flex;flex-direction:column;background:linear-gradient(180deg,#0a1936,#06112a);box-shadow:0 24px 44px -22px rgba(0,0,0,.7);
+  opacity:0;visibility:hidden;transform:translate3d(0,14px,0) scale(.98);transition:opacity .22s,transform .22s,visibility 0s linear .22s}
+.chat-panel.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.chat-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;background:rgba(4,10,26,.5)}
+.chat-head .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#1d1406;font:700 15px/1 var(--f-display);background:linear-gradient(145deg,#fff5d6,#f0c96f 50%,#b9852f)}
+.chat-head .info b{display:block;font-size:14px}
+.chat-head .info small{display:block;margin-top:2px;color:#7fe0b5;font-size:11.5px;display:flex;align-items:center;gap:5px}
+.chat-head .info small::before{content:'';width:6px;height:6px;border-radius:50%;background:#7fe0b5}
+.chat-x{margin-left:auto;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line-strong);border-radius:50%;background:rgba(169,220,255,.06);cursor:pointer;color:var(--soft)}
+.chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.5;animation:fadein .25s ease both}
+.msg.bot{align-self:flex-start;background:rgba(30,60,110,.7);border-bottom-left-radius:4px;color:var(--soft)}
+.msg.me{align-self:flex-end;background:linear-gradient(145deg,#ffe9b4,#f0c96f 55%,#d6a24a);color:#1c1405;border-bottom-right-radius:4px}
+.chat-quick{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:rgba(4,10,26,.3)}
+.chat-quick button{padding:7px 12px;border:1px solid var(--line-strong);border-radius:99px;background:rgba(169,220,255,.06);color:var(--soft);font-size:12.5px;cursor:pointer}
+.chat-quick button:hover{border-color:rgba(242,209,138,.45);color:#fff}
+
+/* ---------- плавающий переключатель эффектов ---------- */
+.fxpanel{position:fixed;left:14px;bottom:14px;z-index:75;display:flex;align-items:center;gap:6px;padding:6px;border:1px solid var(--line-strong);border-radius:99px;background:rgba(8,19,42,.95);opacity:0;pointer-events:none;transition:opacity .25s}
+.fxpanel.show{opacity:1;pointer-events:auto}
+.fxpanel button{padding:6px 12px;border:0;border-radius:99px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:color .2s,background-color .2s}
+.fxpanel button.on{background:rgba(242,209,138,.14);color:var(--gold)}
+.fxpanel button:hover{color:#fff}
+
 .is-paused,.is-paused *{animation-play-state:paused!important}
 .is-hidden *{animation-play-state:paused!important}
 
-/* ---------- планшеты и ПК ---------- */
+/* ---------- адаптивность ---------- */
 @media (min-width:640px){
   .section{padding:72px 0}
   .cta{flex-direction:row;flex-wrap:wrap}
@@ -373,7 +532,19 @@ button{font:inherit;color:inherit}
   .panes{grid-template-columns:repeat(2,1fr)}
   .count{padding:30px 26px}
   .step{grid-template-columns:56px 1fr}
+  .tech{grid-template-columns:repeat(2,1fr)}
+  .secure{grid-template-columns:repeat(2,1fr)}
+  .support{grid-template-columns:repeat(2,1fr)}
+  .quiz{padding:34px 28px 38px}
+  .quiz-result .r-features{grid-template-columns:1fr 1fr}
+  .letter-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:28px;align-items:center}
+  .letter-env{margin:0}
+  .letter-body{text-align:left}
+  .compare-head,.compare-row{grid-template-columns:1.3fr 1fr 1fr 1fr}
+  .compare-head>div:first-child,.compare-row>.cell:first-child{text-align:left;justify-content:flex-start}
   .fbot{flex-direction:row;justify-content:space-between;text-align:left}
+  .footer-main{grid-template-columns:1fr auto;justify-items:stretch;align-items:center}
+  .flinks{justify-content:flex-end}
 }
 @media (min-width:900px){
   :root{--head:70px}
@@ -397,15 +568,12 @@ button{font:inherit;color:inherit}
   .tree{width:150px}
   .skyline{height:190px}
   .forest-far{height:150px;background-size:auto 150px}.forest-near{height:112px;background-size:auto 112px}
-  .footer-main{grid-template-columns:1fr auto;justify-items:stretch;align-items:center}
-  .flinks{justify-content:flex-end}
 }
 @media (max-width:360px){
   .hero h1{font-size:44px}
   .brand-text small{display:none}
 }
 
-/* ---------- уважение к настройкам ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
@@ -434,8 +602,9 @@ button{font:inherit;color:inherit}
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#features">Возможности</a>
+      <a href="#quiz">Тест</a>
       <a href="#subscriptions">Подписки</a>
-      <a href="#connect">Как подключить</a>
+      <a href="#connect">Подключение</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="topbar-end">
@@ -447,8 +616,9 @@ button{font:inherit;color:inherit}
   </div>
   <nav class="wrap mnav" id="mnav" aria-label="Мобильная навигация">
     <a href="#features">Возможности</a>
+    <a href="#quiz">Тест</a>
     <a href="#subscriptions">Подписки</a>
-    <a href="#connect">Как подключить</a>
+    <a href="#connect">Подключение</a>
     <a href="#faq">FAQ</a>
   </nav>
 </header>
@@ -463,15 +633,16 @@ button{font:inherit;color:inherit}
       <h1 id="h1">Твоя зима.<span>Твои границы.</span></h1>
       <p class="lead">Встречай новый год с <strong>NOVA VPN</strong>. Выбери подходящую подписку и скопируй её адрес одним нажатием. Никаких лишних форм — только понятное подключение.</p>
       <div class="cta">
-        <button class="btn btn--gold" type="button" data-open-plan="standard">Выбрать подписку
+        <button class="btn btn--gold" type="button" data-open-plan="auto">Подключить AUTO
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
-        <a class="btn btn--ghost" href="#subscriptions">Все варианты
+        <a class="btn btn--ghost" href="#quiz">Пройти тест
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a>
       </div>
       <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Ссылки подписок копируются напрямую в буфер обмена</p>
       <dl class="stats" aria-label="Краткая информация">
-        <div><dt>03</dt><dd>варианта</dd></div>
-        <div><dt>1 мин</dt><dd>на настройку*</dd></div>
+        <div><dt>3</dt><dd>варианта подписки</dd></div>
+        <div><dt>1 мин</dt><dd>на настройку</dd></div>
+        <div><dt>1 клик</dt><dd>до копирования</dd></div>
         <div><dt>24/7</dt><dd>доступ к сайту</dd></div>
       </dl>
     </div>
@@ -501,10 +672,21 @@ button{font:inherit;color:inherit}
 <path d="M142 75 Q142 84 151 84 Q142 84 142 93 Q142 84 133 84 Q142 84 142 75Z" fill="#fff6d6" opacity=".9"/><path d="M262 70.8 Q262 78 269.2 78 Q262 78 262 85.2 Q262 78 254.8 78 Q262 78 262 70.8Z" fill="#fff6d6" opacity=".9"/><path d="M278 162.6 Q278 168 283.4 168 Q278 168 278 173.4 Q278 168 272.6 168 Q278 168 278 162.6Z" fill="#fff6d6" opacity=".9"/><path d="M118 153.7 Q118 160 124.3 160 Q118 160 118 166.3 Q118 160 111.7 160 Q118 160 118 153.7Z" fill="#fff6d6" opacity=".9"/>
 <path d="M-10 270 L62 196 L104 238 L168 170 L236 252 L286 204 L340 246 L412 190 L412 420 L-10 420Z" fill="#17376f"/><path d="M62 196 L80 214 L70 211 L62 220 L54 211 L44 214Z M168 170 L190 196 L178 192 L168 204 L158 192 L146 196Z M286 204 L302 220 L293 217 L286 226 L278 217 L270 220Z M412 190 L400 203 L391 200 L384 209 L412 209Z" fill="#dcecff" opacity=".85"/>
 <polygon points="-8,296.9 0,299.6 8,302.1 16,304.1 24,305.5 32,306.0 40,305.5 48,304.2 56,302.2 64,299.6 72,296.8 80,294.0 88,291.6 96,289.7 104,288.4 112,287.8 120,287.8 128,288.2 136,288.9 144,289.4 152,289.7 160,289.6 168,289.0 176,287.8 184,286.2 192,284.4 200,282.6 208,281.1 216,280.1 224,279.8 232,280.4 240,281.9 248,284.1 256,287.0 264,290.2 272,293.4 280,296.4 288,298.8 296,300.6 304,301.5 312,301.7 320,301.1 328,300.1 336,298.9 344,297.6 352,296.6 360,296.0 368,295.9 376,296.3 384,297.1 392,298.1 400,299.0 408,299.7 408,420 -8,420" fill="url(#gSnow)"/>
-<rect x="31.7" y="303.4" width="4.6" height="8.7" fill="#3b2a1d"/><path d="M34.0 279.6 L50.2 306.3 L17.8 306.3Z" fill="#0e3d3c"/><path d="M34.0 279.6 L41.5 291.9 Q34.0 294.6 26.5 291.9Z" fill="#eef7ff" opacity=".92"/><path d="M34.0 265.7 L46.7 292.4 L21.3 292.4Z" fill="#0e3d3c"/><path d="M34.0 265.7 L39.8 278.0 Q34.0 280.7 28.2 278.0Z" fill="#eef7ff" opacity=".92"/><path d="M34.0 253.0 L42.1 277.3 L25.9 277.3Z" fill="#0e3d3c"/><path d="M34.0 253.0 L37.7 264.2 Q34.0 266.6 30.3 264.2Z" fill="#eef7ff" opacity=".92"/><rect x="58.9" y="295.1" width="6.2" height="11.7" fill="#3b2a1d"/><path d="M62.0 263.1 L83.8 299.0 L40.2 299.0Z" fill="#0e3d3c"/><path d="M62.0 263.1 L72.0 279.6 Q62.0 283.2 52.0 279.6Z" fill="#eef7ff" opacity=".92"/><path d="M62.0 244.4 L79.0 280.3 L45.0 280.3Z" fill="#0e3d3c"/><path d="M62.0 244.4 L69.8 260.9 Q62.0 264.5 54.2 260.9Z" fill="#eef7ff" opacity=".92"/><path d="M62.0 227.3 L72.9 260.0 L51.1 260.0Z" fill="#0e3d3c"/><path d="M62.0 227.3 L67.0 242.3 Q62.0 245.6 57.0 242.3Z" fill="#eef7ff" opacity=".92"/><rect x="89.8" y="288.5" width="4.3" height="8.1" fill="#3b2a1d"/><path d="M92.0 266.4 L107.1 291.2 L76.9 291.2Z" fill="#0e3d3c"/><path d="M92.0 266.4 L99.0 277.8 Q92.0 280.3 85.0 277.8Z" fill="#eef7ff" opacity=".92"/><path d="M92.0 253.4 L103.8 278.3 L80.2 278.3Z" fill="#0e3d3c"/><path d="M92.0 253.4 L97.4 264.9 Q92.0 267.3 86.6 264.9Z" fill="#eef7ff" opacity=".92"/><path d="M92.0 241.5 L99.6 264.2 L84.4 264.2Z" fill="#0e3d3c"/><path d="M92.0 241.5 L95.5 252.0 Q92.0 254.2 88.5 252.0Z" fill="#eef7ff" opacity=".92"/><rect x="327.4" y="296.3" width="5.3" height="9.9" fill="#3b2a1d"/><path d="M330.0 269.2 L348.5 299.6 L311.5 299.6Z" fill="#0e3d3c"/><path d="M330.0 269.2 L338.5 283.2 Q330.0 286.2 321.5 283.2Z" fill="#eef7ff" opacity=".92"/><path d="M330.0 253.4 L344.4 283.7 L315.6 283.7Z" fill="#0e3d3c"/><path d="M330.0 253.4 L336.6 267.3 Q330.0 270.4 323.4 267.3Z" fill="#eef7ff" opacity=".92"/><path d="M330.0 238.8 L339.2 266.6 L320.8 266.6Z" fill="#0e3d3c"/><path d="M330.0 238.8 L334.3 251.6 Q330.0 254.4 325.7 251.6Z" fill="#eef7ff" opacity=".92"/><rect x="358.6" y="290.0" width="6.7" height="12.6" fill="#3b2a1d"/><path d="M362.0 255.6 L385.5 294.2 L338.5 294.2Z" fill="#0e3d3c"/><path d="M362.0 255.6 L372.8 273.4 Q362.0 277.2 351.2 273.4Z" fill="#eef7ff" opacity=".92"/><path d="M362.0 235.4 L380.3 274.1 L343.7 274.1Z" fill="#0e3d3c"/><path d="M362.0 235.4 L370.4 253.2 Q362.0 257.1 353.6 253.2Z" fill="#eef7ff" opacity=".92"/><path d="M362.0 217.0 L373.8 252.2 L350.2 252.2Z" fill="#0e3d3c"/><path d="M362.0 217.0 L367.4 233.2 Q362.0 236.7 356.6 233.2Z" fill="#eef7ff" opacity=".92"/><rect x="387.8" y="295.5" width="4.5" height="8.4" fill="#3b2a1d"/><path d="M390.0 272.6 L405.7 298.3 L374.3 298.3Z" fill="#0e3d3c"/><path d="M390.0 272.6 L397.2 284.4 Q390.0 287.0 382.8 284.4Z" fill="#eef7ff" opacity=".92"/><path d="M390.0 259.1 L402.2 284.9 L377.8 284.9Z" fill="#0e3d3c"/><path d="M390.0 259.1 L395.6 271.0 Q390.0 273.6 384.4 271.0Z" fill="#eef7ff" opacity=".92"/><path d="M390.0 246.8 L397.8 270.3 L382.2 270.3Z" fill="#0e3d3c"/><path d="M390.0 246.8 L393.6 257.6 Q390.0 260.0 386.4 257.6Z" fill="#eef7ff" opacity=".92"/><rect x="212.4" y="280.1" width="3.2" height="6.0" fill="#3b2a1d"/><path d="M214.0 263.7 L225.2 282.1 L202.8 282.1Z" fill="#0e3d3c"/><path d="M214.0 263.7 L219.2 272.1 Q214.0 274.0 208.8 272.1Z" fill="#eef7ff" opacity=".92"/><path d="M214.0 254.1 L222.7 272.5 L205.3 272.5Z" fill="#0e3d3c"/><path d="M214.0 254.1 L218.0 262.5 Q214.0 264.4 210.0 262.5Z" fill="#eef7ff" opacity=".92"/><path d="M214.0 245.3 L219.6 262.1 L208.4 262.1Z" fill="#0e3d3c"/><path d="M214.0 245.3 L216.6 253.0 Q214.0 254.7 211.4 253.0Z" fill="#eef7ff" opacity=".92"/><rect x="238.6" y="282.5" width="2.7" height="5.1" fill="#3b2a1d"/><path d="M240.0 268.5 L249.5 284.2 L230.5 284.2Z" fill="#0e3d3c"/><path d="M240.0 268.5 L244.4 275.7 Q240.0 277.3 235.6 275.7Z" fill="#eef7ff" opacity=".92"/><path d="M240.0 260.4 L247.4 276.0 L232.6 276.0Z" fill="#0e3d3c"/><path d="M240.0 260.4 L243.4 267.6 Q240.0 269.1 236.6 267.6Z" fill="#eef7ff" opacity=".92"/><path d="M240.0 252.9 L244.8 267.2 L235.2 267.2Z" fill="#0e3d3c"/><path d="M240.0 252.9 L242.2 259.5 Q240.0 260.9 237.8 259.5Z" fill="#eef7ff" opacity=".92"/>
+<rect x="31.7" y="303.4" width="4.6" height="8.7" fill="#3b2a1d"/><path d="M34.0 279.6 L50.2 306.3 L17.8 306.3Z" fill="#0e3d3c"/><path d="M34.0 279.6 L41.5 291.9 Q34.0 294.6 26.5 291.9Z" fill="#eef7ff" opacity=".92"/><path d="M34.0 265.7 L46.7 292.4 L21.3 292.4Z" fill="#0e3d3c"/><path d="M34.0 265.7 L39.8 278.0 Q34.0 280.7 28.2 278.0Z" fill="#eef7ff" opacity=".92"/><path d="M34.0 253.0 L42.1 277.3 L25.9 277.3Z" fill="#0e3d3c"/><path d="M34.0 253.0 L37.7 264.2 Q34.0 266.6 30.3 264.2Z" fill="#eef7ff" opacity=".92"/>
+<rect x="58.9" y="295.1" width="6.2" height="11.7" fill="#3b2a1d"/><path d="M62.0 263.1 L83.8 299.0 L40.2 299.0Z" fill="#0e3d3c"/><path d="M62.0 263.1 L72.0 279.6 Q62.0 283.2 52.0 279.6Z" fill="#eef7ff" opacity=".92"/><path d="M62.0 244.4 L79.0 280.3 L45.0 280.3Z" fill="#0e3d3c"/><path d="M62.0 244.4 L69.8 260.9 Q62.0 264.5 54.2 260.9Z" fill="#eef7ff" opacity=".92"/><path d="M62.0 227.3 L72.9 260.0 L51.1 260.0Z" fill="#0e3d3c"/><path d="M62.0 227.3 L67.0 242.3 Q62.0 245.6 57.0 242.3Z" fill="#eef7ff" opacity=".92"/>
+<rect x="89.8" y="288.5" width="4.3" height="8.1" fill="#3b2a1d"/><path d="M92.0 266.4 L107.1 291.2 L76.9 291.2Z" fill="#0e3d3c"/><path d="M92.0 266.4 L99.0 277.8 Q92.0 280.3 85.0 277.8Z" fill="#eef7ff" opacity=".92"/><path d="M92.0 253.4 L103.8 278.3 L80.2 278.3Z" fill="#0e3d3c"/><path d="M92.0 253.4 L97.4 264.9 Q92.0 267.3 86.6 264.9Z" fill="#eef7ff" opacity=".92"/><path d="M92.0 241.5 L99.6 264.2 L84.4 264.2Z" fill="#0e3d3c"/><path d="M92.0 241.5 L95.5 252.0 Q92.0 254.2 88.5 252.0Z" fill="#eef7ff" opacity=".92"/>
+<rect x="327.4" y="296.3" width="5.3" height="9.9" fill="#3b2a1d"/><path d="M330.0 269.2 L348.5 299.6 L311.5 299.6Z" fill="#0e3d3c"/><path d="M330.0 269.2 L338.5 283.2 Q330.0 286.2 321.5 283.2Z" fill="#eef7ff" opacity=".92"/><path d="M330.0 253.4 L344.4 283.7 L315.6 283.7Z" fill="#0e3d3c"/><path d="M330.0 253.4 L336.6 267.3 Q330.0 270.4 323.4 267.3Z" fill="#eef7ff" opacity=".92"/><path d="M330.0 238.8 L339.2 266.6 L320.8 266.6Z" fill="#0e3d3c"/><path d="M330.0 238.8 L334.3 251.6 Q330.0 254.4 325.7 251.6Z" fill="#eef7ff" opacity=".92"/>
+<rect x="358.6" y="290.0" width="6.7" height="12.6" fill="#3b2a1d"/><path d="M362.0 255.6 L385.5 294.2 L338.5 294.2Z" fill="#0e3d3c"/><path d="M362.0 255.6 L372.8 273.4 Q362.0 277.2 351.2 273.4Z" fill="#eef7ff" opacity=".92"/><path d="M362.0 235.4 L380.3 274.1 L343.7 274.1Z" fill="#0e3d3c"/><path d="M362.0 235.4 L370.4 253.2 Q362.0 257.1 353.6 253.2Z" fill="#eef7ff" opacity=".92"/><path d="M362.0 217.0 L373.8 252.2 L350.2 252.2Z" fill="#0e3d3c"/><path d="M362.0 217.0 L367.4 233.2 Q362.0 236.7 356.6 233.2Z" fill="#eef7ff" opacity=".92"/>
+<rect x="387.8" y="295.5" width="4.5" height="8.4" fill="#3b2a1d"/><path d="M390.0 272.6 L405.7 298.3 L374.3 298.3Z" fill="#0e3d3c"/><path d="M390.0 272.6 L397.2 284.4 Q390.0 287.0 382.8 284.4Z" fill="#eef7ff" opacity=".92"/><path d="M390.0 259.1 L402.2 284.9 L377.8 284.9Z" fill="#0e3d3c"/><path d="M390.0 259.1 L395.6 271.0 Q390.0 273.6 384.4 271.0Z" fill="#eef7ff" opacity=".92"/><path d="M390.0 246.8 L397.8 270.3 L382.2 270.3Z" fill="#0e3d3c"/><path d="M390.0 246.8 L393.6 257.6 Q390.0 260.0 386.4 257.6Z" fill="#eef7ff" opacity=".92"/>
+<rect x="212.4" y="280.1" width="3.2" height="6.0" fill="#3b2a1d"/><path d="M214.0 263.7 L225.2 282.1 L202.8 282.1Z" fill="#0e3d3c"/><path d="M214.0 263.7 L219.2 272.1 Q214.0 274.0 208.8 272.1Z" fill="#eef7ff" opacity=".92"/><path d="M214.0 254.1 L222.7 272.5 L205.3 272.5Z" fill="#0e3d3c"/><path d="M214.0 254.1 L218.0 262.5 Q214.0 264.4 210.0 262.5Z" fill="#eef7ff" opacity=".92"/><path d="M214.0 245.3 L219.6 262.1 L208.4 262.1Z" fill="#0e3d3c"/><path d="M214.0 245.3 L216.6 253.0 Q214.0 254.7 211.4 253.0Z" fill="#eef7ff" opacity=".92"/>
+<rect x="238.6" y="282.5" width="2.7" height="5.1" fill="#3b2a1d"/><path d="M240.0 268.5 L249.5 284.2 L230.5 284.2Z" fill="#0e3d3c"/><path d="M240.0 268.5 L244.4 275.7 Q240.0 277.3 235.6 275.7Z" fill="#eef7ff" opacity=".92"/><path d="M240.0 260.4 L247.4 276.0 L232.6 276.0Z" fill="#0e3d3c"/><path d="M240.0 260.4 L243.4 267.6 Q240.0 269.1 236.6 267.6Z" fill="#eef7ff" opacity=".92"/><path d="M240.0 252.9 L244.8 267.2 L235.2 267.2Z" fill="#0e3d3c"/><path d="M240.0 252.9 L242.2 259.5 Q240.0 260.9 237.8 259.5Z" fill="#eef7ff" opacity=".92"/>
 <g transform="translate(282 300.1)"><circle cx="-6" cy="-13" r="24" fill="url(#gWin)"/><rect x="9" y="-54" width="7" height="16" fill="#6f4a2c"/><rect x="8" y="-56" width="9" height="4" rx="1.5" fill="#eef7ff"/><rect x="-22" y="-26" width="44" height="26" fill="#5d3b22"/><path d="M-28 -24 L0 -49 L28 -24Z" fill="#eef7ff"/><path d="M-22 -24 L0 -44 L22 -24 L28 -24 L0 -49 L-28 -24Z" fill="#b9d2ec"/><rect x="-13" y="-19" width="13" height="11" rx="1.5" fill="#ffd47a"/><path d="M-6.5 -19V-8M-13 -13.5H0" stroke="#7a4d1d" stroke-width="1"/><rect x="8" y="-17" width="9" height="17" rx="1" fill="#3a2414"/></g>
 <polygon points="-8,346.7 0,346.4 8,346.0 16,345.5 24,344.9 32,344.3 40,343.6 48,342.8 56,342.0 64,341.2 72,340.4 80,339.5 88,338.7 96,337.8 104,337.1 112,336.3 120,335.6 128,335.0 136,334.4 144,334.0 152,333.6 160,333.3 168,333.1 176,333.0 184,333.0 192,333.1 200,333.4 208,333.7 216,334.1 224,334.6 232,335.1 240,335.8 248,336.5 256,337.2 264,338.0 272,338.9 280,339.7 288,340.6 296,341.4 304,342.2 312,343.0 320,343.7 328,344.4 336,345.1 344,345.6 352,346.1 360,346.4 368,346.7 376,346.9 384,347.0 392,347.0 400,346.9 408,346.6 408,420 -8,420" fill="#e9f5ff"/>
-<rect x="24.2" y="338.1" width="7.7" height="14.4" fill="#3b2a1d"/><path d="M28.0 298.8 L54.9 342.9 L1.1 342.9Z" fill="#0b3636"/><path d="M28.0 298.8 L40.4 319.1 Q28.0 323.5 15.6 319.1Z" fill="#eef7ff" opacity=".92"/><path d="M28.0 275.7 L49.0 319.9 L7.0 319.9Z" fill="#0b3636"/><path d="M28.0 275.7 L37.6 296.0 Q28.0 300.5 18.4 296.0Z" fill="#eef7ff" opacity=".92"/><path d="M28.0 254.6 L41.4 294.9 L14.6 294.9Z" fill="#0b3636"/><path d="M28.0 254.6 L34.2 273.1 Q28.0 277.2 21.8 273.1Z" fill="#eef7ff" opacity=".92"/><rect x="63.4" y="338.7" width="5.1" height="9.6" fill="#3b2a1d"/><path d="M66.0 312.4 L83.9 341.9 L48.1 341.9Z" fill="#0b3636"/><path d="M66.0 312.4 L74.2 326.0 Q66.0 328.9 57.8 326.0Z" fill="#eef7ff" opacity=".92"/><path d="M66.0 297.1 L80.0 326.5 L52.0 326.5Z" fill="#0b3636"/><path d="M66.0 297.1 L72.4 310.6 Q66.0 313.6 59.6 310.6Z" fill="#eef7ff" opacity=".92"/><path d="M66.0 283.0 L75.0 309.9 L57.0 309.9Z" fill="#0b3636"/><path d="M66.0 283.0 L70.1 295.4 Q66.0 298.0 61.9 295.4Z" fill="#eef7ff" opacity=".92"/><rect x="348.3" y="340.1" width="7.4" height="13.8" fill="#3b2a1d"/><path d="M352.0 302.4 L377.8 344.7 L326.2 344.7Z" fill="#0b3636"/><path d="M352.0 302.4 L363.8 321.9 Q352.0 326.1 340.2 321.9Z" fill="#eef7ff" opacity=".92"/><path d="M352.0 280.3 L372.1 322.6 L331.9 322.6Z" fill="#0b3636"/><path d="M352.0 280.3 L361.2 299.8 Q352.0 304.0 342.8 299.8Z" fill="#eef7ff" opacity=".92"/><path d="M352.0 260.1 L364.9 298.7 L339.1 298.7Z" fill="#0b3636"/><path d="M352.0 260.1 L357.9 277.8 Q352.0 281.7 346.1 277.8Z" fill="#eef7ff" opacity=".92"/><rect x="315.6" y="341.8" width="4.8" height="9.0" fill="#3b2a1d"/><path d="M318.0 317.2 L334.8 344.8 L301.2 344.8Z" fill="#0b3636"/><path d="M318.0 317.2 L325.7 329.9 Q318.0 332.6 310.3 329.9Z" fill="#eef7ff" opacity=".92"/><path d="M318.0 302.8 L331.1 330.4 L304.9 330.4Z" fill="#0b3636"/><path d="M318.0 302.8 L324.0 315.5 Q318.0 318.2 312.0 315.5Z" fill="#eef7ff" opacity=".92"/><path d="M318.0 289.6 L326.4 314.8 L309.6 314.8Z" fill="#0b3636"/><path d="M318.0 289.6 L321.9 301.2 Q318.0 303.7 314.1 301.2Z" fill="#eef7ff" opacity=".92"/><rect x="385.4" y="344.4" width="5.3" height="9.9" fill="#3b2a1d"/><path d="M388.0 317.4 L406.5 347.7 L369.5 347.7Z" fill="#0b3636"/><path d="M388.0 317.4 L396.5 331.3 Q388.0 334.4 379.5 331.3Z" fill="#eef7ff" opacity=".92"/><path d="M388.0 301.5 L402.4 331.9 L373.6 331.9Z" fill="#0b3636"/><path d="M388.0 301.5 L394.6 315.5 Q388.0 318.5 381.4 315.5Z" fill="#eef7ff" opacity=".92"/><path d="M388.0 287.0 L397.2 314.7 L378.8 314.7Z" fill="#0b3636"/><path d="M388.0 287.0 L392.3 299.7 Q388.0 302.5 383.7 299.7Z" fill="#eef7ff" opacity=".92"/>
+<rect x="24.2" y="338.1" width="7.7" height="14.4" fill="#3b2a1d"/><path d="M28.0 298.8 L54.9 342.9 L1.1 342.9Z" fill="#0b3636"/><path d="M28.0 298.8 L40.4 319.1 Q28.0 323.5 15.6 319.1Z" fill="#eef7ff" opacity=".92"/><path d="M28.0 275.7 L49.0 319.9 L7.0 319.9Z" fill="#0b3636"/><path d="M28.0 275.7 L37.6 296.0 Q28.0 300.5 18.4 296.0Z" fill="#eef7ff" opacity=".92"/><path d="M28.0 254.6 L41.4 294.9 L14.6 294.9Z" fill="#0b3636"/><path d="M28.0 254.6 L34.2 273.1 Q28.0 277.2 21.8 273.1Z" fill="#eef7ff" opacity=".92"/>
+<rect x="63.4" y="338.7" width="5.1" height="9.6" fill="#3b2a1d"/><path d="M66.0 312.4 L83.9 341.9 L48.1 341.9Z" fill="#0b3636"/><path d="M66.0 312.4 L74.2 326.0 Q66.0 328.9 57.8 326.0Z" fill="#eef7ff" opacity=".92"/><path d="M66.0 297.1 L80.0 326.5 L52.0 326.5Z" fill="#0b3636"/><path d="M66.0 297.1 L72.4 310.6 Q66.0 313.6 59.6 310.6Z" fill="#eef7ff" opacity=".92"/><path d="M66.0 283.0 L75.0 309.9 L57.0 309.9Z" fill="#0b3636"/><path d="M66.0 283.0 L70.1 295.4 Q66.0 298.0 61.9 295.4Z" fill="#eef7ff" opacity=".92"/>
+<rect x="348.3" y="340.1" width="7.4" height="13.8" fill="#3b2a1d"/><path d="M352.0 302.4 L377.8 344.7 L326.2 344.7Z" fill="#0b3636"/><path d="M352.0 302.4 L363.8 321.9 Q352.0 326.1 340.2 321.9Z" fill="#eef7ff" opacity=".92"/><path d="M352.0 280.3 L372.1 322.6 L331.9 322.6Z" fill="#0b3636"/><path d="M352.0 280.3 L361.2 299.8 Q352.0 304.0 342.8 299.8Z" fill="#eef7ff" opacity=".92"/><path d="M352.0 260.1 L364.9 298.7 L339.1 298.7Z" fill="#0b3636"/><path d="M352.0 260.1 L357.9 277.8 Q352.0 281.7 346.1 277.8Z" fill="#eef7ff" opacity=".92"/>
+<rect x="315.6" y="341.8" width="4.8" height="9.0" fill="#3b2a1d"/><path d="M318.0 317.2 L334.8 344.8 L301.2 344.8Z" fill="#0b3636"/><path d="M318.0 317.2 L325.7 329.9 Q318.0 332.6 310.3 329.9Z" fill="#eef7ff" opacity=".92"/><path d="M318.0 302.8 L331.1 330.4 L304.9 330.4Z" fill="#0b3636"/><path d="M318.0 302.8 L324.0 315.5 Q318.0 318.2 312.0 315.5Z" fill="#eef7ff" opacity=".92"/><path d="M318.0 289.6 L326.4 314.8 L309.6 314.8Z" fill="#0b3636"/><path d="M318.0 289.6 L321.9 301.2 Q318.0 303.7 314.1 301.2Z" fill="#eef7ff" opacity=".92"/>
+<rect x="385.4" y="344.4" width="5.3" height="9.9" fill="#3b2a1d"/><path d="M388.0 317.4 L406.5 347.7 L369.5 347.7Z" fill="#0b3636"/><path d="M388.0 317.4 L396.5 331.3 Q388.0 334.4 379.5 331.3Z" fill="#eef7ff" opacity=".92"/><path d="M388.0 301.5 L402.4 331.9 L373.6 331.9Z" fill="#0b3636"/><path d="M388.0 301.5 L394.6 315.5 Q388.0 318.5 381.4 315.5Z" fill="#eef7ff" opacity=".92"/><path d="M388.0 287.0 L397.2 314.7 L378.8 314.7Z" fill="#0b3636"/><path d="M388.0 287.0 L392.3 299.7 Q388.0 302.5 383.7 299.7Z" fill="#eef7ff" opacity=".92"/>
 </svg>
             <i class="gfl gf1" aria-hidden="true"></i>
             <i class="gfl gf2" aria-hidden="true"></i>
@@ -542,8 +724,9 @@ button{font:inherit;color:inherit}
     </div>
   </section>
 
-  <section class="wrap section" id="features" aria-labelledby="featuresTitle">
+  <section class="wrap section" id="features" data-lazy aria-labelledby="featuresTitle">
     <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>основное</span>
       <h2 id="featuresTitle">Всё важное — <em>под рукой</em></h2>
       <p>Сайт помогает быстро выбрать нужный вариант и получить адрес подписки без лишних действий.</p>
     </div>
@@ -557,9 +740,171 @@ button{font:inherit;color:inherit}
     </div>
   </section>
 
-  <section class="section" id="subscriptions" aria-labelledby="plansTitle">
+  <section class="wrap section" data-lazy aria-labelledby="techTitle">
+    <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>под капотом</span>
+      <h2 id="techTitle">Технологии, <em>которым доверяешь</em></h2>
+      <p>Проверенные протоколы и современные методы шифрования для твоей безопасности.</p>
+    </div>
+    <div class="tech">
+      <article class="tech-item" style="--c:rgba(169,220,255,.2)">
+        <div class="tech-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>Шифрование AES-256</h3>
+        <p>Современный стандарт защиты данных, который используется банками и правительствами.</p>
+        <div class="tech-tags"><span class="tech-tag">256 bit</span><span class="tech-tag">GCM</span><span class="tech-tag">SHA-512</span></div>
+      </article>
+      <article class="tech-item" style="--c:rgba(242,209,138,.18)">
+        <div class="tech-ico" style="color:var(--gold);background:rgba(214,162,74,.08);border-color:rgba(242,209,138,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a10 10 0 1 0 10-10"/><path d="M2 12h10V2"/></svg></div>
+        <h3>Протоколы нового поколения</h3>
+        <p>Поддержка современных решений, которые хорошо работают в сложных сетях и обходят блокировки.</p>
+        <div class="tech-tags"><span class="tech-tag">Happ</span><span class="tech-tag">VLESS</span><span class="tech-tag">Trojan</span><span class="tech-tag">XHTTP</span></div>
+      </article>
+      <article class="tech-item" style="--c:rgba(127,224,181,.18)">
+        <div class="tech-ico" style="color:var(--pine);background:rgba(55,181,139,.08);border-color:rgba(127,224,181,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>Распределённая сеть</h3>
+        <p>Серверы в разных регионах: ближе к тебе — быстрее отклик и стабильнее соединение.</p>
+        <div class="tech-tags"><span class="tech-tag">несколько регионов</span><span class="tech-tag">автовыбор</span></div>
+      </article>
+      <article class="tech-item" style="--c:rgba(238,77,99,.14)">
+        <div class="tech-ico" style="color:var(--berry);background:rgba(238,77,99,.08);border-color:rgba(238,77,99,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M12 2a7 7 0 0 1 7 7"/><path d="M12 22a7 7 0 0 1-7-7"/><circle cx="12" cy="12" r="1"/></svg></div>
+        <h3>Без логов</h3>
+        <p>Соединения не ведут историю твоих действий. Конфиденциальность — базовый принцип работы.</p>
+        <div class="tech-tags"><span class="tech-tag">No-logs</span><span class="tech-tag">DNS-защита</span><span class="tech-tag">Kill-switch</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" data-lazy aria-labelledby="compareTitle">
+    <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6v6H9zM4 14h16v8H4z"/></svg>сравнение</span>
+      <h2 id="compareTitle">Сравни <em>все варианты</em></h2>
+      <p>Взгляни, чем отличаются подписки NOVA VPN, AUTO и BS AUTO — и выбери подходящую.</p>
+    </div>
+    <div class="compare" role="table" aria-label="Сравнение подписок">
+      <div class="compare-head" role="row">
+        <div>Параметр</div>
+        <div><h3>🎄NOVA</h3><small>основная</small></div>
+        <div><h3><em>AUTO</em></h3><small>повседневная</small></div>
+        <div><h3>BS AUTO</h3><small>спецрежим</small></div>
+      </div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Основной доступ</div><div class="cell yes"><span class="dot-y" aria-label="Есть"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Импорт по URL</div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Автообновление</div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Отдельный профиль</div><div class="cell no"><span class="dot-n" aria-label="Нет"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Специальные серверы</div><div class="cell no"><span class="dot-n"></span></div><div class="cell no"><span class="dot-n"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Рекомендован для</div><div class="cell">Первого запуска</div><div class="cell" style="color:var(--gold)">Повседневного использования</div><div class="cell">Продвинутых задач</div></div>
+      <div class="compare-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Не добавляй несколько адресов сразу, если не уверен, что тебе это нужно</div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="quiz" data-lazy aria-labelledby="quizTitle">
+    <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-5 1 1 5 5-1zM15 3l5 1-1 5-5-1zM9 3 4 4l1 5 5-1zM15 11l5 1-1 5-5-1z"/></svg>3 вопроса</span>
+      <h2 id="quizTitle">Какой тариф <em>подойдёт тебе?</em></h2>
+      <p>Ответь на три коротких вопроса — и мы предложим подходящий вариант.</p>
+    </div>
+    <div class="quiz" id="quizBox" role="form" aria-label="Тест на выбор тарифа">
+      <div class="quiz-head">
+        <span class="q-ico" aria-hidden="true">?</span>
+        <div class="q-text">
+          <h3>Шаг <em id="qStep">1</em> из 3</h3>
+          <span class="q-sub" id="qLabel">Первый вопрос</span>
+        </div>
+      </div>
+      <div class="quiz-progress" aria-hidden="true">
+        <div class="step-dot active" data-i="1"><i></i></div>
+        <div class="step-dot" data-i="2"><i></i></div>
+        <div class="step-dot" data-i="3"><i></i></div>
+      </div>
+
+      <div class="quiz-step" id="qStep1">
+        <p class="q">Как ты планируешь <em>пользоваться VPN?</em></p>
+        <p class="q-hint">Выбери наиболее близкий сценарий.</p>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-a="basic">
+            <span class="q-emoji" aria-hidden="true">🌱</span>
+            <span class="q-body"><b>Изредка, когда нужно</b><small>Время от времени получить доступ к нужному сервису</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="quiz-opt" data-a="everyday">
+            <span class="q-emoji" aria-hidden="true">🚀</span>
+            <span class="q-body"><b>Каждый день</b><small>Для работы, общения и повседневных задач</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="quiz-opt" data-a="pro">
+            <span class="q-emoji" aria-hidden="true">⚙️</span>
+            <span class="q-body"><b>Для специфических задач</b><small>Нужны особые возможности и продвинутые настройки</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-step" id="qStep2" hidden>
+        <p class="q">Что для тебя <em>важнее всего?</em></p>
+        <p class="q-hint">Выбери главный приоритет.</p>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-a="simple">
+            <span class="q-emoji" aria-hidden="true">📱</span>
+            <span class="q-body"><b>Простота и быстрый старт</b><small>Чтобы всё работало без лишних настроек</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="quiz-opt" data-a="stable">
+            <span class="q-emoji" aria-hidden="true">💎</span>
+            <span class="q-body"><b>Стабильность и автообновление</b><small>Чтобы не отвлекаться на обслуживание</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="quiz-opt" data-a="control">
+            <span class="q-emoji" aria-hidden="true">🎯</span>
+            <span class="q-body"><b>Контроль и отдельные профили</b><small>Хочу разделять профили и управлять ими</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-step" id="qStep3" hidden>
+        <p class="q">Сколько устройств <em>будешь использовать?</em></p>
+        <p class="q-hint">Это поможет точнее подобрать тариф.</p>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-opt" data-a="one">
+            <span class="q-emoji" aria-hidden="true">📱</span>
+            <span class="q-body"><b>Одно основное</b><small>Только телефон или только компьютер</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="quiz-opt" data-a="multi">
+            <span class="q-emoji" aria-hidden="true">💻</span>
+            <span class="q-body"><b>Несколько устройств</b><small>Телефон и компьютер, иногда переключаюсь</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="quiz-opt" data-a="many">
+            <span class="q-emoji" aria-hidden="true">🖥️</span>
+            <span class="q-body"><b>Много устройств</b><small>Использую в разных сетях и на разных девайсах</small></span>
+            <svg class="q-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-result" id="qResult">
+        <span class="r-tag" id="qTag">Рекомендация</span>
+        <div class="r-ico" id="qIco" aria-hidden="true">A</div>
+        <h4 id="qTitle">Тебе подойдёт <em>AUTO</em></h4>
+        <span class="r-role" id="qRole">для повседневного использования</span>
+        <p id="qPickDesc">Стабильная подписка на каждый день с отдельным профилем и автоматическим обновлением списка серверов.</p>
+        <ul class="r-features" id="qFeatures">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автообновление подписки</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Отдельный профиль</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Копирование в один клик</li>
+        </ul>
+        <button class="btn btn--gold btn--wide" type="button" id="qPickBtn" data-open-plan="auto">Подключить этот вариант
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+        <button class="quiz-again" type="button" id="qAgain">↻ Пройти тест заново</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="subscriptions" data-lazy aria-labelledby="plansTitle">
     <div class="wrap">
       <div class="sh">
+        <span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>выбор</span>
         <h2 id="plansTitle">Три варианта <em>NOVA</em></h2>
         <p>Выбирай вариант, который соответствует твоей задаче. Адрес подписки можно скопировать в открывшемся окне.</p>
       </div>
@@ -577,13 +922,13 @@ button{font:inherit;color:inherit}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
         </article>
         <article class="plan plan--auto">
-          <span class="plan-tab">Популярный выбор</span>
-          <div class="plan-top"><span class="plan-ico" aria-hidden="true">A</span><span class="plan-kind">Автоматический</span></div>
+          <span class="plan-tab">Для повседневного использования</span>
+          <div class="plan-top"><span class="plan-ico" aria-hidden="true">A</span><span class="plan-kind">Повседневный</span></div>
           <h3>AUTO</h3>
-          <p class="plan-desc">Автоматическая подписка NOVA VPN с отдельным адресом для AUTO-режима.</p>
+          <p class="plan-desc">Автоматическая подписка NOVA VPN с отдельным адресом для ежедневного использования и автообновлением.</p>
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Отдельная AUTO-ссылка</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Быстрое копирование URL</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автообновление списка серверов</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Импорт по прямому URL</li>
           </ul>
           <button class="btn btn--gold btn--wide" type="button" data-open-plan="auto">Подключить AUTO
@@ -608,8 +953,9 @@ button{font:inherit;color:inherit}
     </div>
   </section>
 
-  <section class="wrap section" id="connect" aria-labelledby="connectTitle">
+  <section class="wrap section" id="connect" data-lazy aria-labelledby="connectTitle">
     <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>инструкция</span>
       <h2 id="connectTitle">Подключение <em>без путаницы</em></h2>
       <p>После копирования добавь адрес в поле импорта по URL.</p>
     </div>
@@ -620,21 +966,79 @@ button{font:inherit;color:inherit}
     </ol>
   </section>
 
-  <section class="wrap section" id="faq" aria-labelledby="faqTitle">
+  <section class="wrap section" data-lazy aria-labelledby="secureTitle">
     <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg>защита</span>
+      <h2 id="secureTitle">Безопасность — <em>не опция</em></h2>
+      <p>Защита включена по умолчанию. Тебе не нужно ничего настраивать отдельно.</p>
+    </div>
+    <div class="secure">
+      <article class="secure-card">
+        <div class="secure-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg></div>
+        <div class="secure-body"><h3>Без логов активности</h3><p>Сеть не хранит информацию о том, что ты делаешь в интернете. Ни история запросов, ни метаданные.</p></div>
+      </article>
+      <article class="secure-card">
+        <div class="secure-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="secure-body"><h3>Шифрование трафика</h3><p>Всё, что ты отправляешь и получаешь, проходит через защищённый канал с современными алгоритмами.</p></div>
+      </article>
+      <article class="secure-card">
+        <div class="secure-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
+        <div class="secure-body"><h3>Защита DNS-запросов</h3><p>DNS идёт через VPN, а не через провайдера. Это исключает утечки на уровне резолвера.</p></div>
+      </article>
+      <article class="secure-card">
+        <div class="secure-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>
+        <div class="secure-body"><h3>Автозащита соединения</h3><p>Если связь оборвётся, соединение автоматически заблокируется, чтобы случайно не «выпасть» в открытую сеть.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" data-lazy aria-labelledby="supportTitle">
+    <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>связь</span>
+      <h2 id="supportTitle">На связи <em>круглосуточно</em></h2>
+      <p>Выбирай удобный канал — ответим в течение нескольких минут.</p>
+    </div>
+    <div class="support">
+      <a class="support-card" href="#faq">
+        <span class="support-ico">?</span>
+        <span class="support-body"><b>Частые вопросы</b><small>Быстрые ответы на популярные темы</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <a class="support-card" href="#connect">
+        <span class="support-ico ice">i</span>
+        <span class="support-body"><b>Инструкция</b><small>Три шага до подключения</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <a class="support-card" href="#subscriptions">
+        <span class="support-ico pine">N</span>
+        <span class="support-body"><b>Подписки</b><small>NOVA, AUTO и BS AUTO</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <button class="support-card" type="button" id="openChat">
+        <span class="support-ico">✎</span>
+        <span class="support-body"><b>Чат-помощник</b><small>Задай вопрос прямо сейчас</small></span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="wrap section" id="faq" data-lazy aria-labelledby="faqTitle">
+    <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-3 2.5-3 4.5M12 17h.01"/></svg>FAQ</span>
       <h2 id="faqTitle">Частые <em>вопросы</em></h2>
       <p>Коротко о том, что делать после копирования ссылки.</p>
     </div>
     <div class="faq">
       <details><summary>Что делать после копирования ссылки?</summary><div class="a">Перейди к месту, где добавляются подписки, выбери импорт по URL и вставь скопированный адрес. При необходимости обнови подписку.</div></details>
       <details><summary>Почему ссылка не добавляется?</summary><div class="a">Убедись, что адрес скопирован полностью, а место импорта поддерживает ссылки по URL. Также проверь интернет-соединение и доступность адреса подписки.</div></details>
-      <details><summary>Чем отличаются NOVA VPN, AUTO и BS AUTO?</summary><div class="a">Это три разных адреса подписки в репозитории NOVA VPN. Выбирай нужный вариант по его назначению и описанию. Не добавляй все адреса одновременно, если не понимаешь, для чего каждый из них нужен.</div></details>
+      <details><summary>Чем отличаются NOVA VPN, AUTO и BS AUTO?</summary><div class="a">Это три разных адреса подписки в репозитории NOVA VPN. NOVA — основная Happ-подписка, AUTO — отдельный автоматический профиль для повседневного использования, BS AUTO — специальный режим с особыми серверами. Выбирай нужный вариант по его назначению.</div></details>
       <details><summary>Что делать, если кнопка копирования не сработала?</summary><div class="a">Ссылка отображается в отдельном поле окна подключения. Её можно выделить и скопировать вручную. Браузер может ограничивать автоматическое копирование, если сайт открыт не через HTTPS.</div></details>
-      <details><summary>Сайт сам подключает VPN?</summary><div class="a">Нет. Сайт только показывает адрес подписки и копирует его в буфер обмена. Подключение настраивается отдельно.</div></details>
+      <details><summary>Сайт сам подключает VPN?</summary><div class="a">Нет. Сайт только показывает адрес подписки и копирует его в буфер обмена. Подключение настраивается отдельно в совместимом приложении.</div></details>
+      <details><summary>Почему сайт работает быстро даже на слабом телефоне?</summary><div class="a">Мы не используем тяжёлых эффектов вроде размытий или сложных анимаций. Вся графика построена на SVG и CSS-градиентах, а анимации работают только через GPU-свойства (transform и opacity). Для слабых устройств автоматически включается облегчённый режим.</div></details>
     </div>
   </section>
 
-  <section class="wrap" id="holiday" data-pause aria-label="Новогоднее поздравление">
+  <section class="wrap" id="holiday" data-pause data-lazy aria-label="Новогоднее поздравление">
     <div class="ny">
       <svg class="tree" viewBox="0 0 160 190" aria-hidden="true" focusable="false">
         <defs>
@@ -659,6 +1063,45 @@ button{font:inherit;color:inherit}
       <div class="sign">NOVA VPN <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg> Winter 2027</div>
     </div>
   </section>
+
+  <section class="wrap section" data-lazy aria-label="Новогоднее письмо">
+    <div class="letter" id="letterBox">
+      <div class="letter-grid">
+        <div class="letter-env" id="letterEnv" role="button" tabindex="0" aria-label="Открыть новогоднее письмо">
+          <svg viewBox="0 0 260 180" focusable="false">
+            <defs>
+              <linearGradient id="envPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7e0"/><stop offset="1" stop-color="#f2d18a"/></linearGradient>
+              <linearGradient id="envBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee4d63"/><stop offset="1" stop-color="#a21a32"/></linearGradient>
+            </defs>
+            <g class="note">
+              <rect x="40" y="40" width="180" height="110" rx="4" fill="url(#envPaper)" stroke="#d7a24b" stroke-width="1"/>
+              <line x1="55" y1="65" x2="205" y2="65" stroke="#b9852f" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="55" y1="80" x2="205" y2="80" stroke="#b9852f" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="55" y1="95" x2="180" y2="95" stroke="#b9852f" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <text x="130" y="125" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-size="16" fill="#6a4510">С Новым 2027 годом!</text>
+            </g>
+            <rect x="0" y="60" width="260" height="120" rx="6" fill="url(#envBody)"/>
+            <path d="M0 60 L130 140 L260 60 L260 180 L0 180 Z" fill="#c52a45"/>
+            <g class="flap">
+              <path d="M0 60 L130 140 L260 60 L130 0 Z" fill="#ee4d63" stroke="#a21a32" stroke-width="1"/>
+            </g>
+            <circle cx="130" cy="145" r="14" fill="#b9852f" stroke="#6a4510" stroke-width="1"/>
+            <text x="130" y="150" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="700" font-size="15" fill="#2a1a06">N</text>
+          </svg>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px;font:600 clamp(24px,5vw,30px)/1.1 var(--f-display)">Нажми на конверт — <em>прочитай письмо</em></h3>
+          <p style="margin:0;color:var(--soft);font-size:14.5px;line-height:1.65">Маленькое новогоднее послание от команды NOVA VPN. Откроется с анимацией.</p>
+        </div>
+      </div>
+      <div class="letter-body" id="letterBody">
+        <h3>Дорогой друг,<br><em>пусть 2027 год станет твоим</em></h3>
+        <p>Мы желаем тебе ясного неба, быстрых соединений и людей рядом, с которыми тепло даже в самый морозный вечер. Пусть каждое подключение будет стабильным, а каждый день — с хорошим настроением.</p>
+        <p>Спасибо, что остаёшься с NOVA VPN. Мы стараемся, чтобы ты всегда был на связи — без лишних сложностей.</p>
+        <span class="letter-sign">— команда NOVA VPN ✦</span>
+      </div>
+    </div>
+  </section>
 </main>
 
 <div class="skyline" aria-hidden="true"><div class="forest-far"></div><div class="forest-near"></div></div>
@@ -670,10 +1113,17 @@ button{font:inherit;color:inherit}
     </div>
     <nav class="flinks" aria-label="Ссылки в подвале">
       <a href="#features">Возможности</a>
+      <a href="#quiz">Тест</a>
       <a href="#subscriptions">Подписки</a>
       <a href="#connect">Инструкция</a>
       <a href="#faq">Вопросы</a>
     </nav>
+  </div>
+  <div class="wrap fsocial" aria-label="Соцсети">
+    <a href="#" aria-label="Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 4.5 2.5 12l5 2 2 6 3-3 5 4 4-16.5Zm-4.3 4.7L9.8 15l-.7 3.5L7.5 14l9.7-4.8Z"/></svg></a>
+    <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.28.1-2.67 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.39.2 2.42.1 2.67.64.7 1.03 1.59 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+    <a href="#" aria-label="X (Twitter)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg></a>
+    <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg></a>
   </div>
   <div class="wrap fbot">
     <span>© <span id="year">2026</span> NOVA VPN</span>
@@ -703,6 +1153,36 @@ button{font:inherit;color:inherit}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
 </button>
 
+<div class="fxpanel" id="fxpanel" role="group" aria-label="Качество эффектов">
+  <button type="button" data-tier="lite">Лёгкий</button>
+  <button type="button" data-tier="normal" class="on">Обычный</button>
+  <button type="button" data-tier="full">Максимум</button>
+</div>
+
+<div class="chat" id="chat">
+  <div class="chat-bubble" id="chatBubble">👋 Привет! Подскажу по тарифам и подключению</div>
+  <button class="chat-btn" id="chatBtn" type="button" aria-label="Открыть чат-помощник" aria-expanded="false" aria-controls="chatPanel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+    <span class="badge" id="chatBadge">1</span>
+  </button>
+</div>
+<div class="chat-panel" id="chatPanel" role="dialog" aria-label="Чат-помощник">
+  <div class="chat-head">
+    <div class="av">N</div>
+    <div class="info"><b>NOVA Помощник</b><small>онлайн · отвечает сразу</small></div>
+    <button class="chat-x" id="chatX" type="button" aria-label="Закрыть чат">×</button>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="msg bot">Привет! Я помогу выбрать подписку и разобраться с подключением. Выбери вопрос ниже или задай свой.</div>
+  </div>
+  <div class="chat-quick" id="chatQuick">
+    <button type="button" data-q="Какой тариф выбрать?">Какой тариф выбрать?</button>
+    <button type="button" data-q="Чем отличаются подписки?">Чем отличаются?</button>
+    <button type="button" data-q="Как подключить?">Как подключить?</button>
+    <button type="button" data-q="Сайт безопасен?">Сайт безопасен?</button>
+  </div>
+</div>
+
 <script>
 (() => {
   'use strict';
@@ -712,7 +1192,6 @@ button{font:inherit;color:inherit}
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const tier = () => root.getAttribute('data-fx') || 'normal';
 
-  /* ---------- Подписки (адреса не менялись) ---------- */
   const SUBSCRIPTIONS = Object.freeze({
     standard: {
       name: '🎄NOVA VPN🎄', label: 'Основная подписка · Happ', icon: 'N',
@@ -721,9 +1200,9 @@ button{font:inherit;color:inherit}
       toast: 'Ссылка NOVA VPN скопирована'
     },
     auto: {
-      name: 'NOVA VPN AUTO', label: 'Автоматическая подписка', icon: 'A',
+      name: 'NOVA VPN AUTO', label: 'Для повседневного использования', icon: 'A',
       url: 'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/%F0%9F%8E%84NOVA%20VPN%20AUTO%F0%9F%8E%84',
-      description: 'Скопируй отдельный адрес NOVA VPN AUTO.',
+      description: 'Автоматическая подписка для ежедневного использования. Скопируй отдельный адрес AUTO.',
       warning: 'Это отдельный адрес подписки. Его доступность зависит от конфигурации и текущих условий сети.',
       toast: 'AUTO-ссылка скопирована'
     },
@@ -805,7 +1284,6 @@ button{font:inherit;color:inherit}
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  /* ---------- Копирование ---------- */
   function showToast(text) {
     toastText.textContent = text;
     toast.classList.add('show');
@@ -823,7 +1301,7 @@ button{font:inherit;color:inherit}
   }
   async function copyText(value) {
     if (navigator.clipboard && window.isSecureContext) {
-      try { await navigator.clipboard.writeText(value); return true; } catch (e) { /* пробуем запасной способ */ }
+      try { await navigator.clipboard.writeText(value); return true; } catch (e) {}
     }
     const ta = document.createElement('textarea');
     ta.value = value;
@@ -859,7 +1337,6 @@ button{font:inherit;color:inherit}
     }
   });
 
-  /* ---------- Конфетти (создаётся только в момент копирования, 1.8 с) ---------- */
   function burst(from, big) {
     if (reduced || tier() === 'lite') return;
     const W = innerWidth, H = innerHeight;
@@ -902,7 +1379,6 @@ button{font:inherit;color:inherit}
     })(last);
   }
 
-  /* ---------- Меню ---------- */
   const burger = $('burger'), mnav = $('mnav');
   function setMenu(open) {
     mnav.classList.toggle('open', open);
@@ -913,7 +1389,6 @@ button{font:inherit;color:inherit}
   mnav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   matchMedia('(min-width: 900px)').addEventListener?.('change', (e) => { if (e.matches) setMenu(false); });
 
-  /* ---------- Отсчёт до 1 января 2027 (по времени посетителя) ---------- */
   const TARGET = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
   const cells = $('cells'), cheers = $('cheers');
   const el = { d: $('d'), h: $('h'), m: $('m'), s: $('s') };
@@ -942,13 +1417,16 @@ button{font:inherit;color:inherit}
   }
   function startTimer() { update(); if (!timer && TARGET - Date.now() > 0) timer = setInterval(update, 1000); }
   startTimer();
+
   document.addEventListener('visibilitychange', () => {
     root.classList.toggle('is-hidden', document.hidden);
-    if (document.hidden) { clearInterval(timer); timer = 0; } else startTimer();
+    if (document.hidden) {
+      clearInterval(timer); timer = 0;
+    } else { startTimer(); }
   });
 
-  /* ---------- Скролл: шапка, прогресс, «наверх» (один rAF на кадр) ---------- */
   const topbar = $('topbar'), progress = $('progress'), totop = $('totop');
+  const fxpanel = $('fxpanel');
   let ticking = false;
   function onScroll() {
     const y = window.scrollY || root.scrollTop;
@@ -956,6 +1434,7 @@ button{font:inherit;color:inherit}
     const max = root.scrollHeight - innerHeight;
     progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0).toFixed(3) + ')';
     totop.classList.toggle('show', y > 600);
+    if (fxpanel) fxpanel.classList.toggle('show', y > 800);
     ticking = false;
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -963,7 +1442,6 @@ button{font:inherit;color:inherit}
   totop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }));
   $('year').textContent = String(new Date().getFullYear());
 
-  /* ---------- Снежный шар: нажал — пошёл снег ---------- */
   const globe = $('globe');
   let shakeTimer = 0;
   function shake() {
@@ -973,9 +1451,8 @@ button{font:inherit;color:inherit}
     shakeTimer = setTimeout(() => globe.classList.remove('shake'), 3700);
   }
   globe.addEventListener('click', shake);
-  if (tier() !== 'lite') setTimeout(shake, 1500); // один раз сам, чтобы было понятно, что шар живой
+  if (tier() !== 'lite') setTimeout(shake, 1500);
 
-  /* ---------- Не гоняем анимации, пока блок не виден ---------- */
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => en.target.classList.toggle('is-paused', !en.isIntersecting));
@@ -983,11 +1460,16 @@ button{font:inherit;color:inherit}
     document.querySelectorAll('[data-pause]').forEach((n) => io.observe(n));
   }
 
-  /* ---------- Автоматическое упрощение, если устройство не тянет ---------- */
   function setTier(next) {
     root.setAttribute('data-fx', next);
     try { sessionStorage.setItem('nova-fx', next); } catch (e) {}
+    document.querySelectorAll('#fxpanel button').forEach(b => b.classList.toggle('on', b.dataset.tier === next));
   }
+  document.querySelectorAll('#fxpanel button').forEach(b => {
+    b.addEventListener('click', () => setTier(b.dataset.tier));
+  });
+  document.querySelectorAll('#fxpanel button').forEach(b => b.classList.toggle('on', b.dataset.tier === tier()));
+
   function probe(done) {
     let t0 = 0, n = 0;
     (function frame(t) {
@@ -1008,6 +1490,186 @@ button{font:inherit;color:inherit}
     });
   }
   if (!reduced && tier() !== 'lite') addEventListener('load', () => setTimeout(() => guard(0), 1800), { once: true });
+
+  const quizBox = $('quizBox');
+  if (quizBox) {
+    const steps = [1,2,3].map(n => $('qStep'+n));
+    const qStepLabel = $('qStep');
+    const qLabel = $('qLabel');
+    const progressDots = document.querySelectorAll('.quiz-progress .step-dot');
+    const qResult = $('qResult');
+    const qTitle = $('qTitle');
+    const qRole = $('qRole');
+    const qTag = $('qTag');
+    const qIco = $('qIco');
+    const qPickDesc = $('qPickDesc');
+    const qPickBtn = $('qPickBtn');
+    const qFeatures = $('qFeatures');
+    const qAgain = $('qAgain');
+    const stepLabels = ['Первый вопрос', 'Второй вопрос', 'Третий вопрос'];
+    let answers = [];
+
+    function showStep(n) {
+      steps.forEach((s, i) => {
+        if (!s) return;
+        s.hidden = (i + 1) !== n;
+        if (!s.hidden) { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
+      });
+      if (qStepLabel) qStepLabel.textContent = n;
+      if (qLabel) qLabel.textContent = stepLabels[n - 1] || '';
+      progressDots.forEach((d, i) => {
+        d.classList.remove('active','done');
+        if (i + 1 < n) d.classList.add('done');
+        else if (i + 1 === n) d.classList.add('active');
+      });
+    }
+    function goNext(ans) {
+      answers.push(ans);
+      if (answers.length < 3) {
+        showStep(answers.length + 1);
+      } else {
+        finishQuiz();
+      }
+    }
+    function finishQuiz() {
+      const score = { basic: 0, everyday: 0, pro: 0 };
+      answers.forEach(a => {
+        if (['basic','simple','one'].includes(a)) score.basic++;
+        else if (['everyday','stable','multi'].includes(a)) score.everyday++;
+        else score.pro++;
+      });
+
+      let pick, title, role, desc, features, icoClass, btnClass;
+
+      if (score.pro >= 2) {
+        pick = 'bsAuto';
+        title = 'BS AUTO';
+        role = 'для продвинутых задач';
+        desc = 'Специальная подписка с отдельной конфигурацией. Подходит, если тебе нужны особые возможности и ты понимаешь, зачем они нужны.';
+        features = [
+          'Отдельная BS AUTO-ссылка',
+          'Специальные серверы',
+          'Отдельный профиль'
+        ];
+        icoClass = 'ice';
+        btnClass = 'btn--ice';
+      } else if (score.basic >= 2) {
+        pick = 'standard';
+        title = '🎄 NOVA VPN 🎄';
+        role = 'для первого запуска';
+        desc = 'Основная Happ-подписка. Простой и понятный вариант для старта — всё работает из коробки, без лишних настроек.';
+        features = [
+          'Прямая ссылка на подписку',
+          'Удобное добавление по URL',
+          'Копирование в один клик'
+        ];
+        icoClass = '';
+        btnClass = 'btn--ghost';
+      } else {
+        pick = 'auto';
+        title = 'AUTO';
+        role = 'для повседневного использования';
+        desc = 'Стабильная подписка на каждый день с автообновлением списка серверов и отдельным профилем — оптимальный выбор для большинства.';
+        features = [
+          'Автообновление подписки',
+          'Отдельный профиль',
+          'Импорт по прямому URL'
+        ];
+        icoClass = '';
+        btnClass = 'btn--gold';
+      }
+
+      if (qTitle) qTitle.innerHTML = 'Тебе подойдёт <em>' + title + '</em>';
+      if (qRole) qRole.textContent = role;
+      if (qTag) qTag.textContent = 'Рекомендация';
+      if (qIco) {
+        qIco.textContent = pick === 'standard' ? 'N' : (pick === 'auto' ? 'A' : 'B');
+        qIco.className = 'r-ico' + (icoClass ? ' ' + icoClass : '');
+      }
+      if (qPickDesc) qPickDesc.textContent = desc;
+      if (qFeatures) {
+        qFeatures.innerHTML = '';
+        features.forEach(f => {
+          const li = document.createElement('li');
+          li.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>' + f;
+          qFeatures.appendChild(li);
+        });
+      }
+      if (qPickBtn) {
+        qPickBtn.dataset.openPlan = pick;
+        qPickBtn.className = 'btn ' + btnClass + ' btn--wide';
+        qPickBtn.innerHTML = 'Подключить этот вариант <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
+      }
+
+      steps.forEach(s => s && (s.hidden = true));
+      progressDots.forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+      qResult.classList.add('on');
+    }
+    function reset() {
+      answers = [];
+      qResult.classList.remove('on');
+      showStep(1);
+    }
+    steps.forEach((s, i) => {
+      if (!s) return;
+      s.querySelectorAll('.quiz-opt').forEach(b => b.addEventListener('click', () => goNext(b.dataset.a)));
+    });
+    qAgain.addEventListener('click', reset);
+    showStep(1);
+  }
+
+  const chatBtn = $('chatBtn'), chatPanel = $('chatPanel'), chatX = $('chatX');
+  const chatBody = $('chatBody'), chatQuick = $('chatQuick');
+  const chatBubble = $('chatBubble'), chatBadge = $('chatBadge');
+  const chatAnswers = {
+    'Какой тариф выбрать?': 'AUTO — лучший выбор для повседневного использования: автообновление, отдельный профиль и стабильная работа каждый день. Если ты только начинаешь — подойдёт основная NOVA VPN. А для специфических задач есть BS AUTO.',
+    'Чем отличаются подписки?': 'NOVA VPN — основная Happ-подписка. AUTO — отдельный автоматический профиль для повседневного использования. BS AUTO — специальный режим с особыми серверами для продвинутых задач.',
+    'Как подключить?': 'Всего три шага: открой карточку подписки, нажми «скопировать» и вставь адрес в поле импорта по URL в твоём приложении.',
+    'Сайт безопасен?': 'Сайт не подключает VPN напрямую — он только копирует ссылку подписки в буфер обмена. Соединение устанавливается отдельно в совместимом приложении.'
+  };
+  function addMsg(text, mine) {
+    const m = document.createElement('div');
+    m.className = 'msg ' + (mine ? 'me' : 'bot');
+    m.textContent = text;
+    chatBody.appendChild(m);
+    requestAnimationFrame(() => chatBody.scrollTop = chatBody.scrollHeight);
+  }
+  function answer(q) {
+    addMsg(q, true);
+    setTimeout(() => {
+      const a = chatAnswers[q] || 'Отличный вопрос! На этой странице ты найдёшь всё необходимое: тарифы, инструкцию и FAQ. Если что-то не нашлось — посмотри раздел «Вопросы» ниже.';
+      addMsg(a, false);
+    }, 420);
+  }
+  let chatOpen = false;
+  function toggleChat(open) {
+    chatOpen = typeof open === 'boolean' ? open : !chatOpen;
+    chatPanel.classList.toggle('open', chatOpen);
+    chatBtn.setAttribute('aria-expanded', String(chatOpen));
+    if (chatOpen && chatBubble) chatBubble.style.display = 'none';
+    if (chatOpen && chatBadge) chatBadge.style.display = 'none';
+  }
+  chatBtn.addEventListener('click', () => toggleChat());
+  chatX.addEventListener('click', () => toggleChat(false));
+  if ($('openChat')) $('openChat').addEventListener('click', () => toggleChat(true));
+  chatQuick.querySelectorAll('button').forEach(b => b.addEventListener('click', () => answer(b.dataset.q)));
+  setTimeout(() => { if (chatBubble && !chatOpen) chatBubble.style.display = 'none'; }, 8000);
+
+  const letterEnv = $('letterEnv'), letterBody = $('letterBody');
+  if (letterEnv) {
+    function openLetter() {
+      letterEnv.classList.toggle('open');
+      if (letterEnv.classList.contains('open')) {
+        setTimeout(() => letterBody.classList.add('on'), 350);
+      } else {
+        letterBody.classList.remove('on');
+      }
+    }
+    letterEnv.addEventListener('click', openLetter);
+    letterEnv.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLetter(); }
+    });
+  }
 })();
 </script>
 </body>
