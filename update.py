@@ -23,29 +23,25 @@ import aiohttp
 
 
 SOURCES = [
-    # Sources supplied for the current update: already-filtered plain lists first.
-    ("Apex BS", "https://raw.githubusercontent.com/Diversan313/apex-parser/main/subs/main/alive_plain_bs.txt"),
-    ("Apex BL", "https://raw.githubusercontent.com/Diversan313/apex-parser/main/subs/main/alive_plain_bl.txt"),
-
-    # Existing sources.
+    # User's retained sources: all PizdukVPN feeds and VLESSFORU.
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
     ("Pizduk wl", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
     ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
-    ("Matin super-sub", "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt"),
 
-    # Xray JSON is parsed and converted into share links (not copied as raw JSON).
-    ("Korol Xray JSON", "https://raw.githubusercontent.com/Korol5028/sub-aggregator/main/output/xray.json"),
+    # Additional feeds requested by the user.
+    ("TGMansion sub", "https://tgmansion.site/sub/6c93edbc4dd85e1c"),
+    ("TGMansion wl", "https://tgmansion.site/sub/6c93edbc4dd85e1c/wl"),
 ]
 
 SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
 MAX_SOURCE_BYTES = 12 * 1024 * 1024
-# Happ uses only the four original feed URLs; other feeds remain available
-# to refresh the separate NOVA Xray JSON profiles below.
+# Happ and NOVA JSON profiles are rebuilt only from the user's selected feeds.
 HAPP_SOURCE_NAMES = (
     "Pizduk sub",
     "Pizduk wl",
     "VLESSFORU",
-    "Matin super-sub",
+    "TGMansion sub",
+    "TGMansion wl",
 )
 MAX_NODES = 500
 MIN_NODES_TO_PUBLISH = 20
@@ -1028,8 +1024,8 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
     # First priority: upstream lists explicitly published as alive_plain.
     # Then other current subscriptions; every run fetches their latest URL contents.
     source_order = [
-        "Apex BS", "Apex BL", "VLESSFORU", "Pizduk sub",
-        "Pizduk wl", "Matin super-sub",
+        "Pizduk sub", "Pizduk wl", "VLESSFORU",
+        "TGMansion sub", "TGMansion wl",
     ]
     for source_name in source_order:
         links = source_nodes.get(source_name, [])
@@ -1047,8 +1043,8 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
         print("[Xray profiles] " + source_name + ": converted " + str(converted)
               + "/" + str(len(links)) + " share links")
 
-    # Add current Xray-native outbounds after alive-filtered share-link sources.
-    json_pool = extract_xray_node_pool(korol_text) if korol_text else []
+    # All nodes now come exclusively from the selected subscription feeds.
+    json_pool = []
     json_added = 0
     for outbound in json_pool:
         identity = xray_node_identity(outbound)
@@ -1192,16 +1188,8 @@ async def main():
           + ", happ_sources=" + str(len(HAPP_SOURCE_NAMES))
           + ", cap=" + str(MAX_NODES))
 
-    # Refresh both Nova Xray JSON profiles even when happ.txt has not changed.
-    korol_text = next(
-        (body for name, body, error in results
-         if name == "Korol Xray JSON" and not error and body),
-        None,
-    )
-    if korol_text:
-        refresh_nova_json_profiles(korol_text, source_nodes)
-    else:
-        print("[Xray profiles] Korol JSON source unavailable; keeping previous Nova profiles")
+    # Refresh both Nova Xray JSON profiles from the selected feeds on every run.
+    refresh_nova_json_profiles(None, source_nodes)
 
 
 if __name__ == "__main__":
