@@ -122,7 +122,7 @@ def valid_share_link(link):
             return False
 
     authority = rest.split("?", 1)[0].split("#", 1)[0].split("/", 1)[0]
-    if scheme == "ss" and "@" not in authority:
+    if scheme in ("ss", "socks") and "@" not in authority:
         decoded = b64decode_text(authority)
         if decoded and "@" in decoded:
             authority = decoded.rsplit("@", 1)[1]
@@ -376,6 +376,26 @@ def xray_outbound_to_links(outbound, index=0):
         link = "hy2://" + authority + ("?" + query if query else "") + "#" + quote(tag, safe=" -_.()[]")
         return [link] if valid_share_link(link) else []
 
+    if proto == "socks":
+        links = []
+        for server in (settings.get("servers") or []):
+            address, port = server.get("address"), server.get("port")
+            if not address or not valid_port(port):
+                continue
+            users = server.get("users") or []
+            selected_users = users[:1] if users else [None]
+            for user in selected_users:
+                auth = ""
+                if isinstance(user, dict):
+                    username = quote(str(user.get("user") or ""), safe="")
+                    password = quote(str(user.get("pass") or ""), safe="")
+                    if username or password:
+                        auth = username + ":" + password + "@"
+                link = "socks://" + auth + host_for_uri(address) + ":" + str(int(port)) + "#" + quote(tag, safe=" -_.()[]")
+                if valid_share_link(link):
+                    links.append(link)
+        return links
+
     if proto == "shadowsocks":
         links = []
         for server in (settings.get("servers") or []):
@@ -490,7 +510,7 @@ async def fetch_source(session, semaphore, name, url):
 
 
 
-NODE_PROTOCOLS = {"vless", "vmess", "trojan", "hysteria", "hysteria2", "shadowsocks"}
+NODE_PROTOCOLS = {"vless", "vmess", "trojan", "hysteria", "hysteria2", "shadowsocks", "socks"}
 
 
 def xray_node_identity(outbound):
@@ -526,6 +546,9 @@ def xray_node_identity(outbound):
         credential = server.get("password")
         if protocol == "shadowsocks":
             credential = str(server.get("method") or "") + ":" + str(credential or "")
+        elif protocol == "socks":
+            # SOCKS may be configured without authentication.
+            credential = json.dumps(server.get("users") or [], sort_keys=True, separators=(",", ":"))
 
     if not address or not valid_port(port) or not credential:
         return None
@@ -804,6 +827,16 @@ def share_uri_to_xray(link, source_name, index):
                 outbound["_nova_name"] = display_name
             return outbound
 
+        # Some SOCKS feeds publish Base64-encoded user:pass@endpoint records.
+        if scheme == "socks":
+            socks_payload = raw.split("://", 1)[1]
+            socks_authority, separator, socks_fragment = socks_payload.partition("#")
+            socks_authority_no_query = socks_authority.split("?", 1)[0]
+            if "@" not in socks_authority_no_query:
+                decoded = b64decode_text(socks_authority_no_query)
+                if decoded and "@" in decoded:
+                    raw = "socks://" + decoded + (("#" + socks_fragment) if separator else "")
+
         try:
             address = parsed.hostname
             port = parsed.port
@@ -814,6 +847,19 @@ def share_uri_to_xray(link, source_name, index):
 
         username = unquote(parsed.username or "")
         password = unquote(parsed.password or "")
+        if scheme == "socks":
+            socks_server = {"address": address, "port": int(port)}
+            if username or password:
+                if not username:
+                    return None
+                socks_server["users"] = [{"user": username, "pass": password}]
+            return {
+                "tag": tag,
+                "_nova_name": display_name,
+                "protocol": "socks",
+                "settings": {"servers": [socks_server]},
+            }
+
         network = str(query.get("type") or "tcp").lower()
         if network in ("raw", ""):
             network = "tcp"
