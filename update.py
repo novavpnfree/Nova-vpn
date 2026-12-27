@@ -655,7 +655,15 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
     cdn_tags = []
     fast_tags = []
     for index, (category, outbound) in enumerate(selected, start=1):
-        tag = ("p-" + str(index).zfill(2)) if tag_prefix == "p-" else ("S" + str(index).zfill(3))
+        base_tag = ("p-" + str(index).zfill(2)) if tag_prefix == "p-" else ("S" + str(index).zfill(3))
+        # Keep a readable server label instead of publishing anonymous p-01/S001 names.
+        label = str(outbound.pop("_nova_name", "") or "").strip()
+        label = re.sub(r"[\x00-\x1f\x7f]+", " ", label)
+        label = re.sub(r"\s+", " ", label).strip(" .-_")
+        if not label or label.lower() in ("unknown", "none", "n/a", "na"):
+            label = "Server " + str(index)
+        label = label[:56]
+        tag = base_tag + " · " + label
         outbound["tag"] = tag
         new_nodes.append(outbound)
         if category == "cdn":
@@ -740,6 +748,7 @@ def share_uri_to_xray(link, source_name, index):
             if not decoded:
                 return None
             vm = json.loads(decoded)
+            display_name = str(vm.get("ps") or vm.get("name") or "").strip()
             address = vm.get("add")
             port = vm.get("port")
             user_id = vm.get("id")
@@ -762,6 +771,7 @@ def share_uri_to_xray(link, source_name, index):
             )
             return {
                 "tag": tag,
+                "_nova_name": display_name,
                 "protocol": "vmess",
                 "settings": {
                     "vnext": [{
@@ -780,8 +790,12 @@ def share_uri_to_xray(link, source_name, index):
         # Parse the URI after the custom scheme. All fields stay source-controlled.
         parsed = urlsplit(raw)
         query = {key: values[-1] for key, values in parse_qs(parsed.query, keep_blank_values=True).items()}
+        display_name = unquote(parsed.fragment or "").strip()
         if scheme == "ss":
-            return shadowsocks_uri_to_xray(raw, tag)
+            outbound = shadowsocks_uri_to_xray(raw, tag)
+            if outbound is not None:
+                outbound["_nova_name"] = display_name
+            return outbound
 
         try:
             address = parsed.hostname
@@ -832,6 +846,7 @@ def share_uri_to_xray(link, source_name, index):
                 user["flow"] = query["flow"]
             return {
                 "tag": tag,
+                "_nova_name": display_name,
                 "protocol": "vless",
                 "settings": {
                     "vnext": [{
@@ -849,6 +864,7 @@ def share_uri_to_xray(link, source_name, index):
                 return None
             return {
                 "tag": tag,
+                "_nova_name": display_name,
                 "protocol": "trojan",
                 "settings": {
                     "servers": [{
@@ -874,6 +890,7 @@ def share_uri_to_xray(link, source_name, index):
             tls.setdefault("alpn", ["h3"])
             return {
                 "tag": tag,
+                "_nova_name": display_name,
                 "protocol": "hysteria",
                 "settings": {
                     "version": 2,
