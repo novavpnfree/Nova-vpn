@@ -12,7 +12,61 @@
           "domain:ru",
           "domain:su",
           "domain:xn--p1ai",
-          "domain:xn--p1acf"
+          "domain:xn--p1acf",
+          "geosite:category-gov-ru",
+          "geosite:yandex",
+          "geosite:vk",
+          "geosite:mailru",
+          "domain:gosuslugi.ru",
+          "domain:mos.ru",
+          "domain:nalog.gov.ru",
+          "domain:kremlin.ru",
+          "domain:government.ru",
+          "domain:cbr.ru",
+          "domain:sberbank.ru",
+          "domain:sberbank.com",
+          "domain:tbank.ru",
+          "domain:tinkoff.ru",
+          "domain:vtb.ru",
+          "domain:alfa-bank.ru",
+          "domain:gazprombank.ru",
+          "domain:pochta.ru",
+          "domain:rzd.ru",
+          "domain:tutu.ru",
+          "domain:avito.ru",
+          "domain:ozon.ru",
+          "domain:wildberries.ru",
+          "domain:market.yandex.ru",
+          "domain:yandex.ru",
+          "domain:yandex.net",
+          "domain:yastatic.net",
+          "domain:yandexcloud.net",
+          "domain:vk.com",
+          "domain:vk.ru",
+          "domain:userapi.com",
+          "domain:vkuseraudio.net",
+          "domain:ok.ru",
+          "domain:mail.ru",
+          "domain:cloud.mail.ru",
+          "domain:mycdn.me",
+          "domain:rutube.ru",
+          "domain:kinopoisk.ru",
+          "domain:ivi.ru",
+          "domain:start.ru",
+          "domain:okko.tv",
+          "domain:kion.ru",
+          "domain:2gis.ru",
+          "domain:2gis.com",
+          "domain:hh.ru",
+          "domain:superjob.ru",
+          "domain:rabota.ru",
+          "domain:dns-shop.ru",
+          "domain:citilink.ru",
+          "domain:mvideo.ru",
+          "domain:eldorado.ru",
+          "domain:magnit.ru",
+          "domain:vkusvill.ru",
+          "domain:lenta.com"
         ],
         "skipFallback": true
       },
@@ -75,7 +129,7 @@
         "strategy": {
           "type": "leastPing"
         },
-        "fallbackTag": "S038 · Бесплатный VPN tg:VLESSFORU 🇨🇦"
+        "fallbackTag": "S001 · 🇯🇵 Япония #1"
       }
     ],
     "rules": [
@@ -110,13 +164,6 @@
       },
       {
         "type": "field",
-        "domain": [
-          "geosite:private"
-        ],
-        "outboundTag": "direct"
-      },
-      {
-        "type": "field",
         "protocol": [
           "bittorrent"
         ],
@@ -125,6 +172,7 @@
       {
         "type": "field",
         "domain": [
+          "geosite:private",
           "geosite:category-ru",
           "domain:ru",
           "domain:su",
@@ -135,7 +183,55 @@
           "geosite:vk",
           "geosite:mailru",
           "domain:sberbank.com",
-          "domain:2gis.com"
+          "domain:2gis.com",
+          "domain:gosuslugi.ru",
+          "domain:mos.ru",
+          "domain:nalog.gov.ru",
+          "domain:kremlin.ru",
+          "domain:government.ru",
+          "domain:cbr.ru",
+          "domain:sberbank.ru",
+          "domain:tbank.ru",
+          "domain:tinkoff.ru",
+          "domain:vtb.ru",
+          "domain:alfa-bank.ru",
+          "domain:gazprombank.ru",
+          "domain:pochta.ru",
+          "domain:rzd.ru",
+          "domain:tutu.ru",
+          "domain:avito.ru",
+          "domain:ozon.ru",
+          "domain:wildberries.ru",
+          "domain:market.yandex.ru",
+          "domain:yandex.ru",
+          "domain:yandex.net",
+          "domain:yastatic.net",
+          "domain:yandexcloud.net",
+          "domain:vk.com",
+          "domain:vk.ru",
+          "domain:userapi.com",
+          "domain:vkuseraudio.net",
+          "domain:ok.ru",
+          "domain:mail.ru",
+          "domain:cloud.mail.ru",
+          "domain:mycdn.me",
+          "domain:rutube.ru",
+          "domain:kinopoisk.ru",
+          "domain:ivi.ru",
+          "domain:start.ru",
+          "domain:okko.tv",
+          "domain:kion.ru",
+          "domain:2gis.ru",
+          "domain:hh.ru",
+          "domain:superjob.ru",
+          "domain:rabota.ru",
+          "domain:dns-shop.ru",
+          "domain:citilink.ru",
+          "domain:mvideo.ru",
+          "domain:eldorado.ru",
+          "domain:magnit.ru",
+          "domain:vkusvill.ru",
+          "domain:lenta.com"
         ],
         "outboundTag": "direct"
       },
@@ -164,16 +260,16 @@
   },
   "outbounds": [
     {
-      "tag": "S001 · 🇺🇸 США #8",
+      "tag": "S001 · 🇯🇵 Япония #1",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "104.19.151.219",
+            "address": "188.114.97.3",
             "port": 443,
             "users": [
               {
-                "id": "54a84681-99f5-4cff-b42a-832746b0877d",
+                "id": "4e4f1f70-5e56-4a76-bb9d-db087f4690c4",
                 "encryption": "none"
               }
             ]
@@ -184,56 +280,22 @@
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "xx.jimobenpao.com",
-          "fingerprint": "chrome",
+          "serverName": "jp3.yohototo.top",
+          "fingerprint": "firefox",
           "alpn": [
             "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/",
+          "path": "/tyxyws",
           "headers": {
-            "Host": "xx.jimobenpao.com"
+            "Host": "jp3.yohototo.top"
           }
         }
       }
     },
     {
-      "tag": "S002 · 🇩🇪 Германия #12",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "188.114.97.6",
-            "port": 2083,
-            "users": [
-              {
-                "id": "bd6c11e0-0233-4fb1-ba97-8d5f16d7155f",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "site.check-looks.space",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
-        },
-        "wsSettings": {
-          "headers": {
-            "Host": "site.check-looks.space"
-          }
-        }
-      }
-    },
-    {
-      "tag": "S003 · 🇸🇬 Сингапур #1 | ChatGPT | Claude",
+      "tag": "S002 · 🇸🇬 Сингапур #1 | ChatGPT | Claude",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -268,16 +330,16 @@
       }
     },
     {
-      "tag": "S004 · 🇯🇵 Япония #2",
+      "tag": "S003 · 🇺🇸 США #15",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "104.21.0.1",
+            "address": "104.18.125.141",
             "port": 443,
             "users": [
               {
-                "id": "4e4f1f70-5e56-4a76-bb9d-db087f4690c4",
+                "id": "54a84681-99f5-4cff-b42a-832746b0877d",
                 "encryption": "none"
               }
             ]
@@ -288,22 +350,127 @@
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "jp3.yohototo.top",
+          "serverName": "xx.jimobenpao.com",
+          "fingerprint": "firefox",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/",
+          "headers": {
+            "Host": "xx.jimobenpao.com"
+          }
+        }
+      }
+    },
+    {
+      "tag": "S004 · 🇺🇸 США #12",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "172.67.74.177",
+            "port": 443,
+            "users": [
+              {
+                "id": "54a84681-99f5-4cff-b42a-832746b0877d",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xx.jimobenpao.com",
           "fingerprint": "chrome",
           "alpn": [
             "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/tyxyws",
+          "path": "/",
           "headers": {
-            "Host": "jp3.yohototo.top"
+            "Host": "xx.jimobenpao.com"
           }
         }
       }
     },
     {
-      "tag": "S005 · LTE/5G Все операторы 🇪🇺",
+      "tag": "S005 · Глушилка | Германия #02 | ChatGPT",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "www.npmjs.com",
+            "port": 443,
+            "users": [
+              {
+                "id": "54a84681-99f5-4cff-b42a-832746b0877d",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xx.jimobenpao.com",
+          "fingerprint": "edge",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/",
+          "headers": {
+            "Host": "xx.jimobenpao.com"
+          }
+        }
+      }
+    },
+    {
+      "tag": "S006 · 🇮🇪 Ирландия #1",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "63.33.112.153",
+            "port": 443,
+            "users": [
+              {
+                "id": "3ef6bee2-dfba-4f2f-8248-885178ac17e4",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "aws95-03d6.ir-learn.com",
+          "fingerprint": "chrome",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/Cpanel/Api/Logs/key=5kap2udvc1mknx3k3idr8b2qftfu9tt4yf34tfjwj1ywglwzftk3r3yotu1sstbv",
+          "headers": {
+            "Host": "aws95-03d6.ir-learn.com"
+          }
+        }
+      }
+    },
+    {
+      "tag": "S007 · LTE/5G Все операторы 🇪🇺",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -331,16 +498,16 @@
       }
     },
     {
-      "tag": "S006 · LTE/5G TgOnly Все операторы 🇪🇺",
+      "tag": "S008 · 🇸🇬 Сингапур #3",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "cdn.playremote.stream",
+            "address": "cdn.jsdelivr.net",
             "port": 443,
             "users": [
               {
-                "id": "00000000-0000-0001-0000-000000000000",
+                "id": "54a84681-99f5-4cff-b42a-832746b0877d",
                 "encryption": "none"
               }
             ]
@@ -351,31 +518,31 @@
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "cdn.playremote.stream",
-          "fingerprint": "chrome",
+          "serverName": "xx.jimobenpao.com",
+          "fingerprint": "firefox",
           "alpn": [
             "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/session-ws",
+          "path": "/",
           "headers": {
-            "Host": "cdn.playremote.stream"
+            "Host": "xx.jimobenpao.com"
           }
         }
       }
     },
     {
-      "tag": "S007 · 🇸🇪 Швеция #8",
+      "tag": "S009 · 🇺🇸 США #11",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "16.192.27.65",
+            "address": "aws17-c3e7.ir-learn.com",
             "port": 443,
             "users": [
               {
-                "id": "83c0cc10-b3d8-4480-9800-4de3cdffa8fa",
+                "id": "2785c8cb-a8c9-4233-a59f-ce43cf9b3a91",
                 "encryption": "none"
               }
             ]
@@ -386,22 +553,92 @@
         "network": "ws",
         "security": "tls",
         "tlsSettings": {
-          "serverName": "aws29-7363.ir-learn.com",
+          "serverName": "aws17-c3e7.ir-learn.com",
           "fingerprint": "chrome",
           "alpn": [
             "http/1.1"
           ]
         },
         "wsSettings": {
-          "path": "/Cpanel/Api/Logs/key=a9sfbeve1qauyw5o24ckz57l5yfy7g37fgtyhmr416m7jpuk7154e8759o01elo4",
+          "path": "/Cpanel/Api/Logs/key=t2pbubf3irftgbja1x7eh2o9i52nh6mi8z19uoz5p4jo5423x8550yywrdf3yove",
           "headers": {
-            "Host": "aws29-7363.ir-learn.com"
+            "Host": "aws17-c3e7.ir-learn.com"
           }
         }
       }
     },
     {
-      "tag": "S008 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
+      "tag": "S010 · 未知 VLESS-10 | free-nodes",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "177.3.209.36",
+            "port": 443,
+            "users": [
+              {
+                "id": "31bb50c4-06cf-43f0-a599-71cc3e76dc10",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "se3.mmgse.dynv6.net",
+          "fingerprint": "chrome",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/ws-direct-se3",
+          "headers": {
+            "Host": "se3.mmgse.dynv6.net"
+          }
+        }
+      }
+    },
+    {
+      "tag": "S011 · 🇮🇪 Ирландия #2",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "aws14-9484.ir-learn.com",
+            "port": 443,
+            "users": [
+              {
+                "id": "50a6b5fc-c9f5-47f3-a419-d5f130afc5d9",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "aws14-9484.ir-learn.com",
+          "fingerprint": "chrome",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/Cpanel/Api/Logs/key=y9vfh21uzkfvkfxtlfcss1mluazir9oayifp75107obquqkjrtf9zgz3m4h97dji",
+          "headers": {
+            "Host": "aws14-9484.ir-learn.com"
+          }
+        }
+      }
+    },
+    {
+      "tag": "S012 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -433,74 +670,7 @@
       }
     },
     {
-      "tag": "S009 · LTE/5G Все операторы 🇪🇺",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "akvabur-kaluga.online",
-            "port": 443,
-            "users": [
-              {
-                "id": "501d7d35-9992-0001-a803-8d669ae65e5b",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "akvabur-kaluga.online",
-          "fingerprint": "firefox",
-          "alpn": [
-            "http/1.1"
-          ]
-        },
-        "wsSettings": {
-          "path": "/assets/chunk/tT9qECOssiq4"
-        }
-      }
-    },
-    {
-      "tag": "S010 · LTE/5G Все операторы 🇪🇺",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "hub.victoriamet.net",
-            "port": 443,
-            "users": [
-              {
-                "id": "3825dcb0-bc7e-4c8a-832e-b6d74c98e219",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "ws",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "hub.victoriamet.net",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
-        },
-        "wsSettings": {
-          "path": "/gateway/v1/ws/0b9a45f442be0384dc7d896585f0f588",
-          "headers": {
-            "Host": "hub.victoriamet.net"
-          }
-        }
-      }
-    },
-    {
-      "tag": "S011 · LTE/5G Все операторы 🇪🇺",
+      "tag": "S013 · LTE/5G Все операторы 🇪🇺",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -535,7 +705,39 @@
       }
     },
     {
-      "tag": "S012 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
+      "tag": "S014 · LTE/5G Все операторы 🇪🇺",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "akvabur-kaluga.online",
+            "port": 443,
+            "users": [
+              {
+                "id": "501d7d35-9992-0001-a803-8d669ae65e5b",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "akvabur-kaluga.online",
+          "fingerprint": "firefox",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/assets/chunk/tT9qECOssiq4"
+        }
+      }
+    },
+    {
+      "tag": "S015 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -570,13 +772,115 @@
       }
     },
     {
-      "tag": "S013 · Глушилка | США #03",
+      "tag": "S016 · LTE/5G TgOnly Все операторы 🇪🇺",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "38.99.82.190",
-            "port": 8443,
+            "address": "cdn.playremote.stream",
+            "port": 443,
+            "users": [
+              {
+                "id": "00000000-0000-0001-0000-000000000000",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "cdn.playremote.stream",
+          "fingerprint": "chrome",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/session-ws",
+          "headers": {
+            "Host": "cdn.playremote.stream"
+          }
+        }
+      }
+    },
+    {
+      "tag": "S017 · LTE/5G Все операторы 🇪🇺",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "hub.victoriamet.net",
+            "port": 443,
+            "users": [
+              {
+                "id": "3825dcb0-bc7e-4c8a-832e-b6d74c98e219",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "hub.victoriamet.net",
+          "fingerprint": "chrome",
+          "alpn": [
+            "http/1.1"
+          ]
+        },
+        "wsSettings": {
+          "path": "/gateway/v1/ws/0b9a45f442be0384dc7d896585f0f588",
+          "headers": {
+            "Host": "hub.victoriamet.net"
+          }
+        }
+      }
+    },
+    {
+      "tag": "S018 · JP VLESS-27 | free-nodes",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "104.18.32.1",
+            "port": 443,
+            "users": [
+              {
+                "id": "80594c83-d684-48e5-a5fc-ee08fcba622c",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "vless.kingdudu.top",
+          "fingerprint": "chrome"
+        },
+        "wsSettings": {
+          "path": "/vless-cf-ws",
+          "headers": {
+            "Host": "vless.kingdudu.top"
+          }
+        }
+      }
+    },
+    {
+      "tag": "S019 · 🇺🇸 США #13",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "162.251.60.38",
+            "port": 52014,
             "users": [
               {
                 "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
@@ -591,81 +895,24 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "adfstat.yandex.ru",
-          "fingerprint": "random",
+          "serverName": "cloudflare.com",
+          "fingerprint": "chrome",
           "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
           "shortId": "d4b7e8c1a9f2b3e5"
         }
       }
     },
     {
-      "tag": "S014 · 🇺🇸 США #1",
+      "tag": "S020 · Бесплатный VPN tg:VLESSFORU 🇨🇦",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "199.195.254.136",
-            "port": 27393,
+            "address": "31.59.156.142",
+            "port": 8443,
             "users": [
               {
-                "id": "a3d18bab-1760-4002-8d81-41cb3b9fa77a",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "www.apple.com",
-          "fingerprint": "chrome",
-          "publicKey": "QNCSQOamj8nmYHLUNfsQ9ZhwexU5eGUW3TiNGzCxl3w",
-          "shortId": "a827c5c49e9bcf48"
-        }
-      }
-    },
-    {
-      "tag": "S015 · 🇺🇸_США_—_Нью-Йорк_⛄_🦌",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "143.246.138.123",
-            "port": 443,
-            "users": [
-              {
-                "id": "6203df6c-58ef-4cc6-af5a-7e293057fb48",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "www.ubuntu.com",
-          "fingerprint": "firefox",
-          "publicKey": "Paj_MAQXUwvQseElftM9WGuDef-EUbRkZPsPzzHsI2c",
-          "shortId": "0b470b3f4abe9ca2"
-        }
-      }
-    },
-    {
-      "tag": "S016 · 🇺🇸_США_—_Чикаго_❄️_🦌",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "216.227.161.95",
-            "port": 7443,
-            "users": [
-              {
-                "id": "218fd696-e3a2-4c33-b397-a5f13a82969e",
+                "id": "5875bfda-b470-4691-804a-e408372c9147",
                 "encryption": "none"
               }
             ]
@@ -676,47 +923,18 @@
         "network": "grpc",
         "security": "reality",
         "realitySettings": {
-          "serverName": "media3.abvphelp.cc",
+          "serverName": "api-transit.kaneki.cfd",
           "fingerprint": "firefox",
-          "publicKey": "uNqGvaJEIFTFQvAxsTDhetPxkIWzJuBtxXsK0yFMYzM",
-          "shortId": "48d5cf47"
+          "publicKey": "ArNbGv4jI0daNHKtcBEpnoaJG9u6ar5Zu2hT--cqLkg",
+          "shortId": "3e3535e340e5ea81"
         },
         "grpcSettings": {
-          "serviceName": "grpc"
+          "serviceName": "transit"
         }
       }
     },
     {
-      "tag": "S017 · Глушилка | США #02",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "38.107.226.172",
-            "port": 8443,
-            "users": [
-              {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "adfstat.yandex.ru",
-          "fingerprint": "random",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
-        }
-      }
-    },
-    {
-      "tag": "S018 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
+      "tag": "S021 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -746,73 +964,16 @@
       }
     },
     {
-      "tag": "S019 · 🇭🇰 GidroksiFree #5 | 🔴WIFI | 3845ms | ↓0.0Mbps",
+      "tag": "S022 · 🇺🇸_США_—_Нью-Йорк_⛄_🦌",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "157.254.25.25",
-            "port": 52014,
-            "users": [
-              {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "cloudflare.com",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
-        }
-      }
-    },
-    {
-      "tag": "S020 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "79.110.54.6",
-            "port": 8443,
-            "users": [
-              {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "adfstat.yandex.ru",
-          "fingerprint": "random",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
-        }
-      }
-    },
-    {
-      "tag": "S021 · 🇺🇸 США #7",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "47.251.108.158",
+            "address": "143.246.138.123",
             "port": 443,
             "users": [
               {
-                "id": "975fc322-6e38-434b-a53c-d39fed49b9a9",
+                "id": "6203df6c-58ef-4cc6-af5a-7e293057fb48",
                 "encryption": "none",
                 "flow": "xtls-rprx-vision"
               }
@@ -824,39 +985,10 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "www.cloudflare.com",
-          "fingerprint": "qq",
-          "publicKey": "SmgYcFIvvFXW3xh4gvGhIJuQsaZvWkAylcjB6TEddEs",
-          "shortId": "896f52ba2cfca903"
-        }
-      }
-    },
-    {
-      "tag": "S022 · 🇺🇸 США #3",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "107.158.254.10",
-            "port": 52014,
-            "users": [
-              {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "cloudflare.com",
-          "fingerprint": "chrome",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
+          "serverName": "www.ubuntu.com",
+          "fingerprint": "firefox",
+          "publicKey": "Paj_MAQXUwvQseElftM9WGuDef-EUbRkZPsPzzHsI2c",
+          "shortId": "0b470b3f4abe9ca2"
         }
       }
     },
@@ -890,41 +1022,12 @@
       }
     },
     {
-      "tag": "S024 · 🇺🇸 США #2",
+      "tag": "S024 · Глушилка | США #02",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "193.42.38.158",
-            "port": 443,
-            "users": [
-              {
-                "id": "224e5387-a8b9-43e1-b3ae-eef73fe1945c",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "www.ubuntu.com",
-          "fingerprint": "chrome",
-          "publicKey": "9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs",
-          "shortId": "2bbf564be527e2ca"
-        }
-      }
-    },
-    {
-      "tag": "S025 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "23.157.40.70",
+            "address": "38.107.226.172",
             "port": 8443,
             "users": [
               {
@@ -948,16 +1051,16 @@
       }
     },
     {
-      "tag": "S026 · Бесплатный VPN tg:VLESSFORU 🇨🇦",
+      "tag": "S025 · 🇺🇸_США_—_Чикаго_❄️_🦌",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "31.59.156.142",
-            "port": 8443,
+            "address": "216.227.161.95",
+            "port": 7443,
             "users": [
               {
-                "id": "5875bfda-b470-4691-804a-e408372c9147",
+                "id": "218fd696-e3a2-4c33-b397-a5f13a82969e",
                 "encryption": "none"
               }
             ]
@@ -968,18 +1071,188 @@
         "network": "grpc",
         "security": "reality",
         "realitySettings": {
-          "serverName": "api-transit.kaneki.cfd",
+          "serverName": "media3.abvphelp.cc",
           "fingerprint": "firefox",
-          "publicKey": "ArNbGv4jI0daNHKtcBEpnoaJG9u6ar5Zu2hT--cqLkg",
-          "shortId": "3e3535e340e5ea81"
+          "publicKey": "uNqGvaJEIFTFQvAxsTDhetPxkIWzJuBtxXsK0yFMYzM",
+          "shortId": "48d5cf47"
         },
         "grpcSettings": {
-          "serviceName": "transit"
+          "serviceName": "grpc"
+        }
+      }
+    },
+    {
+      "tag": "S026 · 🇭🇰 GidroksiFree #5 | 🔴WIFI | 3845ms | ↓0.0Mbps",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "157.254.25.25",
+            "port": 52014,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "cloudflare.com",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
         }
       }
     },
     {
       "tag": "S027 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "79.110.54.6",
+            "port": 8443,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "adfstat.yandex.ru",
+          "fingerprint": "random",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S028 · 🇺🇸 США #7",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "47.251.25.74",
+            "port": 443,
+            "users": [
+              {
+                "id": "18805ff3-b420-45de-af18-93be14024ae8",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "www.amazon.com",
+          "fingerprint": "chrome",
+          "publicKey": "H56cOJhw0xw76lDEpt7IuJJmVGemK6_CK34KtHwDMX8"
+        }
+      }
+    },
+    {
+      "tag": "S029 · Глушилка | США #03",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "38.99.82.190",
+            "port": 8443,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "adfstat.yandex.ru",
+          "fingerprint": "random",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S030 · US VLESS-58 | free-nodes",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "107.172.214.195",
+            "port": 443,
+            "users": [
+              {
+                "id": "2af77824-f83d-4f50-9dd0-560bb6e7cd45",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "academy.nvidia.com",
+          "fingerprint": "firefox",
+          "publicKey": "jK8yu9AMtNQ4J_uKE1inAzJr6V5J4GNK3sAN6nZBbUo"
+        }
+      }
+    },
+    {
+      "tag": "S031 · 🇺🇸 США #2",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "199.195.254.136",
+            "port": 27393,
+            "users": [
+              {
+                "id": "a3d18bab-1760-4002-8d81-41cb3b9fa77a",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "www.apple.com",
+          "fingerprint": "chrome",
+          "publicKey": "QNCSQOamj8nmYHLUNfsQ9ZhwexU5eGUW3TiNGzCxl3w",
+          "shortId": "a827c5c49e9bcf48"
+        }
+      }
+    },
+    {
+      "tag": "S032 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -1008,7 +1281,122 @@
       }
     },
     {
-      "tag": "S028 · 🇺🇸 США #4",
+      "tag": "S033 · 🇺🇸 США #5",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "193.42.38.158",
+            "port": 443,
+            "users": [
+              {
+                "id": "224e5387-a8b9-43e1-b3ae-eef73fe1945c",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "www.ubuntu.com",
+          "fingerprint": "chrome",
+          "publicKey": "9v1RU3Tryalm3GfYhAVUZYrX1o6PPdoorUAzz0Nvigs",
+          "shortId": "2bbf564be527e2ca"
+        }
+      }
+    },
+    {
+      "tag": "S034 · 🇺🇸 США #3",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "107.158.254.10",
+            "port": 52014,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "cloudflare.com",
+          "fingerprint": "chrome",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S035 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "23.157.40.70",
+            "port": 8443,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "adfstat.yandex.ru",
+          "fingerprint": "random",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S036 · 🇺🇸 США #4",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "140.174.60.5",
+            "port": 443,
+            "users": [
+              {
+                "id": "1fc77a9a-def5-4dd1-8700-d588f630190a",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "www.cloudflare.com",
+          "fingerprint": "chrome",
+          "publicKey": "yDDYTYtkbUzQX8ednwVfTzTr82b4ZyAumHxXO9rHRRI",
+          "shortId": "203a26ad1f416a64"
+        }
+      }
+    },
+    {
+      "tag": "S037 · 🇺🇸 США #6",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -1037,7 +1425,7 @@
       }
     },
     {
-      "tag": "S029 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
+      "tag": "S038 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -1067,13 +1455,42 @@
       }
     },
     {
-      "tag": "S030 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
+      "tag": "S039 · 🇺🇸 США #9",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "172.99.189.142",
-            "port": 8443,
+            "address": "180.131.145.30",
+            "port": 443,
+            "users": [
+              {
+                "id": "53bda1a6-82d2-44e1-a1fe-47b9065e96bc",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "www.cloudflare.com",
+          "fingerprint": "firefox",
+          "publicKey": "Pq9IZOCAjF_TuwdqVoGTr0pbZkCsMdhLoFb7P0PtjS4",
+          "shortId": "1357c0a9ac12743a"
+        }
+      }
+    },
+    {
+      "tag": "S040 · 🇳🇱_Нидерланды_—_Амстердам_⛄_🦌_4",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "95.155.131.43",
+            "port": 52014,
             "users": [
               {
                 "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
@@ -1088,25 +1505,26 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "adfstat.yandex.ru",
-          "fingerprint": "random",
+          "serverName": "cloudflare.com",
+          "fingerprint": "firefox",
           "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
           "shortId": "d4b7e8c1a9f2b3e5"
         }
       }
     },
     {
-      "tag": "S031 · Бесплатный VPN tg:VLESSFORU 🇵🇱",
+      "tag": "S041 · 🇨🇴_CO_—_Богота_⛄_🦌",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "135.126.121.129",
-            "port": 22280,
+            "address": "78.105.114.7",
+            "port": 52014,
             "users": [
               {
-                "id": "a8dce7e0-e967-478b-82d9-bd8b20bc786f",
-                "encryption": "none"
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
               }
             ]
           }
@@ -1116,16 +1534,15 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "www.handle.com",
-          "fingerprint": "chrome",
-          "publicKey": "hJh4vPMyr6OAi7t5WTOVuLNQeg6bvo1yCzmkQxo9aDs",
-          "shortId": "9032e2a30a",
-          "spiderX": "/6ibuyF3YfDeXzxs"
+          "serverName": "cloudflare.com",
+          "fingerprint": "firefox",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
         }
       }
     },
     {
-      "tag": "S032 · 🇬🇧_Британия_—_Лондон_⛄_🦌",
+      "tag": "S042 · 🇬🇧_Британия_—_Лондон_⛄_🦌",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -1154,7 +1571,296 @@
       }
     },
     {
-      "tag": "S033 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
+      "tag": "S043 · 🇫🇷 Франция #2",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "91.134.35.25",
+            "port": 52014,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "cloudflare.com",
+          "fingerprint": "chrome",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S044 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "172.99.189.151",
+            "port": 8443,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "adfstat.yandex.ru",
+          "fingerprint": "chrome",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S045 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "143.246.210.242",
+            "port": 443,
+            "users": [
+              {
+                "id": "91a840e8-f33e-42f4-8d82-1612ec893581",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "212.192.156.15",
+          "fingerprint": "firefox",
+          "publicKey": "z0sVn6TJzORVJQX_vhS-ucGnJCKhDMD6eqnOdQrjrUQ",
+          "shortId": "aa8726d3f46eb634"
+        }
+      }
+    },
+    {
+      "tag": "S046 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "167.17.64.19",
+            "port": 8443,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "adfstat.yandex.ru",
+          "fingerprint": "random",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S047 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "2.27.61.208",
+            "port": 443,
+            "users": [
+              {
+                "id": "2f760737-2ca5-4ad3-8881-8cbf7f285e70",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "tundrela.embercascade.org",
+          "fingerprint": "firefox",
+          "publicKey": "GgDVXWgb8cfOPlhlDjdXqfYVK5bKJzFhw4J2XIULvDw"
+        }
+      }
+    },
+    {
+      "tag": "S048 · tg:VLESSFORU 🇸🇪 ⚡",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "201.8.87.57",
+            "port": 8443,
+            "users": [
+              {
+                "id": "4afb90bf-2c5a-4268-8860-84b4b071655d",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "www.ardmediathek.de",
+          "fingerprint": "firefox",
+          "publicKey": "4IFrK2mEJSNBJEqyiWLvPgXGNjV8vK49SxPI0RmheWg",
+          "shortId": "df130cd835587313"
+        }
+      }
+    },
+    {
+      "tag": "S049 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "23.162.152.214",
+            "port": 8443,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "adfstat.yandex.ru",
+          "fingerprint": "random",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S050 · 未知 VLESS-21 | free-nodes",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "94.228.222.89",
+            "port": 443,
+            "users": [
+              {
+                "id": "792adb6f-cf3d-0001-92a7-018295ec24e6",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "key-master-saver.com",
+          "fingerprint": "chrome",
+          "publicKey": "6VMgXXhZdJCiOG05EyK_zTHh00kpFGrZJeZIEPgqhjY",
+          "shortId": "1c3e8241a8743df9"
+        }
+      }
+    },
+    {
+      "tag": "S051 · 🇫🇷 Франция #7",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "46.105.222.156",
+            "port": 52014,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "cloudflare.com",
+          "fingerprint": "random",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S052 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "167.17.64.182",
+            "port": 8443,
+            "users": [
+              {
+                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "adfstat.yandex.ru",
+          "fingerprint": "random",
+          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
+          "shortId": "d4b7e8c1a9f2b3e5"
+        }
+      }
+    },
+    {
+      "tag": "S053 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -1184,13 +1890,477 @@
       }
     },
     {
-      "tag": "S034 · 🇳🇱_Нидерланды_—_Амстердам_⛄_🦌_4",
+      "tag": "S054 · Бесплатный VPN tg:VLESSFORU 🇨🇦",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "95.155.131.43",
-            "port": 52014,
+            "address": "172.64.80.1",
+            "port": 443,
+            "users": [
+              {
+                "id": "8344360f-0349-4784-a19f-33fd92e89389",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "grpc",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "sync.2ml.bid",
+          "fingerprint": "firefox"
+        },
+        "grpcSettings": {
+          "serviceName": "v3-direct"
+        }
+      }
+    },
+    {
+      "tag": "S055 · 🇨🇦_Канада_—_Торонто_⛄_🦌_2",
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "178.93.212.51",
+            "port": 11371,
+            "users": [
+              {
+                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                "alterId": 0,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xmfhlpy.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "S056 · 🇨🇦_Канада_—_Торонто_⛄_🦌_3",
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "178.93.212.177",
+            "port": 11371,
+            "users": [
+              {
+                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                "alterId": 0,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xmfhlpy.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "S057 · 🇨🇦_Канада_—_Торонто_⛄_🦌",
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "178.93.212.143",
+            "port": 1270,
+            "users": [
+              {
+                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                "alterId": 0,
+                "security": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xmfhlpy.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "S058 · 🇺🇸_США_—_Шарлотт_❄️_🦌",
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "192.154.254.18",
+            "port": 1270,
+            "users": [
+              {
+                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                "alterId": 0,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xmfhlpy.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "S059 · 🇺🇸 США #14",
+      "protocol": "trojan",
+      "settings": {
+        "servers": [
+          {
+            "address": "107.174.218.92",
+            "port": 8443,
+            "password": "dHv013vydkcElOjBP24jhj"
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "107.174.218.92"
+        }
+      }
+    },
+    {
+      "tag": "S060 · DE SS-51 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.63",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S061 · 未知 SS-04 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.18",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S062 · DE SS-52 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.54",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S063 · DE SS-48 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.36",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S064 · 未知 SS-06 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.45",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S065 · DE SS-54 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.99",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S066 · DE SS-53 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.72",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S067 · DE SS-55 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.81",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S068 · 未知 SS-07 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.90",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S069 · DE SS-50 | free-nodes",
+      "protocol": "shadowsocks",
+      "settings": {
+        "servers": [
+          {
+            "address": "202.50.253.27",
+            "port": 19999,
+            "method": "aes-256-gcm",
+            "password": "ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4="
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp"
+      }
+    },
+    {
+      "tag": "S070 · 🇰🇿_->_🇩🇪_Германия_⛄_🦌",
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "136.176.125.6",
+            "port": 11371,
+            "users": [
+              {
+                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                "alterId": 0,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xmfhlpy.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "S071 · 🇫🇷_Франция_—_Париж_⛄_🦌_6",
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "172.99.189.151",
+            "port": 11371,
+            "users": [
+              {
+                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                "alterId": 0,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xmfhlpy.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "S072 · 🇩🇪_Германия_—_Франкфурт_⛄_🦌_4",
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "151.242.31.186",
+            "port": 11371,
+            "users": [
+              {
+                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                "alterId": 0,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xmfhlpy.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "S073 · 🇫🇷_Франция_—_Париж_⛄_🦌_7",
+      "protocol": "vmess",
+      "settings": {
+        "vnext": [
+          {
+            "address": "23.162.152.26",
+            "port": 11371,
+            "users": [
+              {
+                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
+                "alterId": 0,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "xmfhlpy.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "S074 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "31.59.157.106",
+            "port": 443,
+            "users": [
+              {
+                "id": "6505d255-c0cf-4b4a-936c-917fb2ac0f5b",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "offdrike.northframeless.com",
+          "fingerprint": "firefox",
+          "publicKey": "omL2RLZKdIrhAwNfQH-loiSv_hqImOkkWEygJHhEiz8",
+          "shortId": "3ca000160507c0b3"
+        }
+      }
+    },
+    {
+      "tag": "S075 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "172.99.189.192",
+            "port": 8443,
             "users": [
               {
                 "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
@@ -1205,15 +2375,15 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "cloudflare.com",
-          "fingerprint": "firefox",
+          "serverName": "adfstat.yandex.ru",
+          "fingerprint": "random",
           "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
           "shortId": "d4b7e8c1a9f2b3e5"
         }
       }
     },
     {
-      "tag": "S035 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
+      "tag": "S076 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -1243,16 +2413,45 @@
       }
     },
     {
-      "tag": "S036 · 🇬🇧 Великобритания #5",
+      "tag": "S077 · Бесплатный VPN tg:VLESSFORU 🇵🇱",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "38.114.120.97",
-            "port": 52014,
+            "address": "135.126.121.129",
+            "port": 22280,
             "users": [
               {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
+                "id": "a8dce7e0-e967-478b-82d9-bd8b20bc786f",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "www.handle.com",
+          "fingerprint": "chrome",
+          "publicKey": "hJh4vPMyr6OAi7t5WTOVuLNQeg6bvo1yCzmkQxo9aDs",
+          "shortId": "9032e2a30a",
+          "spiderX": "/6ibuyF3YfDeXzxs"
+        }
+      }
+    },
+    {
+      "tag": "S078 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "109.121.44.181",
+            "port": 443,
+            "users": [
+              {
+                "id": "bae16667-5349-0062-be39-a13a04f142b2",
                 "encryption": "none",
                 "flow": "xtls-rprx-vision"
               }
@@ -1264,20 +2463,50 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "cloudflare.com",
-          "fingerprint": "random",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
+          "serverName": "nl.moodweb.top",
+          "fingerprint": "firefox",
+          "publicKey": "x5wWYR882y-VlYTQNLz-jgS1L1Jx6DPXSVm4ecwkyzw",
+          "shortId": "b3c4d5e6",
+          "spiderX": "/"
         }
       }
     },
     {
-      "tag": "S037 · tg:VLESSFORU 🇸🇪 ⚡",
+      "tag": "S079 · 🇺🇸_->_🇳🇱_Нидерланды_—_Керкраде_⛄_🦌",
       "protocol": "vless",
       "settings": {
         "vnext": [
           {
-            "address": "201.8.87.57",
+            "address": "84.75.64.78",
+            "port": 443,
+            "users": [
+              {
+                "id": "2fdf0aa3-2133-471b-a20e-c1abcf3fee74",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "3635cct.nl20.h1clayd.shop",
+          "fingerprint": "firefox",
+          "publicKey": "3NaCOBUb50z09hFJyI2X3RyW-FNEiC2PDxP8BssY-2c",
+          "shortId": "ba451acdec853fb8"
+        }
+      }
+    },
+    {
+      "tag": "S080 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "79.182.55.2",
             "port": 8443,
             "users": [
               {
@@ -1293,652 +2522,10 @@
         "network": "tcp",
         "security": "reality",
         "realitySettings": {
-          "serverName": "www.ardmediathek.de",
+          "serverName": "nl-robo.portal-guard.com",
           "fingerprint": "firefox",
           "publicKey": "4IFrK2mEJSNBJEqyiWLvPgXGNjV8vK49SxPI0RmheWg",
           "shortId": "df130cd835587313"
-        }
-      }
-    },
-    {
-      "tag": "S038 · Бесплатный VPN tg:VLESSFORU 🇨🇦",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "172.64.80.1",
-            "port": 443,
-            "users": [
-              {
-                "id": "8344360f-0349-4784-a19f-33fd92e89389",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "grpc",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "sync.2ml.bid",
-          "fingerprint": "firefox"
-        },
-        "grpcSettings": {
-          "serviceName": "v3-direct"
-        }
-      }
-    },
-    {
-      "tag": "S039 · 🇨🇦_Канада_—_Торонто_⛄_🦌_3",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "178.93.212.177",
-            "port": 11371,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S040 · 🇨🇦_Канада_—_Торонто_⛄_🦌",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "178.93.212.143",
-            "port": 1270,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S041 · 🇨🇦_Канада_—_Торонто_⛄_🦌_2",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "178.93.212.51",
-            "port": 11371,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S042 · 🇺🇸_США_—_Шарлотт_❄️_🦌",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "192.154.254.18",
-            "port": 1270,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S043 · 🇬🇧_Британия_—_Лондон_⛄_🦌_2",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "87.82.61.98",
-            "port": 1270,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S044 · 🇫🇷_Франция_—_Париж_⛄_🦌",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "172.99.189.219",
-            "port": 1270,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S045 · 🇫🇷_Франция_—_Париж_⛄_🦌_7",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "23.162.152.26",
-            "port": 11371,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S046 · 🇰🇿_->_🇩🇪_Германия_⛄_🦌",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "136.176.125.6",
-            "port": 11371,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S047 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "88.218.42.14",
-            "port": 5432,
-            "users": [
-              {
-                "id": "8f30ec37-7272-4577-b307-b02bcc287e43",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "speedvault.cc",
-          "fingerprint": "unsafe",
-          "alpn": [
-            "postgresql"
-          ]
-        }
-      }
-    },
-    {
-      "tag": "S048 · 🇫🇷_Франция_—_Париж_⛄_🦌_6",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "172.99.189.151",
-            "port": 11371,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S049 · Бесплатный VPN tg:VLESSFORU 🇪🇸",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "76.164.203.134",
-            "port": 5432,
-            "users": [
-              {
-                "id": "a5d81fac-993b-439f-89b6-7550f4fa48d7",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "aerovault.cc",
-          "fingerprint": "unsafe",
-          "alpn": [
-            "postgresql"
-          ]
-        }
-      }
-    },
-    {
-      "tag": "S050 · 🇫🇷_Франция_—_Париж_⛄_🦌_2",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "167.17.64.154",
-            "port": 11371,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S051 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-      "protocol": "trojan",
-      "settings": {
-        "servers": [
-          {
-            "address": "46.203.233.127",
-            "port": 8446,
-            "password": "ErA0Vkv4P60cRPhL0vkGTtuVWM_Lu3UC"
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "assets7c0b.static.tv-av.fun",
-          "fingerprint": "chrome",
-          "alpn": [
-            "http/1.1"
-          ]
-        }
-      }
-    },
-    {
-      "tag": "S052 · 🇫🇷_Франция_—_Париж_⛄_🦌_5",
-      "protocol": "vmess",
-      "settings": {
-        "vnext": [
-          {
-            "address": "167.17.64.89",
-            "port": 1270,
-            "users": [
-              {
-                "id": "5c040f1d-45db-43bd-8d46-e4950e433735",
-                "alterId": 0,
-                "security": "auto"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "xmfhlpy.com",
-          "fingerprint": "chrome"
-        }
-      }
-    },
-    {
-      "tag": "S053 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "23.162.152.214",
-            "port": 8443,
-            "users": [
-              {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "adfstat.yandex.ru",
-          "fingerprint": "random",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
-        }
-      }
-    },
-    {
-      "tag": "S054 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "31.59.157.106",
-            "port": 443,
-            "users": [
-              {
-                "id": "6505d255-c0cf-4b4a-936c-917fb2ac0f5b",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "offdrike.northframeless.com",
-          "fingerprint": "firefox",
-          "publicKey": "omL2RLZKdIrhAwNfQH-loiSv_hqImOkkWEygJHhEiz8",
-          "shortId": "3ca000160507c0b3"
-        }
-      }
-    },
-    {
-      "tag": "S055 · 🇫🇷 Франция #4",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "46.105.222.153",
-            "port": 8443,
-            "users": [
-              {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "adfstat.yandex.ru",
-          "fingerprint": "chrome",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
-        }
-      }
-    },
-    {
-      "tag": "S056 · 🇨🇴_CO_—_Богота_⛄_🦌",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "78.105.114.7",
-            "port": 52014,
-            "users": [
-              {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "cloudflare.com",
-          "fingerprint": "firefox",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
-        }
-      }
-    },
-    {
-      "tag": "S057 · Бесплатный VPN tg:VLESSFORU 🇳🇱",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "2.27.61.210",
-            "port": 443,
-            "users": [
-              {
-                "id": "2f760737-2ca5-4ad3-8881-8cbf7f285e70",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "feldora.embercascade.org",
-          "fingerprint": "firefox",
-          "publicKey": "GgDVXWgb8cfOPlhlDjdXqfYVK5bKJzFhw4J2XIULvDw"
-        }
-      }
-    },
-    {
-      "tag": "S058 · 🇩🇰 Дания #1",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "31.77.118.7",
-            "port": 52014,
-            "users": [
-              {
-                "id": "652c1a22-1b2a-42f0-8b01-16de5ca99da3",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "cloudflare.com",
-          "fingerprint": "random",
-          "publicKey": "JUkCK2CiHZ92Em3r49FEwQ8HXflDOnPXYWnrSmDG22s",
-          "shortId": "d4b7e8c1a9f2b3e5"
-        }
-      }
-    },
-    {
-      "tag": "S059 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "77.90.47.49",
-            "port": 443,
-            "users": [
-              {
-                "id": "5875bfda-b470-4691-804a-e408372c9147",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "grpc",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "delta-transit.deep-link.cloud",
-          "fingerprint": "firefox",
-          "publicKey": "cU1k0QQ-L_gatTpBx75Oe25RmYrxEZfA7Ce6yJd6d2c",
-          "shortId": "9f24b7c183a6de50"
-        },
-        "grpcSettings": {
-          "serviceName": "anycast"
-        }
-      }
-    },
-    {
-      "tag": "S060 · 🇫🇷 Франция #5",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "9.247.23.209",
-            "port": 443,
-            "users": [
-              {
-                "id": "b9bfa54d-bc44-4592-a6d6-89a9665d286f",
-                "encryption": "none",
-                "flow": "xtls-rprx-vision"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "tcp",
-        "security": "reality",
-        "realitySettings": {
-          "serverName": "mother-earth.fyi",
-          "fingerprint": "chrome",
-          "publicKey": "SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc"
         }
       }
     },
