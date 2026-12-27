@@ -604,13 +604,60 @@ def extract_xray_node_pool(text):
     return pool
 
 
+def is_cross_platform_xray_node(outbound):
+    """Keep profiles to broadly supported Xray protocols/transports.
+
+    Hysteria2 and XHTTP are valid in recent cores, but they are not a safe
+    common denominator across older mobile/desktop client builds.
+    """
+    if not isinstance(outbound, dict):
+        return False
+
+    protocol = str(outbound.get("protocol") or "").lower()
+    stream = outbound.get("streamSettings") or {}
+    network = str(stream.get("network") or "tcp").lower()
+    security = str(stream.get("security") or "none").lower()
+
+    if protocol in ("shadowsocks", "socks"):
+        return network in ("", "tcp", "raw")
+
+    if protocol not in ("vless", "vmess", "trojan"):
+        return False
+    if network not in ("tcp", "raw", "ws", "grpc"):
+        return False
+
+    if protocol == "vless":
+        if security == "reality":
+            reality = stream.get("realitySettings") or {}
+            if network not in ("tcp", "raw", "grpc"):
+                return False
+            if not reality.get("publicKey") or not reality.get("serverName"):
+                return False
+        elif security == "tls":
+            pass
+        else:
+            # Public VLESS endpoints without TLS/REALITY are frequently
+            # rejected by current Xray cores and are not a stable default.
+            return False
+
+    elif protocol == "trojan":
+        if security != "tls":
+            return False
+
+    elif protocol == "vmess":
+        if security not in ("none", "tls"):
+            return False
+
+    return True
+
+
 def categorize_xray_node(outbound):
     protocol = str(outbound.get("protocol") or "").lower()
     stream = outbound.get("streamSettings") or {}
     network = str(stream.get("network") or "").lower()
     security = str(stream.get("security") or "").lower()
 
-    if protocol == "vless" and network in ("xhttp", "ws") and security == "tls":
+    if protocol == "vless" and network == "ws" and security == "tls":
         return "cdn"
     if protocol == "vless" and security == "reality":
         return "reality"
@@ -651,6 +698,64 @@ def select_xray_nodes(pool, quotas):
                     break
 
     return selected
+
+
+def validate_generated_xray_profile(config):
+    """Catch broken tags and routing references before publishing a profile."""
+    errors = []
+    outbounds = config.get("outbounds") or []
+    inbounds = config.get("inbounds") or []
+    outbound_tags = [str(item.get("tag") or "") for item in outbounds]
+    inbound_tags = {str(item.get("tag") or "") for item in inbounds}
+
+    if len(outbound_tags) != len(set(outbound_tags)):
+        errors.append("duplicate outbound tags")
+    known_outbounds = set(outbound_tags)
+
+    routing = config.get("routing") or {}
+    balancers = routing.get("balancers") or []
+    balancer_tags = {str(item.get("tag") or "") for item in balancers}
+    for balancer in balancers:
+        tag = str(balancer.get("tag") or "")
+        selector = balancer.get("selector") or []
+        matched = [out_tag for out_tag in outbound_tags
+                   if any(out_tag.startswith(str(prefix)) for prefix in selector)]
+        if not matched:
+            errors.append("balancer " + tag + " has no matching outbound")
+        fallback = balancer.get("fallbackTag")
+        if fallback and fallback not in known_outbounds:
+            errors.append("balancer " + tag + " has missing fallback " + str(fallback))
+
+    for rule in routing.get("rules") or []:
+        target = rule.get("outboundTag")
+        if target and target not in known_outbounds:
+            errors.append("routing rule has missing outbound " + str(target))
+        target = rule.get("balancerTag")
+        if target and target not in balancer_tags:
+            errors.append("routing rule has missing balancer " + str(target))
+        inbound = rule.get("inboundTag") or []
+        if isinstance(inbound, str):
+            inbound = [inbound]
+        for inbound_tag in inbound:
+            if inbound_tag not in inbound_tags:
+                errors.append("routing rule has missing inbound " + str(inbound_tag))
+
+    for outbound in outbounds:
+        if str(outbound.get("protocol") or "").lower() == "loopback":
+            loop = (outbound.get("settings") or {}).get("inboundTag")
+            if loop and loop not in inbound_tags:
+                errors.append("loopback " + str(outbound.get("tag")) +
+                              " targets missing inbound " + str(loop))
+
+    observatory = config.get("observatory") or config.get("burstObservatory") or {}
+    selectors = observatory.get("subjectSelector") or []
+    if selectors and not any(
+        any(tag.startswith(str(prefix)) for prefix in selectors)
+        for tag in outbound_tags
+    ):
+        errors.append("observatory selector matches no outbound")
+
+    return errors
 
 
 def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
@@ -703,36 +808,81 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
     config["remarks"] = remarks
 
     routing = config.get("routing") or {}
-    for balancer in routing.get("balancers") or []:
-        if balancer.get("tag") == "auto" and profile_kind == "auto":
-            # Use explicit tags so the balancer and observer always monitor
-            # exactly the current nodes generated from the active feeds.
-            balancer["selector"] = all_tags
-            if new_nodes:
-                balancer["fallbackTag"] = new_nodes[0]["tag"]
-        elif balancer.get("tag") == "cdn" and profile_kind == "bs":
-            balancer["selector"] = cdn_tags
-            if cdn_tags:
-                balancer["fallbackTag"] = cdn_tags[0]
-        elif balancer.get("tag") == "fast" and profile_kind == "bs":
-            balancer["selector"] = fast_tags
+    routing_rules = routing.get("rules") or []
 
     if profile_kind == "bs":
+        # Older BS templates routed through a loopback to a missing cdn-tier
+        # inbound. Replace that design with one direct leastPing balancer.
+        config["outbounds"] = [
+            item for item in config["outbounds"]
+            if not (str(item.get("protocol") or "").lower() == "loopback"
+                    and str(item.get("tag") or "") == "to-cdn")
+        ]
+        clean_rules = []
+        for rule in routing_rules:
+            inbound_tags = rule.get("inboundTag") or []
+            if isinstance(inbound_tags, str):
+                inbound_tags = [inbound_tags]
+            if "cdn-tier" in inbound_tags:
+                continue
+            if rule.get("balancerTag") in ("fast", "cdn", "auto"):
+                rule["balancerTag"] = "bs-auto"
+            clean_rules.append(rule)
+        routing_rules = clean_rules
+        if not any(rule.get("balancerTag") == "bs-auto"
+                   and rule.get("network") == "tcp,udp"
+                   for rule in routing_rules):
+            routing_rules.append({
+                "type": "field",
+                "network": "tcp,udp",
+                "balancerTag": "bs-auto",
+            })
+        routing["rules"] = routing_rules
+        routing["balancers"] = [{
+            "tag": "bs-auto",
+            "selector": ["S"],
+            "strategy": {"type": "leastPing"},
+            "fallbackTag": new_nodes[0]["tag"],
+        }]
         observatory = config.get("observatory") or {}
-        if observatory.get("subjectSelector") is not None:
-            observatory["subjectSelector"] = ["S"]
+        observatory["subjectSelector"] = ["S"]
+        observatory["probeUrl"] = "https://cp.cloudflare.com/generate_204"
+        observatory["probeInterval"] = "30s"
+        observatory["enableConcurrency"] = True
         config["observatory"] = observatory
     else:
-        # leastPing uses the regular Xray Observatory report. Match the proven
-        # upstream AUTO pattern: Cloudflare's 204 endpoint and concurrent probes.
-        # Keep exact generated tags in sync with both the observer and balancer.
+        routing["balancers"] = [{
+            "tag": "auto",
+            "selector": ["p-"],
+            "strategy": {"type": "leastPing"},
+            "fallbackTag": new_nodes[0]["tag"],
+        }]
+        for rule in routing_rules:
+            if rule.get("balancerTag") == "auto":
+                rule["balancerTag"] = "auto"
+        if not any(rule.get("balancerTag") == "auto"
+                   and rule.get("network") == "tcp,udp"
+                   for rule in routing_rules):
+            routing_rules.append({
+                "type": "field",
+                "network": "tcp,udp",
+                "balancerTag": "auto",
+            })
+        routing["rules"] = routing_rules
         observatory = config.get("observatory") or {}
-        observatory["subjectSelector"] = all_tags
+        observatory["subjectSelector"] = ["p-"]
         observatory["probeUrl"] = "https://cp.cloudflare.com/generate_204"
         observatory["probeInterval"] = "30s"
         observatory["enableConcurrency"] = True
         config["observatory"] = observatory
         config.pop("burstObservatory", None)
+
+    config["routing"] = routing
+
+    errors = validate_generated_xray_profile(config)
+    if errors:
+        print("[Xray profiles] validation failed for " + path + ": " + "; ".join(errors))
+        return False
 
     temp_path = path + ".tmp"
     try:
@@ -1108,7 +1258,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
         converted = 0
         for index, link in enumerate(links, start=1):
             outbound = share_uri_to_xray(link, source_name, index)
-            if outbound is None:
+            if outbound is None or not is_cross_platform_xray_node(outbound):
                 continue
             identity = xray_node_identity(outbound)
             if identity is None or identity in seen:
@@ -1216,13 +1366,12 @@ async def probe_xray_endpoint(outbound, semaphore):
                         timeout=LIVE_CHECK_TIMEOUT,
                     )
                 except ssl.SSLError:
-                    # A reachable TCP service can use a TLS variant that the
-                    # runner's generic handshake does not recognise. Fall back
-                    # to a plain TCP reachability check instead of false reject.
-                    _reader, writer = await asyncio.wait_for(
-                        asyncio.open_connection(host, int(port)),
-                        timeout=LIVE_CHECK_TIMEOUT,
-                    )
+                    # If the source requires a custom uTLS fingerprint, this
+                    # generic Python TLS client cannot verify it. Keep it as
+                    # unverified and rank it after successful TLS handshakes.
+                    if tls.get("fingerprint"):
+                        return None
+                    raise
             else:
                 _reader, writer = await asyncio.wait_for(
                     asyncio.open_connection(host, int(port)),
@@ -1281,13 +1430,17 @@ async def filter_live_source_nodes(source_nodes):
 
     reachable = 0
     unreachable = 0
+    tls_unverified = 0
     for (source_name, link, _outbound), latency_ms in zip(checks, statuses):
-        if latency_ms is not False and latency_ms is not None:
+        if latency_ms is False:
+            unreachable += 1
+        elif latency_ms is None:
+            filtered[source_name].append(link)
+            tls_unverified += 1
+        else:
             filtered[source_name].append(link)
             LIVE_LATENCY_BY_KEY[normalize_link_key(link)] = float(latency_ms)
             reachable += 1
-        else:
-            unreachable += 1
 
     # Stable sort: fastest measured TCP/TLS endpoints first; unverified UDP
     # endpoints remain available but follow measured servers in each feed.
@@ -1301,6 +1454,7 @@ async def filter_live_source_nodes(source_nodes):
         + ", reachable_tcp=" + str(reachable)
         + ", fastest_ms=" + (str(min(LIVE_LATENCY_BY_KEY.values())) if LIVE_LATENCY_BY_KEY else "n/a")
         + ", unreachable=" + str(unreachable)
+        + ", tls_unverified=" + str(tls_unverified)
         + ", udp_unverified=" + str(udp_unverified)
         + ", unchecked=" + str(unchecked)
         + ", kept=" + str(total_output)
