@@ -37,8 +37,10 @@ jobs:
           unzip -q /tmp/xray.zip -d /tmp/xray
           chmod +x /tmp/xray/xray
           export XRAY_LOCATION_ASSET=/tmp/xray
-          /tmp/xray/xray run -test -c "🎄NOVA VPN AUTO🎄"
-          /tmp/xray/xray run -test -c "🎄NOVA VPN BS AUTO🎄"
+          cp "🎄NOVA VPN AUTO🎄" /tmp/xray/auto.json
+          cp "🎄NOVA VPN BS AUTO🎄" /tmp/xray/bs-auto.json
+          /tmp/xray/xray run -test -format json -c /tmp/xray/auto.json
+          /tmp/xray/xray run -test -format json -c /tmp/xray/bs-auto.json
       - name: Commit and push updated profiles
         run: |
           git add happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"
