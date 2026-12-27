@@ -8,6 +8,7 @@ import binascii
 import copy
 import json
 import re
+import ssl
 from collections import Counter
 from urllib.parse import (
     quote,
@@ -24,8 +25,8 @@ import aiohttp
 
 SOURCES = [
     # Pizduk remains in AUTO and Happ; it is excluded from BS AUTO only.
-    ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
-    ("Pizduk wl", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
+    ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/main/suB.auto2"),
+    ("Pizduk wl", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/main/wl.auto2"),
     ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
     ("TGMansion sub", "https://tgmansion.site/sub/6c93edbc4dd85e1c"),
     ("TGMansion wl", "https://tgmansion.site/sub/6c93edbc4dd85e1c/wl"),
@@ -49,6 +50,9 @@ HAPP_SOURCE_NAMES = (
 )
 MAX_NODES = 500
 MIN_NODES_TO_PUBLISH = 20
+MAX_LIVENESS_CHECKS = 1800
+LIVE_CHECK_CONCURRENCY = 100
+LIVE_CHECK_TIMEOUT = 3.5
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
 USER_AGENT = "NOVA-Happ-Subscription-Builder/2.3"
 JSON_STATS = Counter()
@@ -1094,6 +1098,139 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
         "bs",
     )
 
+async def probe_xray_endpoint(outbound, semaphore):
+    """Check whether a parsed proxy endpoint is reachable from the runner.
+
+    TCP-based protocols receive a TCP check; TLS endpoints also get a TLS
+    handshake. Hysteria/QUIC is retained as unverified because a TCP probe
+    cannot safely determine whether its UDP service is alive.
+    """
+    protocol = str(outbound.get("protocol") or "").lower()
+    settings = outbound.get("settings") or {}
+    stream = outbound.get("streamSettings") or {}
+
+    if protocol in ("hysteria", "hysteria2"):
+        return None
+
+    if protocol in ("vless", "vmess"):
+        servers = settings.get("vnext") or []
+        if not servers:
+            return False
+        server = servers[0]
+    else:
+        servers = settings.get("servers") or []
+        if not servers:
+            return False
+        server = servers[0]
+
+    host = str(server.get("address") or "").strip()
+    port = server.get("port")
+    if not host or not valid_port(port):
+        return False
+
+    security = str(stream.get("security") or "none").lower()
+    tls = stream.get("tlsSettings") or {}
+    sni = str(tls.get("serverName") or host)
+
+    async with semaphore:
+        try:
+            if security == "tls":
+                context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                context.check_hostname = False
+                context.verify_mode = ssl.CERT_NONE
+                try:
+                    _reader, writer = await asyncio.wait_for(
+                        asyncio.open_connection(
+                            host,
+                            int(port),
+                            ssl=context,
+                            server_hostname=sni,
+                        ),
+                        timeout=LIVE_CHECK_TIMEOUT,
+                    )
+                except ssl.SSLError:
+                    # A reachable TCP service can use a TLS variant that the
+                    # runner's generic handshake does not recognise. Fall back
+                    # to a plain TCP reachability check instead of false reject.
+                    _reader, writer = await asyncio.wait_for(
+                        asyncio.open_connection(host, int(port)),
+                        timeout=LIVE_CHECK_TIMEOUT,
+                    )
+            else:
+                _reader, writer = await asyncio.wait_for(
+                    asyncio.open_connection(host, int(port)),
+                    timeout=LIVE_CHECK_TIMEOUT,
+                )
+
+            writer.close()
+            try:
+                await asyncio.wait_for(writer.wait_closed(), timeout=1.0)
+            except (OSError, asyncio.TimeoutError):
+                pass
+            return True
+        except (OSError, asyncio.TimeoutError, ValueError, ssl.SSLError):
+            return False
+
+
+async def filter_live_source_nodes(source_nodes):
+    """Keep reachable TCP proxy endpoints before publishing AUTO/Happ files."""
+    filtered = {name: [] for name in source_nodes}
+    checks = []
+    unchecked = 0
+    udp_unverified = 0
+    checked_count = 0
+
+    for source_name, links in source_nodes.items():
+        for index, link in enumerate(links, start=1):
+            outbound = share_uri_to_xray(link, source_name, index)
+            if outbound is None:
+                # Leave schemes that this Xray converter does not support
+                # untouched rather than silently deleting otherwise valid URIs.
+                filtered[source_name].append(link)
+                unchecked += 1
+                continue
+
+            protocol = str(outbound.get("protocol") or "").lower()
+            if protocol in ("hysteria", "hysteria2"):
+                filtered[source_name].append(link)
+                udp_unverified += 1
+                continue
+
+            if checked_count >= MAX_LIVENESS_CHECKS:
+                filtered[source_name].append(link)
+                unchecked += 1
+                continue
+
+            checks.append((source_name, link, outbound))
+            checked_count += 1
+
+    semaphore = asyncio.Semaphore(LIVE_CHECK_CONCURRENCY)
+    statuses = await asyncio.gather(
+        *(probe_xray_endpoint(outbound, semaphore) for _name, _link, outbound in checks)
+    )
+
+    reachable = 0
+    unreachable = 0
+    for (source_name, link, _outbound), is_reachable in zip(checks, statuses):
+        if is_reachable:
+            filtered[source_name].append(link)
+            reachable += 1
+        else:
+            unreachable += 1
+
+    total_input = sum(len(links) for links in source_nodes.values())
+    total_output = sum(len(links) for links in filtered.values())
+    print(
+        "[AUTO-PARSER] input=" + str(total_input)
+        + ", reachable_tcp=" + str(reachable)
+        + ", unreachable=" + str(unreachable)
+        + ", udp_unverified=" + str(udp_unverified)
+        + ", unchecked=" + str(unchecked)
+        + ", kept=" + str(total_output)
+    )
+    return filtered
+
+
 async def main():
     connector = aiohttp.TCPConnector(limit=12, ttl_dns_cache=300)
     semaphore = asyncio.Semaphore(8)
@@ -1133,6 +1270,8 @@ async def main():
         source_nodes[name] = valid
         collected.extend((name, link) for link in valid)
         print("[SOURCE] " + name + ": received " + str(len(valid)) + " valid links")
+
+    source_nodes = await filter_live_source_nodes(source_nodes)
 
     happ_source_failures = [
         name for name in HAPP_SOURCE_NAMES
