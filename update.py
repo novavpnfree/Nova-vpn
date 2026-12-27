@@ -24,15 +24,10 @@ import aiohttp
 
 
 SOURCES = [
-    # Pizduk remains in AUTO and Happ; it is excluded from BS AUTO only.
+    # Keep the three feeds with the highest successful Xray conversion counts.
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/main/suB.auto2"),
-    ("Pizduk wl", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/main/wl.auto2"),
     ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
-    ("TGMansion sub", "https://tgmansion.site/sub/6c93edbc4dd85e1c"),
-    ("TGMansion wl", "https://tgmansion.site/sub/6c93edbc4dd85e1c/wl"),
-    ("Bunker Premium", "https://hub.mos.ru/akelladejavu/bunker-premium/-/raw/main/pass_b64.txt"),
     ("Pozor", "https://pozor.bond/sub/8ka8lwpfuf8r"),
-    ("Wepogp", "https://is.wepogp.gay/bypass-hwid-lock-3z5O6BFAaJQzGlamvtSo?payload=PJ0nm4%2Bk2CKVSlC9I7sp9drQcQsvhtill1AUQ7QTZxNa9WEfQmD/CoUZQAsC1ijniA4mn3EKN0ilnFmeY5CB7s9sUbEWR9PgKefXlkzebx0%3D"),
 ]
 
 SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
@@ -40,13 +35,8 @@ MAX_SOURCE_BYTES = 12 * 1024 * 1024
 # Happ and NOVA JSON profiles are rebuilt only from the user's selected feeds.
 HAPP_SOURCE_NAMES = (
     "Pizduk sub",
-    "Pizduk wl",
     "VLESSFORU",
-    "TGMansion sub",
-    "TGMansion wl",
-    "Bunker Premium",
     "Pozor",
-    "Wepogp",
 )
 MAX_NODES = 500
 MIN_NODES_TO_PUBLISH = 20
@@ -1102,9 +1092,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
     # First priority: upstream lists explicitly published as alive_plain.
     # Then other current subscriptions; every run fetches their latest URL contents.
     source_order = [
-        "Pizduk sub", "Pizduk wl", "VLESSFORU",
-        "TGMansion sub", "TGMansion wl",
-        "Bunker Premium", "Pozor", "Wepogp",
+        "Pizduk sub", "VLESSFORU", "Pozor",
     ]
     bs_pool = []
     bs_seen = set()
