@@ -686,10 +686,19 @@ def select_xray_nodes(pool, quotas):
                 used.add(identity)
                 selected.append((category, copy.deepcopy(node)))
 
-    # Fill quotas from any remaining supported nodes if a category is short.
+    # Fill short categories from the globally fastest remaining nodes.
+    # This avoids accidentally favoring whichever subscription is listed first.
     target = sum(quotas.values())
     if len(selected) < target:
+        remaining = []
         for node in pool:
+            identity = xray_node_identity(node)
+            if identity and identity not in used:
+                remaining.append(node)
+        remaining.sort(
+            key=lambda node: float(node.get("_nova_latency_ms", 1e9))
+        )
+        for node in remaining:
             identity = xray_node_identity(node)
             if identity and identity not in used:
                 used.add(identity)
@@ -779,8 +788,13 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
     all_tags = []
     cdn_tags = []
     fast_tags = []
+    fallback_tag = None
+    fallback_latency = float("inf")
     for index, (category, outbound) in enumerate(selected, start=1):
-        outbound.pop("_nova_latency_ms", None)
+        try:
+            measured_latency = float(outbound.pop("_nova_latency_ms", 1e9))
+        except (TypeError, ValueError):
+            measured_latency = 1e9
         base_tag = ("p-" + str(index).zfill(2)) if tag_prefix == "p-" else ("S" + str(index).zfill(3))
         # Keep a readable server label instead of publishing anonymous p-01/S001 names.
         label = str(outbound.pop("_nova_name", "") or "").strip()
@@ -792,11 +806,17 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
         tag = base_tag + " · " + label
         outbound["tag"] = tag
         new_nodes.append(outbound)
+        if measured_latency < fallback_latency:
+            fallback_latency = measured_latency
+            fallback_tag = tag
         all_tags.append(tag)
         if category == "cdn":
             cdn_tags.append(tag)
         else:
             fast_tags.append(tag)
+
+    if fallback_tag is None and new_nodes:
+        fallback_tag = new_nodes[0]["tag"]
 
     # Preserve every non-server outbound (direct, block, loopback, etc.).
     preserved = [
@@ -842,7 +862,7 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
             "tag": "bs-auto",
             "selector": ["S"],
             "strategy": {"type": "leastPing"},
-            "fallbackTag": new_nodes[0]["tag"],
+            "fallbackTag": fallback_tag,
         }]
         observatory = config.get("observatory") or {}
         observatory["subjectSelector"] = ["S"]
@@ -855,7 +875,7 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
             "tag": "auto",
             "selector": ["p-"],
             "strategy": {"type": "leastPing"},
-            "fallbackTag": new_nodes[0]["tag"],
+            "fallbackTag": fallback_tag,
         }]
         for rule in routing_rules:
             if rule.get("balancerTag") == "auto":
@@ -1240,8 +1260,16 @@ def build_stream_settings(
     return stream
 
 
-def refresh_nova_json_profiles(korol_text, source_nodes=None):
-    """Build Nova JSON profiles from the current content of every subscription URL."""
+def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None):
+    """Build Nova JSON profiles only when all selected upstreams look healthy."""
+    if source_issues:
+        print(
+            "[Xray profiles] skipped refresh because source health is uncertain: "
+            + ", ".join(sorted(set(source_issues)))
+            + ". Keeping the last known profiles."
+        )
+        return
+
     pool = []
     seen = set()
     source_nodes = source_nodes or {}
@@ -1508,6 +1536,17 @@ async def main():
 
     source_nodes = await filter_live_source_nodes(source_nodes)
 
+    # Do not publish a partial AUTO/BS profile when a required feed is missing,
+    # malformed, empty, or has no endpoints that passed the liveness checks.
+    profile_source_issues = [
+        name for name, _error in failed_sources
+    ]
+    for name in HAPP_SOURCE_NAMES:
+        if not source_counts.get(name, 0):
+            profile_source_issues.append(name + " (no valid links)")
+        elif not source_nodes.get(name):
+            profile_source_issues.append(name + " (no reachable endpoints)")
+
     happ_source_failures = [
         name for name in HAPP_SOURCE_NAMES
         if any(failed_name == name for failed_name, _error in failed_sources)
@@ -1574,7 +1613,7 @@ async def main():
           + ", cap=" + str(MAX_NODES))
 
     # Refresh both Nova Xray JSON profiles from the selected feeds on every run.
-    refresh_nova_json_profiles(None, source_nodes)
+    refresh_nova_json_profiles(None, source_nodes, profile_source_issues)
 
 
 if __name__ == "__main__":
