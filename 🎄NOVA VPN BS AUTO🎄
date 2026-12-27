@@ -68,47 +68,9 @@
     "domainStrategy": "IPOnDemand",
     "balancers": [
       {
-        "tag": "fast",
+        "tag": "bs-auto",
         "selector": [
-          "S011 · Глушилка | США #01",
-          "S012 · 🇺🇸 США #5",
-          "S013 · Глушилка | США #02",
-          "S014 · 🇺🇸 США #2",
-          "S015 · 🇭🇰 GidroksiFree #5 | 🔴WIFI | 3845ms | ↓0.0Mbps",
-          "S016 · 🇺🇸 США #9",
-          "S017 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
-          "S018 · 🇺🇸 США #6",
-          "S019 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
-          "S020 · 🇺🇸 США #7",
-          "S021 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
-          "S022 · 🇺🇸 США #3",
-          "S023 · 🇬🇧 Великобритания #4",
-          "S024 · tg:VLESSFORU top ping 🇳🇱",
-          "S025 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
-          "S026 · Бесплатный VPN tg:VLESSFORU 🇧🇷",
-          "S027 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
-          "S028 · Бесплатный VPN tg:VLESSFORU 🇸🇬",
-          "S029 · 🇺🇸➜🇸🇬 GidroksiFree #22 | 🔗Каскад | 🔴WIFI | 5993ms | ↓0.0",
-          "S030 · Бесплатный VPN tg:VLESSFORU 🇨🇦"
-        ],
-        "strategy": {
-          "type": "leastPing"
-        },
-        "fallbackTag": "to-cdn"
-      },
-      {
-        "tag": "cdn",
-        "selector": [
-          "S001 · Бесплатный VPN tg:VLESSFORU 🇨🇦",
-          "S002 · 🇩🇪 Германия #12",
-          "S003 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-          "S004 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-          "S005 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-          "S006 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-          "S007 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-          "S008 · Бесплатный VPN tg:VLESSFORU 🇫🇮",
-          "S009 · Бесплатный VPN tg:VLESSFORU 🇪🇪",
-          "S010 · Бесплатный VPN tg:VLESSFORU 🇪🇪"
+          "S"
         ],
         "strategy": {
           "type": "leastPing"
@@ -117,13 +79,6 @@
       }
     ],
     "rules": [
-      {
-        "type": "field",
-        "inboundTag": [
-          "cdn-tier"
-        ],
-        "balancerTag": "cdn"
-      },
       {
         "type": "field",
         "domain": [
@@ -195,7 +150,7 @@
       {
         "type": "field",
         "network": "tcp,udp",
-        "balancerTag": "fast"
+        "balancerTag": "bs-auto"
       }
     ]
   },
@@ -203,7 +158,7 @@
     "subjectSelector": [
       "S"
     ],
-    "probeUrl": "https://www.gstatic.com/generate_204",
+    "probeUrl": "https://cp.cloudflare.com/generate_204",
     "probeInterval": "30s",
     "enableConcurrency": true
   },
@@ -275,307 +230,7 @@
       }
     },
     {
-      "tag": "S003 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "91.215.42.63",
-            "port": 443,
-            "users": [
-              {
-                "id": "39e48839-ba00-4102-b4c4-895eae261254",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "me.nehtar.ru",
-          "fingerprint": "firefox",
-          "alpn": [
-            "h2",
-            "http/1.1"
-          ]
-        },
-        "xhttpSettings": {
-          "path": "/api/users/loadChunk/",
-          "host": "me.nehtar.ru",
-          "mode": "packet-up",
-          "extra": {
-            "xmux": {
-              "cMaxLifetimeMs": 0,
-              "cMaxReuseTimes": "36-96",
-              "maxConcurrency": "8-32",
-              "maxConnections": 0,
-              "hMaxRequestTimes": "320-640",
-              "hMaxReusableSecs": "720-1800"
-            },
-            "seqKey": "id",
-            "headers": {
-              "X-Whitelist-Header": "d1592b00-bf65-11f1-8430-49e5fe8cad53"
-            },
-            "sessionKey": "auth",
-            "noSSEHeader": true,
-            "xPaddingKey": "xss",
-            "seqPlacement": "query",
-            "sessionIDKey": "auth",
-            "uplinkDataKey": "X-Ver",
-            "xPaddingBytes": "100-1000",
-            "sessionIDTable": "alphabet",
-            "xPaddingHeader": "api_v1",
-            "xPaddingMethod": "tokenish",
-            "sessionIDLength": "20",
-            "sessionPlacement": "query",
-            "uplinkHTTPMethod": "GET",
-            "xPaddingObfsMode": true,
-            "xPaddingPlacement": "query",
-            "sessionIDPlacement": "query",
-            "uplinkDataPlacement": "body",
-            "scStreamUpServerSecs": "20-80"
-          }
-        }
-      }
-    },
-    {
-      "tag": "S004 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "103.27.157.226",
-            "port": 8443,
-            "users": [
-              {
-                "id": "7f2d908f-9773-42fd-be7d-7c7ccc6682d7",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "de3.relaysurf.icu",
-          "fingerprint": "chrome",
-          "alpn": [
-            "h2",
-            "http/1.1"
-          ]
-        },
-        "xhttpSettings": {
-          "path": "/connect",
-          "host": "103.27.157.226",
-          "mode": "packet-up"
-        }
-      }
-    },
-    {
-      "tag": "S005 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "103.27.157.212",
-            "port": 8443,
-            "users": [
-              {
-                "id": "7f2d908f-9773-42fd-be7d-7c7ccc6682d7",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "de1.relaysurf.icu",
-          "fingerprint": "chrome"
-        },
-        "xhttpSettings": {
-          "path": "/connect",
-          "mode": "packet-up"
-        }
-      }
-    },
-    {
-      "tag": "S006 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "103.27.157.221",
-            "port": 8443,
-            "users": [
-              {
-                "id": "7f2d908f-9773-42fd-be7d-7c7ccc6682d7",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "de2.relayhub.icu",
-          "fingerprint": "chrome",
-          "alpn": [
-            "h2",
-            "http/1.1"
-          ]
-        },
-        "xhttpSettings": {
-          "path": "/connect",
-          "host": "103.27.157.221",
-          "mode": "packet-up"
-        }
-      }
-    },
-    {
-      "tag": "S007 · Бесплатный VPN tg:VLESSFORU 🇩🇪",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "103.27.157.217",
-            "port": 8443,
-            "users": [
-              {
-                "id": "7f2d908f-9773-42fd-be7d-7c7ccc6682d7",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "de2.relayhub.icu",
-          "fingerprint": "chrome",
-          "alpn": [
-            "h2",
-            "http/1.1"
-          ]
-        },
-        "xhttpSettings": {
-          "path": "/connect",
-          "host": "103.27.157.217",
-          "mode": "packet-up"
-        }
-      }
-    },
-    {
-      "tag": "S008 · Бесплатный VPN tg:VLESSFORU 🇫🇮",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "31.77.248.223",
-            "port": 8443,
-            "users": [
-              {
-                "id": "7f2d908f-9773-42fd-be7d-7c7ccc6682d7",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "fi1.relaysurf.icu",
-          "fingerprint": "firefox",
-          "alpn": [
-            "h2",
-            "http/1.1"
-          ]
-        },
-        "xhttpSettings": {
-          "path": "/connect",
-          "mode": "packet-up"
-        }
-      }
-    },
-    {
-      "tag": "S009 · Бесплатный VPN tg:VLESSFORU 🇪🇪",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "132.243.65.36",
-            "port": 8443,
-            "users": [
-              {
-                "id": "7f2d908f-9773-42fd-be7d-7c7ccc6682d7",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "ee1.relayhub.icu",
-          "fingerprint": "firefox",
-          "alpn": [
-            "h2",
-            "http/1.1"
-          ]
-        },
-        "xhttpSettings": {
-          "path": "/connect",
-          "mode": "packet-up"
-        }
-      }
-    },
-    {
-      "tag": "S010 · Бесплатный VPN tg:VLESSFORU 🇪🇪",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "132.243.65.76",
-            "port": 8443,
-            "users": [
-              {
-                "id": "7f2d908f-9773-42fd-be7d-7c7ccc6682d7",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "xhttp",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "ee2.relaysurf.icu",
-          "fingerprint": "firefox"
-        },
-        "xhttpSettings": {
-          "path": "/connect",
-          "mode": "packet-up"
-        }
-      }
-    },
-    {
-      "tag": "S011 · Глушилка | США #01",
+      "tag": "S003 · Глушилка | США #01",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -604,7 +259,7 @@
       }
     },
     {
-      "tag": "S012 · 🇺🇸 США #5",
+      "tag": "S004 · 🇺🇸 США #5",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -633,7 +288,7 @@
       }
     },
     {
-      "tag": "S013 · Глушилка | США #02",
+      "tag": "S005 · Глушилка | США #02",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -662,7 +317,7 @@
       }
     },
     {
-      "tag": "S014 · 🇺🇸 США #2",
+      "tag": "S006 · 🇺🇸 США #2",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -690,7 +345,7 @@
       }
     },
     {
-      "tag": "S015 · 🇭🇰 GidroksiFree #5 | 🔴WIFI | 3845ms | ↓0.0Mbps",
+      "tag": "S007 · 🇭🇰 GidroksiFree #5 | 🔴WIFI | 3845ms | ↓0.0Mbps",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -718,7 +373,7 @@
       }
     },
     {
-      "tag": "S016 · 🇺🇸 США #9",
+      "tag": "S008 · 🇺🇸 США #9",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -747,7 +402,7 @@
       }
     },
     {
-      "tag": "S017 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
+      "tag": "S009 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -776,7 +431,7 @@
       }
     },
     {
-      "tag": "S018 · 🇺🇸 США #6",
+      "tag": "S010 · 🇺🇸 США #6",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -805,7 +460,7 @@
       }
     },
     {
-      "tag": "S019 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
+      "tag": "S011 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -834,7 +489,7 @@
       }
     },
     {
-      "tag": "S020 · 🇺🇸 США #7",
+      "tag": "S012 · 🇺🇸 США #7",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -863,7 +518,7 @@
       }
     },
     {
-      "tag": "S021 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
+      "tag": "S013 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -892,7 +547,7 @@
       }
     },
     {
-      "tag": "S022 · 🇺🇸 США #3",
+      "tag": "S014 · 🇺🇸 США #3",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -921,7 +576,7 @@
       }
     },
     {
-      "tag": "S023 · 🇬🇧 Великобритания #4",
+      "tag": "S015 · 🇬🇧 Великобритания #4",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -950,159 +605,7 @@
       }
     },
     {
-      "tag": "S024 · tg:VLESSFORU top ping 🇳🇱",
-      "protocol": "hysteria",
-      "settings": {
-        "version": 2,
-        "address": "130.78.30.86",
-        "port": 8445,
-        "auth": "fuONZkOyTqFgecj0pfrlpP12"
-      },
-      "streamSettings": {
-        "network": "hysteria",
-        "security": "tls",
-        "tlsSettings": {
-          "serverName": "app.cdninkerov.ru",
-          "alpn": [
-            "h3"
-          ]
-        },
-        "hysteriaSettings": {
-          "version": 2,
-          "auth": "fuONZkOyTqFgecj0pfrlpP12"
-        }
-      }
-    },
-    {
-      "tag": "S025 · Бесплатный VPN tg:VLESSFORU 🇺🇸",
-      "protocol": "hysteria",
-      "settings": {
-        "version": 2,
-        "address": "16.216.65.131",
-        "port": 8443,
-        "auth": "2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6"
-      },
-      "streamSettings": {
-        "network": "hysteria",
-        "security": "tls",
-        "tlsSettings": {
-          "alpn": [
-            "h3"
-          ]
-        },
-        "hysteriaSettings": {
-          "version": 2,
-          "auth": "2EeD-bWmZtzgHNfxBnUGWwwBOhPym0NjGkYVqOn8dvEIuTy6"
-        }
-      }
-    },
-    {
-      "tag": "S026 · Бесплатный VPN tg:VLESSFORU 🇧🇷",
-      "protocol": "hysteria",
-      "settings": {
-        "version": 2,
-        "address": "hy1.kipfel.dev",
-        "port": 33000,
-        "auth": "21a94b87-449a-4542-8537-af5f97599d5b"
-      },
-      "streamSettings": {
-        "network": "hysteria",
-        "security": "tls",
-        "tlsSettings": {
-          "alpn": [
-            "h3"
-          ]
-        },
-        "hysteriaSettings": {
-          "version": 2,
-          "auth": "21a94b87-449a-4542-8537-af5f97599d5b"
-        }
-      }
-    },
-    {
-      "tag": "S027 · Бесплатный VPN tg:VLESSFORU 🇫🇷",
-      "protocol": "hysteria",
-      "settings": {
-        "version": 2,
-        "address": "vpn-fr-001.fastervpn.world",
-        "port": 443,
-        "auth": "H7mP2xY9kJ4nQ8wR5tF6vB3z"
-      },
-      "streamSettings": {
-        "network": "hysteria",
-        "security": "tls",
-        "tlsSettings": {
-          "alpn": [
-            "h3"
-          ]
-        },
-        "hysteriaSettings": {
-          "version": 2,
-          "auth": "H7mP2xY9kJ4nQ8wR5tF6vB3z"
-        }
-      }
-    },
-    {
-      "tag": "S028 · Бесплатный VPN tg:VLESSFORU 🇸🇬",
-      "protocol": "hysteria",
-      "settings": {
-        "version": 2,
-        "address": "194.233.67.103",
-        "port": 8444,
-        "auth": "capadmd27d7a0b:5V4hDPmYRTlFqIV7OMYKOQdW"
-      },
-      "streamSettings": {
-        "network": "hysteria",
-        "security": "tls",
-        "tlsSettings": {
-          "alpn": [
-            "h3"
-          ]
-        },
-        "hysteriaSettings": {
-          "version": 2,
-          "auth": "capadmd27d7a0b:5V4hDPmYRTlFqIV7OMYKOQdW",
-          "udpmask": [
-            {
-              "type": "salamander",
-              "settings": {
-                "password": "6eW6aRU8GPFtN9RP"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "tag": "S029 · 🇺🇸➜🇸🇬 GidroksiFree #22 | 🔗Каскад | 🔴WIFI | 5993ms | ↓0.0",
-      "protocol": "vless",
-      "settings": {
-        "vnext": [
-          {
-            "address": "104.17.3.81",
-            "port": 80,
-            "users": [
-              {
-                "id": "fdd8f4d0-4500-11ef-8227-1577c1651679",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
-      },
-      "streamSettings": {
-        "network": "ws",
-        "security": "none",
-        "wsSettings": {
-          "path": "//worryfree",
-          "headers": {
-            "Host": "sg-vless-ws.bypass.id"
-          }
-        }
-      }
-    },
-    {
-      "tag": "S030 · Бесплатный VPN tg:VLESSFORU 🇨🇦",
+      "tag": "S016 · Бесплатный VPN tg:VLESSFORU 🇨🇦",
       "protocol": "vless",
       "settings": {
         "vnext": [
@@ -1128,13 +631,6 @@
         "grpcSettings": {
           "serviceName": "v3-direct"
         }
-      }
-    },
-    {
-      "tag": "to-cdn",
-      "protocol": "loopback",
-      "settings": {
-        "inboundTag": "cdn-tier"
       }
     },
     {
