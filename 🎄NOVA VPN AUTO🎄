@@ -12859,9 +12859,9 @@
     "pingConfig": {
       "destination": "https://www.gstatic.com/generate_204",
       "connectivity": "",
-      "interval": "30s",
-      "sampling": 3,
-      "timeout": "5s"
+      "interval": "10s",
+      "sampling": 1,
+      "timeout": "2s"
     }
   },
   "stats": {}
