@@ -1266,8 +1266,10 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
             outbound["_nova_latency_ms"] = LIVE_LATENCY_BY_KEY.get(normalize_link_key(link), 1e9)
             seen.add(identity)
             pool.append(outbound)
-            # BS AUTO gets every selected feed except the two Pizduk feeds.
-            if source_name not in ("Pizduk sub", "Pizduk wl") and identity not in bs_seen:
+            # BS AUTO now shares the complete compatible source pool.
+            # This increases regional diversity while preserving de-duplication
+            # and the same platform-compatibility filter as the main AUTO profile.
+            if identity not in bs_seen:
                 bs_seen.add(identity)
                 bs_pool.append(copy.deepcopy(outbound))
             converted += 1
@@ -1291,12 +1293,14 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
         print("[Xray profiles] skipped JSON profiles: insufficient fresh pool")
         return
 
-    # AUTO is capped at 750. BS remains compact to avoid adding another heavy profile.
+    # AUTO keeps its larger pool; BS AUTO is expanded from 30 to 60 nodes.
+    # Use only transports accepted by is_cross_platform_xray_node().
+    # Balanced quotas favor WS/TLS and REALITY while retaining other protocols.
     auto_nodes = select_xray_nodes(pool, {
         "cdn": 220, "reality": 400, "hysteria": 70, "other": 60
     })
     bs_nodes = select_xray_nodes(bs_pool, {
-        "cdn": 10, "reality": 13, "hysteria": 5, "other": 2
+        "cdn": 20, "reality": 25, "hysteria": 0, "other": 15
     })
 
     refresh_json_profile(
