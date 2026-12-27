@@ -671,6 +671,7 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
         return False
 
     new_nodes = []
+    all_tags = []
     cdn_tags = []
     fast_tags = []
     for index, (category, outbound) in enumerate(selected, start=1):
@@ -686,6 +687,7 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
         tag = base_tag + " · " + label
         outbound["tag"] = tag
         new_nodes.append(outbound)
+        all_tags.append(tag)
         if category == "cdn":
             cdn_tags.append(tag)
         else:
@@ -703,7 +705,9 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
     routing = config.get("routing") or {}
     for balancer in routing.get("balancers") or []:
         if balancer.get("tag") == "auto" and profile_kind == "auto":
-            balancer["selector"] = ["p-"]
+            # Use explicit tags so the balancer and observer always monitor
+            # exactly the current nodes generated from the active feeds.
+            balancer["selector"] = all_tags
             if new_nodes:
                 balancer["fallbackTag"] = new_nodes[0]["tag"]
         elif balancer.get("tag") == "cdn" and profile_kind == "bs":
@@ -719,13 +723,16 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
             observatory["subjectSelector"] = ["S"]
         config["observatory"] = observatory
     else:
-        observatory = config.get("observatory") or config.get("burstObservatory") or {}
-        if observatory.get("subjectSelector") is not None:
-            observatory["subjectSelector"] = ["p-"]
-        if "observatory" in config:
-            config["observatory"] = observatory
-        elif "burstObservatory" in config:
-            config["burstObservatory"] = observatory
+        # leastPing uses the regular Xray Observatory report. Match the proven
+        # upstream AUTO pattern: Cloudflare's 204 endpoint and concurrent probes.
+        # Keep exact generated tags in sync with both the observer and balancer.
+        observatory = config.get("observatory") or {}
+        observatory["subjectSelector"] = all_tags
+        observatory["probeUrl"] = "https://cp.cloudflare.com/generate_204"
+        observatory["probeInterval"] = "30s"
+        observatory["enableConcurrency"] = True
+        config["observatory"] = observatory
+        config.pop("burstObservatory", None)
 
     temp_path = path + ".tmp"
     try:
