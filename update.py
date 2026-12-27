@@ -24,11 +24,40 @@ import aiohttp
 
 
 SOURCES = [
-    # Keep the three feeds with the highest successful Xray conversion counts.
+    # Core feeds required for safe, complete profile refreshes.
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/main/suB.auto2"),
     ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
     ("Pozor", "https://pozor.bond/sub/8ka8lwpfuf8r"),
+    # Optional extra public feed. Its failure never blocks core profile updates.
+    ("Free Nodes", "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"),
 ]
+
+
+# Direct-routing allowlist: 50 Russian apps/services with important non-RU domains.
+# RU TLDs, Russian geosite categories and Russian IP ranges are also bypassed.
+RU_APP_DOMAINS = [
+    "gosuslugi.ru", "mos.ru", "nalog.gov.ru", "kremlin.ru", "government.ru",
+    "cbr.ru", "sberbank.ru", "sberbank.com", "tbank.ru", "tinkoff.ru",
+    "vtb.ru", "alfa-bank.ru", "gazprombank.ru", "pochta.ru", "rzd.ru",
+    "tutu.ru", "avito.ru", "ozon.ru", "wildberries.ru", "market.yandex.ru",
+    "yandex.ru", "yandex.net", "yastatic.net", "yandexcloud.net", "vk.com",
+    "vk.ru", "userapi.com", "vkuseraudio.net", "ok.ru", "mail.ru",
+    "cloud.mail.ru", "mycdn.me", "rutube.ru", "kinopoisk.ru", "ivi.ru",
+    "start.ru", "okko.tv", "kion.ru", "2gis.ru", "2gis.com",
+    "hh.ru", "superjob.ru", "rabota.ru", "dns-shop.ru", "citilink.ru",
+    "mvideo.ru", "eldorado.ru", "magnit.ru", "vkusvill.ru", "lenta.com",
+]
+RU_BYPASS_DOMAINS = [
+    "geosite:category-ru",
+    "geosite:category-gov-ru",
+    "geosite:yandex",
+    "geosite:vk",
+    "geosite:mailru",
+    "domain:ru",
+    "domain:su",
+    "domain:xn--p1ai",
+    "domain:xn--p1acf",
+] + ["domain:" + domain for domain in RU_APP_DOMAINS]
 
 SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
 MAX_SOURCE_BYTES = 12 * 1024 * 1024
@@ -767,6 +796,89 @@ def validate_generated_xray_profile(config):
     return errors
 
 
+
+def ensure_ru_bypass_rules(rules):
+    """Place Russian app/site domain and IP direct rules before the proxy catch-all."""
+    preserved = []
+    existing_domains = []
+    existing_ips = []
+
+    for rule in rules or []:
+        if not isinstance(rule, dict):
+            preserved.append(rule)
+            continue
+
+        if rule.get("outboundTag") == "direct" and (
+            "domain" in rule or "ip" in rule
+        ):
+            domains = rule.get("domain") or []
+            ips = rule.get("ip") or []
+            if isinstance(domains, str):
+                domains = [domains]
+            if isinstance(ips, str):
+                ips = [ips]
+            existing_domains.extend(str(value) for value in domains if value)
+            existing_ips.extend(str(value) for value in ips if value)
+            continue
+
+        preserved.append(rule)
+
+    domains = list(dict.fromkeys(existing_domains + RU_BYPASS_DOMAINS))
+    ips = list(dict.fromkeys(existing_ips + ["geoip:ru"]))
+
+    # Keep existing block/other specific rules first, but always bypass Russia
+    # before the final catch-all that sends the rest through AUTO/BS AUTO.
+    route_index = next(
+        (
+            index for index, rule in enumerate(preserved)
+            if isinstance(rule, dict)
+            and rule.get("network") == "tcp,udp"
+            and (rule.get("balancerTag") or
+                 rule.get("outboundTag") in ("auto", "bs-auto"))
+        ),
+        len(preserved),
+    )
+    direct_rules = [
+        {"type": "field", "domain": domains, "outboundTag": "direct"},
+        {"type": "field", "ip": ips, "outboundTag": "direct"},
+    ]
+    preserved[route_index:route_index] = direct_rules
+    return preserved
+
+
+def ensure_ru_dns_servers(dns_config):
+    """Resolve Russian services through the configured Russian DNS resolver."""
+    dns_config = copy.deepcopy(dns_config or {})
+    servers = dns_config.get("servers") or []
+    if not isinstance(servers, list):
+        return dns_config
+
+    ru_server = None
+    remaining = []
+    existing_domains = []
+    for server in servers:
+        if isinstance(server, dict) and server.get("address") == "77.88.8.8":
+            if ru_server is None:
+                ru_server = copy.deepcopy(server)
+            server_domains = server.get("domains") or []
+            if isinstance(server_domains, str):
+                server_domains = [server_domains]
+            existing_domains.extend(str(value) for value in server_domains if value)
+        else:
+            remaining.append(server)
+
+    if ru_server is None:
+        ru_server = {"address": "77.88.8.8"}
+
+    ru_server["domains"] = list(dict.fromkeys(
+        existing_domains + RU_BYPASS_DOMAINS
+    ))
+    ru_server["skipFallback"] = True
+    dns_config["servers"] = [ru_server] + remaining
+    dns_config.setdefault("queryStrategy", "UseIPv4")
+    return dns_config
+
+
 def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
     """Replace only server outbounds; preserve DNS, routing, inbounds and policies."""
     try:
@@ -897,6 +1009,8 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
         config["observatory"] = observatory
         config.pop("burstObservatory", None)
 
+    routing["rules"] = ensure_ru_bypass_rules(routing_rules)
+    config["dns"] = ensure_ru_dns_servers(config.get("dns"))
     config["routing"] = routing
 
     errors = validate_generated_xray_profile(config)
@@ -1277,7 +1391,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     # First priority: upstream lists explicitly published as alive_plain.
     # Then other current subscriptions; every run fetches their latest URL contents.
     source_order = [
-        "Pizduk sub", "VLESSFORU", "Pozor",
+        "Pizduk sub", "VLESSFORU", "Pozor", "Free Nodes",
     ]
     bs_pool = []
     bs_seen = set()
@@ -1321,14 +1435,13 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         print("[Xray profiles] skipped JSON profiles: insufficient fresh pool")
         return
 
-    # AUTO keeps its larger pool; BS AUTO is expanded from 30 to 60 nodes.
-    # Use only transports accepted by is_cross_platform_xray_node().
-    # Balanced quotas favor WS/TLS and REALITY while retaining other protocols.
+    # AUTO uses all compatible candidates; BS AUTO is expanded to 80 nodes.
+    # Hysteria2/XHTTP remain excluded from the cross-platform common profiles.
     auto_nodes = select_xray_nodes(pool, {
         "cdn": 220, "reality": 400, "hysteria": 70, "other": 60
     })
     bs_nodes = select_xray_nodes(bs_pool, {
-        "cdn": 20, "reality": 25, "hysteria": 0, "other": 15
+        "cdn": 25, "reality": 35, "hysteria": 0, "other": 20
     })
 
     refresh_json_profile(
@@ -1540,6 +1653,7 @@ async def main():
     # malformed, empty, or has no endpoints that passed the liveness checks.
     profile_source_issues = [
         name for name, _error in failed_sources
+        if name in HAPP_SOURCE_NAMES
     ]
     for name in HAPP_SOURCE_NAMES:
         if not source_counts.get(name, 0):
