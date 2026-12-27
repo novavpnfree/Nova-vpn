@@ -751,8 +751,67 @@ def validate_generated_xray_profile(config):
     known_outbounds = set(outbound_tags)
 
     routing = config.get("routing") or {}
+    routing_rules = routing.get("rules") or []
     balancers = routing.get("balancers") or []
     balancer_tags = {str(item.get("tag") or "") for item in balancers}
+
+    # Guard the Russian direct-route feature against accidental regressions.
+    direct_domain_values = set()
+    direct_ip_values = set()
+    direct_domain_index = None
+    direct_ip_index = None
+    catchall_index = None
+    for index, rule in enumerate(routing_rules):
+        if not isinstance(rule, dict):
+            continue
+        if rule.get("outboundTag") == "direct":
+            domains = rule.get("domain") or []
+            ips = rule.get("ip") or []
+            if isinstance(domains, str):
+                domains = [domains]
+            if isinstance(ips, str):
+                ips = [ips]
+            if domains:
+                direct_domain_values.update(str(value) for value in domains)
+                direct_domain_index = index
+            if ips:
+                direct_ip_values.update(str(value) for value in ips)
+                direct_ip_index = index
+        if rule.get("network") == "tcp,udp" and rule.get("balancerTag"):
+            catchall_index = index
+
+    for required_domain in (
+        "geosite:private", "geosite:category-ru",
+        "geosite:category-gov-ru", "domain:gosuslugi.ru", "domain:mos.ru",
+    ):
+        if required_domain not in direct_domain_values:
+            errors.append("missing Russian/private direct domain " + required_domain)
+    for required_ip in ("geoip:private", "geoip:ru"):
+        if required_ip not in direct_ip_values:
+            errors.append("missing direct IP rule " + required_ip)
+    if catchall_index is not None:
+        if direct_domain_index is None or direct_domain_index > catchall_index:
+            errors.append("Russian/private domain direct rule must precede proxy catch-all")
+        if direct_ip_index is None or direct_ip_index > catchall_index:
+            errors.append("Russian/private IP direct rule must precede proxy catch-all")
+
+    dns_servers = (config.get("dns") or {}).get("servers") or []
+    ru_dns = next((
+        server for server in dns_servers
+        if isinstance(server, dict) and server.get("address") == "77.88.8.8"
+    ), None)
+    if not ru_dns:
+        errors.append("missing Russian DNS server 77.88.8.8")
+    else:
+        ru_dns_domains = ru_dns.get("domains") or []
+        if isinstance(ru_dns_domains, str):
+            ru_dns_domains = [ru_dns_domains]
+        for required_domain in ("domain:gosuslugi.ru", "domain:mos.ru"):
+            if required_domain not in ru_dns_domains:
+                errors.append("Russian DNS missing " + required_domain)
+        if ru_dns.get("skipFallback") is not True:
+            errors.append("Russian DNS must set skipFallback=true")
+
     for balancer in balancers:
         tag = str(balancer.get("tag") or "")
         selector = balancer.get("selector") or []
@@ -823,8 +882,12 @@ def ensure_ru_bypass_rules(rules):
 
         preserved.append(rule)
 
-    domains = list(dict.fromkeys(existing_domains + RU_BYPASS_DOMAINS))
-    ips = list(dict.fromkeys(existing_ips + ["geoip:ru"]))
+    domains = list(dict.fromkeys(
+        ["geosite:private"] + existing_domains + RU_BYPASS_DOMAINS
+    ))
+    ips = list(dict.fromkeys(
+        existing_ips + ["geoip:private", "geoip:ru"]
+    ))
 
     # Keep existing block/other specific rules first, but always bypass Russia
     # before the final catch-all that sends the rest through AUTO/BS AUTO.
@@ -1443,6 +1506,17 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     bs_nodes = select_xray_nodes(bs_pool, {
         "cdn": 25, "reality": 35, "hysteria": 0, "other": 20
     })
+
+    # Quality floor: never replace the last known-good profiles with tiny lists.
+    # The current normal run publishes ~380 AUTO and 80 BS nodes.
+    if len(auto_nodes) < 150 or len(bs_nodes) < 40:
+        print(
+            "[Xray profiles] skipped publish: below quality floor "
+            + "(AUTO=" + str(len(auto_nodes)) + "/150, "
+            + "BS AUTO=" + str(len(bs_nodes)) + "/40). "
+            + "Keeping the last known-good profile files."
+        )
+        return
 
     refresh_json_profile(
         "🎄NOVA VPN AUTO🎄",
