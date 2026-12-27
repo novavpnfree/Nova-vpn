@@ -30,7 +30,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install aiohttp aiohttp_socks
       - run: python update.py
-      - run: |
+      - name: Validate AUTO profiles with Xray Core
+        run: |
+          curl -fsSL https://github.com/XTLS/Xray-core/releases/download/v26.10.31/Xray-linux-64.zip -o /tmp/xray.zip
+          mkdir -p /tmp/xray
+          unzip -q /tmp/xray.zip -d /tmp/xray
+          chmod +x /tmp/xray/xray
+          export XRAY_LOCATION_ASSET=/tmp/xray
+          /tmp/xray/xray run -test -c "🎄NOVA VPN AUTO🎄"
+          /tmp/xray/xray run -test -c "🎄NOVA VPN BS AUTO🎄"
+      - name: Commit and push updated profiles
+        run: |
           git add happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"
           if git diff --cached --quiet -- happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"; then
             echo "happ.txt unchanged"
@@ -39,4 +49,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: update Happ subscription"
-          git push
+          # A manual config update may have reached main while this workflow
+          # was generating profiles. Rebase our commit rather than losing it.
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push; then
+              exit 0
+            fi
+            echo "Push retry $attempt failed"
+            sleep 2
+          done
+          echo "Could not publish after 3 attempts"
+          exit 1
