@@ -56,6 +56,7 @@ LIVE_CHECK_TIMEOUT = 3.5
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
 USER_AGENT = "NOVA-Happ-Subscription-Builder/2.3"
 JSON_STATS = Counter()
+LIVE_LATENCY_BY_KEY = {}
 
 
 HEADER = """#profile-title: 🎄NOVA VPN🎄
@@ -606,10 +607,15 @@ def categorize_xray_node(outbound):
 
 
 def select_xray_nodes(pool, quotas):
-    """Pick a compact, balanced mix while retaining upstream transport settings."""
+    """Pick the lowest-latency live nodes while preserving category quotas."""
     buckets = {"cdn": [], "reality": [], "hysteria": [], "other": []}
     for node in pool:
         buckets[categorize_xray_node(node)].append(node)
+
+    # TCP/ TLS probes provide measured connect latency. UDP/QUIC nodes have no
+    # comparable measurement and are placed after measured nodes in their bucket.
+    for bucket in buckets.values():
+        bucket.sort(key=lambda node: float(node.get("_nova_latency_ms", 1e9)))
 
     selected = []
     used = set()
@@ -655,6 +661,7 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
     cdn_tags = []
     fast_tags = []
     for index, (category, outbound) in enumerate(selected, start=1):
+        outbound.pop("_nova_latency_ms", None)
         base_tag = ("p-" + str(index).zfill(2)) if tag_prefix == "p-" else ("S" + str(index).zfill(3))
         # Keep a readable server label instead of publishing anonymous p-01/S001 names.
         label = str(outbound.pop("_nova_name", "") or "").strip()
@@ -1065,6 +1072,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None):
             identity = xray_node_identity(outbound)
             if identity is None or identity in seen:
                 continue
+            outbound["_nova_latency_ms"] = LIVE_LATENCY_BY_KEY.get(normalize_link_key(link), 1e9)
             seen.add(identity)
             pool.append(outbound)
             # BS AUTO gets every selected feed except the two Pizduk feeds.
@@ -1151,6 +1159,7 @@ async def probe_xray_endpoint(outbound, semaphore):
 
     async with semaphore:
         try:
+            started = asyncio.get_running_loop().time()
             if security == "tls":
                 context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
                 context.check_hostname = False
@@ -1179,18 +1188,21 @@ async def probe_xray_endpoint(outbound, semaphore):
                     timeout=LIVE_CHECK_TIMEOUT,
                 )
 
+            latency_ms = (asyncio.get_running_loop().time() - started) * 1000.0
             writer.close()
             try:
                 await asyncio.wait_for(writer.wait_closed(), timeout=1.0)
             except (OSError, asyncio.TimeoutError):
                 pass
-            return True
+            return round(latency_ms, 2)
         except (OSError, asyncio.TimeoutError, ValueError, ssl.SSLError):
             return False
 
 
 async def filter_live_source_nodes(source_nodes):
     """Keep reachable TCP proxy endpoints before publishing AUTO/Happ files."""
+    global LIVE_LATENCY_BY_KEY
+    LIVE_LATENCY_BY_KEY = {}
     filtered = {name: [] for name in source_nodes}
     checks = []
     unchecked = 0
@@ -1228,18 +1240,25 @@ async def filter_live_source_nodes(source_nodes):
 
     reachable = 0
     unreachable = 0
-    for (source_name, link, _outbound), is_reachable in zip(checks, statuses):
-        if is_reachable:
+    for (source_name, link, _outbound), latency_ms in zip(checks, statuses):
+        if latency_ms is not False and latency_ms is not None:
             filtered[source_name].append(link)
+            LIVE_LATENCY_BY_KEY[normalize_link_key(link)] = float(latency_ms)
             reachable += 1
         else:
             unreachable += 1
+
+    # Stable sort: fastest measured TCP/TLS endpoints first; unverified UDP
+    # endpoints remain available but follow measured servers in each feed.
+    for source_name, links in filtered.items():
+        links.sort(key=lambda link: LIVE_LATENCY_BY_KEY.get(normalize_link_key(link), 1e9))
 
     total_input = sum(len(links) for links in source_nodes.values())
     total_output = sum(len(links) for links in filtered.values())
     print(
         "[AUTO-PARSER] input=" + str(total_input)
         + ", reachable_tcp=" + str(reachable)
+        + ", fastest_ms=" + (str(min(LIVE_LATENCY_BY_KEY.values())) if LIVE_LATENCY_BY_KEY else "n/a")
         + ", unreachable=" + str(unreachable)
         + ", udp_unverified=" + str(udp_unverified)
         + ", unchecked=" + str(unchecked)
