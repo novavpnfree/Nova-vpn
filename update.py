@@ -1658,6 +1658,31 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
             selected_bs_identities.add(identity)
             manual_bs_nodes.append((category, outbound))
 
+    # If a source-stratified sample is slightly below the minimum, fill only
+    # from the remaining servers that passed the full Xray HTTPS data-plane test.
+    if len(manual_bs_nodes) < MIN_BS_SUBSCRIPTION_NODES:
+        remaining = []
+        for outbound in manual_bs_pool:
+            identity = xray_node_identity(outbound)
+            if identity and identity not in selected_bs_identities:
+                remaining.append(outbound)
+        remaining.sort(
+            key=lambda node: float(node.get("_nova_latency_ms", 1e9))
+        )
+        for outbound in remaining:
+            identity = xray_node_identity(outbound)
+            if identity is None or identity in selected_bs_identities:
+                continue
+            selected_bs_identities.add(identity)
+            manual_bs_nodes.append((
+                categorize_xray_node(outbound),
+                copy.deepcopy(outbound),
+            ))
+            if len(manual_bs_nodes) >= MIN_BS_SUBSCRIPTION_NODES:
+                break
+        print("[BS] verified-pool fallback completed; selected="
+              + str(len(manual_bs_nodes)) + "/" + str(MIN_BS_SUBSCRIPTION_NODES))
+
     manual_bs_nodes.sort(
         key=lambda item: float(item[1].get("_nova_latency_ms", 1e9))
     )
@@ -2108,14 +2133,17 @@ def refresh_real_subscription(source_nodes):
     seen = set()
     longest_source = max((len(items) for items in source_lists), default=0)
     for index in range(longest_source):
-        for items in source_lists:
+        for source_index, items in enumerate(source_lists):
             if index >= len(items):
                 continue
             link = items[index].strip()
-            key = normalize_link_key(link)
-            if not valid_share_link(link) or key in seen:
+            outbound = share_uri_to_xray(
+                link, source_order[source_index], index + 1
+            )
+            identity = xray_node_identity(outbound) if outbound else None
+            if not valid_share_link(link) or identity is None or identity in seen:
                 continue
-            seen.add(key)
+            seen.add(identity)
             unique.append(link)
             if len(unique) >= 120:
                 break
