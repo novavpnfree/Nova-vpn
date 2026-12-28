@@ -1691,12 +1691,9 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
           + ", selected=" + str(len(manual_bs_nodes))
           + " (up to 12 per source)")
 
-    # Preserve AUTO and BS AUTO if any required upstream failed or quality dropped.
-    if (
-        profiles_sources_healthy
-        and len(auto_nodes) >= 90
-        and len(bs_nodes) >= 40
-    ):
+    # Refresh each AUTO profile independently from the currently verified pool.
+    # A shortage in one profile must not leave the other profile stale.
+    if profiles_sources_healthy and len(auto_nodes) >= 60:
         refresh_json_profile(
             "🎄NOVA VPN AUTO🎄",
             "🎄 NOVA VPN AUTO ❄️",
@@ -1704,6 +1701,14 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
             auto_nodes,
             "auto",
         )
+    else:
+        print(
+            "[Xray profiles] keeping previous AUTO file "
+            + "(healthy_sources=" + str(profiles_sources_healthy)
+            + ", verified_AUTO=" + str(len(auto_nodes)) + "/60)."
+        )
+
+    if profiles_sources_healthy and len(bs_nodes) >= 40:
         refresh_json_profile(
             "🎄NOVA VPN BS AUTO🎄",
             "🎄 NOVA VPN BS AUTO ❄️",
@@ -1713,10 +1718,9 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         )
     else:
         print(
-            "[Xray profiles] keeping previous AUTO and BS AUTO files "
+            "[Xray profiles] keeping previous BS AUTO file "
             + "(healthy_sources=" + str(profiles_sources_healthy)
-            + ", AUTO=" + str(len(auto_nodes)) + "/150, "
-            + "BS AUTO=" + str(len(bs_nodes)) + "/40)."
+            + ", verified_BS_AUTO=" + str(len(bs_nodes)) + "/40)."
         )
 
     # Manual BS has its own source pool and must not depend on the AUTO profile gate.
