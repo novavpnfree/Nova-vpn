@@ -30,6 +30,8 @@ SOURCES = [
     ("Pozor", "https://pozor.bond/sub/8ka8lwpfuf8r"),
     # Optional extra public feed. Its failure never blocks core profile updates.
     ("Free Nodes", "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"),
+    # Additional feed used only by the manual BS subscription.
+    ("Splate whitelist", "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/whitelist.txt"),
 ]
 
 
@@ -67,10 +69,11 @@ HAPP_SOURCE_NAMES = (
     "VLESSFORU",
     "Pozor",
 )
+BS_EXTRA_SOURCE_NAMES = ("Splate whitelist",)
 MAX_NODES = 500
 MIN_NODES_TO_PUBLISH = 20
 MIN_BS_SUBSCRIPTION_NODES = 40
-MAX_LIVENESS_CHECKS = 1800
+MAX_LIVENESS_CHECKS = 3500
 LIVE_CHECK_CONCURRENCY = 100
 LIVE_CHECK_TIMEOUT = 3.5
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
@@ -1562,14 +1565,54 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         print("[Xray profiles] skipped JSON profiles: insufficient fresh pool")
         return
 
-    # AUTO uses all compatible candidates; BS AUTO is expanded to 80 nodes.
-    # Hysteria2/XHTTP remain excluded from the cross-platform common profiles.
+    # AUTO and BS AUTO keep their original source pool.
+    # The additional whitelist feeds below are reserved for manual Nova vpn bs.
     auto_nodes = select_xray_nodes(pool, {
         "cdn": 220, "reality": 400, "hysteria": 70, "other": 60
     })
     bs_nodes = select_xray_nodes(bs_pool, {
         "cdn": 25, "reality": 35, "hysteria": 0, "other": 20
     })
+
+    manual_bs_pool = [copy.deepcopy(node) for node in bs_pool]
+    manual_bs_seen = {
+        identity for node in manual_bs_pool
+        for identity in [xray_node_identity(node)] if identity
+    }
+    manual_bs_links_by_identity = dict(bs_links_by_identity)
+
+    for source_name in BS_EXTRA_SOURCE_NAMES:
+        links = source_nodes.get(source_name, [])
+        converted = 0
+        duplicates = 0
+        for index, link in enumerate(links, start=1):
+            outbound = share_uri_to_xray(link, source_name, index)
+            if outbound is None or not is_cross_platform_xray_node(outbound):
+                continue
+            identity = xray_node_identity(outbound)
+            if identity is None:
+                continue
+            if identity in manual_bs_seen:
+                duplicates += 1
+                continue
+            outbound["_nova_latency_ms"] = LIVE_LATENCY_BY_KEY.get(
+                normalize_link_key(link), 1e9
+            )
+            manual_bs_seen.add(identity)
+            manual_bs_pool.append(outbound)
+            manual_bs_links_by_identity[identity] = link
+            converted += 1
+        print(
+            "[BS] " + source_name + ": added " + str(converted)
+            + "/" + str(len(links)) + " compatible links; duplicates="
+            + str(duplicates)
+        )
+
+    manual_bs_nodes = select_xray_nodes(manual_bs_pool, {
+        "cdn": 25, "reality": 35, "hysteria": 0, "other": 20
+    })
+    print("[BS] manual pool=" + str(len(manual_bs_pool))
+          + ", selected=" + str(len(manual_bs_nodes)))
 
     # Quality floor: never replace the last known-good profiles with tiny lists.
     # The current normal run publishes ~380 AUTO and 80 BS nodes.
@@ -1598,9 +1641,9 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     )
 
     bs_links = []
-    for _category, outbound in bs_nodes:
+    for _category, outbound in manual_bs_nodes:
         identity = xray_node_identity(outbound)
-        link = bs_links_by_identity.get(identity)
+        link = manual_bs_links_by_identity.get(identity)
         if link:
             bs_links.append(link)
     bs_links.sort(
