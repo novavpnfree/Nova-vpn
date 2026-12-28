@@ -69,6 +69,7 @@ HAPP_SOURCE_NAMES = (
 )
 MAX_NODES = 500
 MIN_NODES_TO_PUBLISH = 20
+MIN_BS_SUBSCRIPTION_NODES = 40
 MAX_LIVENESS_CHECKS = 1800
 LIVE_CHECK_CONCURRENCY = 100
 LIVE_CHECK_TIMEOUT = 3.5
@@ -1103,6 +1104,67 @@ def refresh_json_profile(path, remarks, tag_prefix, selected, profile_kind):
 
 
 
+
+
+def refresh_bs_subscription(links):
+    """Publish BS servers as a manual Happ list, without automatic connection."""
+    unique = []
+    seen = set()
+    for link in links:
+        candidate = str(link or "").strip()
+        if not valid_share_link(candidate):
+            continue
+        key = normalize_link_key(candidate)
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(candidate)
+
+    if len(unique) < MIN_BS_SUBSCRIPTION_NODES:
+        print(
+            "[BS] refusing to replace Nova vpn bs: only " + str(len(unique))
+            + " unique valid nodes; minimum is " + str(MIN_BS_SUBSCRIPTION_NODES)
+            + ". Keeping the previous subscription."
+        )
+        return False
+
+    # The list refreshes hourly in Happ, but it never auto-connects or auto-switches.
+    header = (
+        "#profile-title: NOVA VPN BS\n"
+        "#profile-update-interval: 60\n"
+        "#subscription-autoconnect: 0\n"
+    )
+    output = header + "\n".join(unique) + "\n"
+    path = "Nova vpn bs"
+    try:
+        with open(path, "r", encoding="utf-8") as existing_file:
+            old_output = existing_file.read()
+    except OSError:
+        old_output = ""
+
+    if output == old_output:
+        print("[BS] Nova vpn bs unchanged (" + str(len(unique)) + " servers)")
+        return True
+
+    temp_path = path + ".tmp"
+    try:
+        with open(temp_path, "w", encoding="utf-8", newline="\n") as output_file:
+            output_file.write(output)
+        import os
+        os.replace(temp_path, path)
+    except OSError as exc:
+        print("[BS] cannot write Nova vpn bs: " + type(exc).__name__)
+        try:
+            import os
+            os.remove(temp_path)
+        except OSError:
+            pass
+        return False
+
+    print("[BS] Nova vpn bs updated with " + str(len(unique)) + " manual servers")
+    return True
+
+
 MAX_AUTO_JSON_NODES = 750
 
 
@@ -1458,6 +1520,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     ]
     bs_pool = []
     bs_seen = set()
+    bs_links_by_identity = {}
     for source_name in source_order:
         links = source_nodes.get(source_name, [])
         converted = 0
@@ -1477,6 +1540,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
             if identity not in bs_seen:
                 bs_seen.add(identity)
                 bs_pool.append(copy.deepcopy(outbound))
+                bs_links_by_identity[identity] = link
             converted += 1
         print("[Xray profiles] " + source_name + ": converted " + str(converted)
               + "/" + str(len(links)) + " share links")
@@ -1532,6 +1596,17 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         bs_nodes,
         "bs",
     )
+
+    bs_links = []
+    for _category, outbound in bs_nodes:
+        identity = xray_node_identity(outbound)
+        link = bs_links_by_identity.get(identity)
+        if link:
+            bs_links.append(link)
+    bs_links.sort(
+        key=lambda link: LIVE_LATENCY_BY_KEY.get(normalize_link_key(link), 1e9)
+    )
+    refresh_bs_subscription(bs_links)
 
 async def probe_xray_endpoint(outbound, semaphore):
     """Check whether a parsed proxy endpoint is reachable from the runner.

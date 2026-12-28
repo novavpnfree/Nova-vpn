@@ -30,6 +30,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install aiohttp aiohttp_socks
       - run: python update.py
+      - name: Validate manual BS subscription
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("Nova vpn bs")
+          content = path.read_text(encoding="utf-8")
+          schemes = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
+          links = [line.strip() for line in content.splitlines() if line.strip().lower().startswith(schemes)]
+          if len(links) < 40:
+              raise SystemExit(f"Nova vpn bs has only {len(links)} server links; at least 40 are required")
+          if len(set(links)) != len(links):
+              raise SystemExit("Nova vpn bs contains duplicate links")
+          if "#subscription-autoconnect: 0" not in content or "#subscription-autoconnect: 1" in content:
+              raise SystemExit("Nova vpn bs must keep automatic connection disabled")
+          print(f"Nova vpn bs validated: {len(links)} manual servers; auto-connect disabled")
+          PY
       - name: Validate AUTO profiles with Xray Core
         run: |
           curl -fsSL https://github.com/XTLS/Xray-core/releases/download/v26.10.31/Xray-linux-64.zip -o /tmp/xray.zip
@@ -43,8 +59,8 @@ jobs:
           /tmp/xray/xray run -test -format json -c /tmp/xray/bs-auto.json
       - name: Commit and push updated profiles
         run: |
-          git add happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"
-          if git diff --cached --quiet -- happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"; then
+          git add happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄" "Nova vpn bs"
+          if git diff --cached --quiet -- happ.txt "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄" "Nova vpn bs"; then
             echo "happ.txt unchanged"
             exit 0
           fi
