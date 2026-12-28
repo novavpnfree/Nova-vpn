@@ -239,13 +239,13 @@ button{font:inherit;color:inherit}
 .tech-tag{padding:4px 10px;border:1px solid var(--line-strong);border-radius:99px;color:var(--muted);font-size:11.5px;font-weight:500}
 
 /* ---------- сравнительная таблица ---------- */
-.compare{border:1px solid var(--line-strong);border-radius:26px;overflow:hidden;background:radial-gradient(120% 60% at 100% 0%,rgba(70,140,200,.14),transparent 60%),linear-gradient(160deg,#0f2447,#08152f)}
-.compare-head{display:grid;grid-template-columns:1fr 1fr 1fr;padding:22px 20px 16px;gap:10px;border-bottom:1px solid var(--line)}
+.compare{border:1px solid var(--line-strong);border-radius:26px;overflow-x:auto;overflow-y:hidden;background:radial-gradient(120% 60% at 100% 0%,rgba(70,140,200,.14),transparent 60%),linear-gradient(160deg,#0f2447,#08152f)}
+.compare-head{display:grid;grid-template-columns:1.3fr repeat(4,minmax(105px,1fr));min-width:720px;padding:22px 20px 16px;gap:10px;border-bottom:1px solid var(--line)}
 .compare-head>div{text-align:center}
 .compare-head h3{margin:0;font:600 20px/1.1 var(--f-display)}
 .compare-head h3 em{color:var(--gold);font-weight:500}
 .compare-head small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
-.compare-row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:14px 20px;gap:10px;border-bottom:1px solid var(--line)}
+.compare-row{display:grid;grid-template-columns:1.3fr repeat(4,minmax(105px,1fr));min-width:720px;padding:14px 20px;gap:10px;border-bottom:1px solid var(--line)}
 .compare-row:last-child{border-bottom:0}
 .compare-row .cell{display:flex;align-items:center;justify-content:center;min-height:34px;text-align:center;color:var(--soft);font-size:14px}
 .compare-row .cell.yes{color:#7fe0b5;font-weight:600}
@@ -358,6 +358,12 @@ button{font:inherit;color:inherit}
   background:radial-gradient(90% 60% at 100% 0%,rgba(70,140,200,.18),transparent 60%),linear-gradient(160deg,#0f2447,#08152f)}
 .plan--auto{border-color:rgba(242,209,138,.55);background:radial-gradient(90% 60% at 100% 0%,rgba(242,209,138,.18),transparent 60%),radial-gradient(70% 50% at 0% 100%,rgba(55,130,200,.18),transparent 60%),linear-gradient(160deg,#122a52,#09172f);box-shadow:0 24px 40px -26px rgba(214,162,74,.5)}
 .plan--bs{border-color:rgba(130,185,230,.5);background:radial-gradient(90% 60% at 100% 0%,rgba(90,160,220,.26),transparent 60%),linear-gradient(160deg,#0e2548,#071329)}
+.plan--manual-bs{border-color:rgba(127,224,181,.48);background:radial-gradient(90% 60% at 100% 0%,rgba(55,181,139,.2),transparent 60%),linear-gradient(160deg,#0d2d35,#071a2b)}
+.plan-tab--mint{color:#06281c;background:linear-gradient(90deg,#b8f5d9,#54c79a)}
+.plan-ico--mint{color:#06281c;background:linear-gradient(145deg,#b8f5d9,#54c79a 55%,#258b69)}
+.plan--manual-bs li svg{color:#7fe0b5}
+.btn--mint{border-color:rgba(127,224,181,.5);color:#06281c;background:linear-gradient(145deg,#b8f5d9,#54c79a 55%,#258b69);box-shadow:0 10px 24px -14px rgba(55,181,139,.7)}
+.btn--mint:hover{filter:brightness(1.06);transform:translateY(-2px)}
 .plan-tab{position:absolute;left:22px;top:-13px;padding:5px 13px;border-radius:99px;color:#1c1405;font-size:12.5px;font-weight:700;background:linear-gradient(90deg,#fff0bd,#e8bb67)}
 .plan-tab--ice{color:#f3f9ff;background:linear-gradient(90deg,#6fb3e6,#2d679c)}
 .plan-top{display:flex;align-items:center;gap:12px}
@@ -540,7 +546,7 @@ button{font:inherit;color:inherit}
   .letter-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:28px;align-items:center}
   .letter-env{margin:0}
   .letter-body{text-align:left}
-  .compare-head,.compare-row{grid-template-columns:1.3fr 1fr 1fr 1fr}
+  .compare-head,.compare-row{grid-template-columns:1.3fr repeat(4,minmax(105px,1fr))}
   .compare-head>div:first-child,.compare-row>.cell:first-child{text-align:left;justify-content:flex-start}
   .fbot{flex-direction:row;justify-content:space-between;text-align:left}
   .footer-main{grid-template-columns:1fr auto;justify-items:stretch;align-items:center}
@@ -557,7 +563,7 @@ button{font:inherit;color:inherit}
   .count{grid-template-columns:.85fr 1.15fr;align-items:center;gap:36px;padding:40px 44px}
   .panes{grid-template-columns:repeat(3,1fr)}
   .pane{padding:32px 30px 34px}
-  .plans{grid-template-columns:repeat(3,1fr);gap:22px;padding-top:14px}
+  .plans{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-top:14px}
   .plan{padding:32px 28px 28px}
   .plan--auto{transform:translateY(-14px)}
   .steps{grid-template-columns:repeat(3,1fr);gap:28px}
@@ -638,9 +644,9 @@ button{font:inherit;color:inherit}
         <a class="btn btn--ghost" href="#quiz">Пройти тест
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a>
       </div>
-      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Ссылки подписок копируются напрямую в буфер обмена</p>
+      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Ссылки четырёх подписок копируются напрямую в буфер обмена</p>
       <dl class="stats" aria-label="Краткая информация">
-        <div><dt>3</dt><dd>варианта подписки</dd></div>
+        <div><dt>4</dt><dd>варианта подписки</dd></div>
         <div><dt>1 мин</dt><dd>на настройку</dd></div>
         <div><dt>1 клик</dt><dd>до копирования</dd></div>
         <div><dt>24/7</dt><dd>доступ к сайту</dd></div>
@@ -785,14 +791,15 @@ button{font:inherit;color:inherit}
         <div>Параметр</div>
         <div><h3>🎄NOVA</h3><small>основная</small></div>
         <div><h3><em>AUTO</em></h3><small>повседневная</small></div>
+        <div><h3>NOVA BS</h3><small>до 300 серверов</small></div>
         <div><h3>BS AUTO</h3><small>спецрежим</small></div>
       </div>
-      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Основной доступ</div><div class="cell yes"><span class="dot-y" aria-label="Есть"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
-      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Импорт по URL</div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
-      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Автообновление</div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
-      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Отдельный профиль</div><div class="cell no"><span class="dot-n" aria-label="Нет"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
-      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Специальные серверы</div><div class="cell no"><span class="dot-n"></span></div><div class="cell no"><span class="dot-n"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
-      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Рекомендован для</div><div class="cell">Первого запуска</div><div class="cell" style="color:var(--gold)">Повседневного использования</div><div class="cell">Продвинутых задач</div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Основной доступ</div><div class="cell yes"><span class="dot-y" aria-label="Есть"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Импорт по URL</div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Автообновление</div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Отдельный профиль</div><div class="cell no"><span class="dot-n" aria-label="Нет"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Отдельный список</div><div class="cell no"><span class="dot-n"></span></div><div class="cell no"><span class="dot-n"></span></div><div class="cell yes"><span class="dot-y"></span></div><div class="cell yes"><span class="dot-y"></span></div></div>
+      <div class="compare-row" role="row"><div class="cell" style="justify-content:flex-start;color:var(--soft);font-weight:600">Рекомендован для</div><div class="cell">Первого запуска</div><div class="cell" style="color:var(--gold)">Повседневного использования</div><div class="cell">Ручного выбора серверов</div><div class="cell">Продвинутых задач</div></div>
       <div class="compare-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Не добавляй несколько адресов сразу, если не уверен, что тебе это нужно</div>
     </div>
   </section>
@@ -905,8 +912,8 @@ button{font:inherit;color:inherit}
     <div class="wrap">
       <div class="sh">
         <span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>выбор</span>
-        <h2 id="plansTitle">Три варианта <em>NOVA</em></h2>
-        <p>Выбирай вариант, который соответствует твоей задаче. Адрес подписки можно скопировать в открывшемся окне.</p>
+        <h2 id="plansTitle">Четыре варианта <em>NOVA</em></h2>
+        <p>Выбирай вариант, который соответствует твоей задаче. В каталоге есть отдельная ручная подписка NOVA VPN BS с лимитом до 300 серверов.</p>
       </div>
       <div class="plans">
         <article class="plan">
@@ -947,6 +954,19 @@ button{font:inherit;color:inherit}
           <button class="btn btn--ice btn--wide" type="button" data-open-plan="bsAuto">Подключить BS AUTO
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
         </article>
+        <article class="plan plan--manual-bs">
+          <span class="plan-tab plan-tab--mint">До 300 серверов</span>
+          <div class="plan-top"><span class="plan-ico plan-ico--mint" aria-hidden="true">BS</span><span class="plan-kind">Ручная подписка</span></div>
+          <h3>NOVA VPN <em>BS</em></h3>
+          <p class="plan-desc">Отдельный ручной список серверов из подключённых источников. Подписка обновляется каждый час, без автоматического подключения.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>До 300 уникальных серверов</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Обновление списка раз в час</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автоподключение выключено</li>
+          </ul>
+          <button class="btn btn--mint btn--wide" type="button" data-open-plan="bs">Подключить NOVA VPN BS
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+        </article>
       </div>
       <noscript><p class="plans-note">Чтобы скопировать ссылку подписки, нужен включённый JavaScript.</p></noscript>
       <p class="plans-note">* Доступность серверов и отдельных сервисов зависит от конфигурации, сети и текущих условий подключения.</p>
@@ -960,7 +980,7 @@ button{font:inherit;color:inherit}
       <p>После копирования добавь адрес в поле импорта по URL.</p>
     </div>
     <ol class="steps">
-      <li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3>Выбери</h3><p>Открой карточку NOVA VPN, AUTO или BS AUTO.</p></div></li>
+      <li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3>Выбери</h3><p>Открой карточку NOVA VPN, AUTO, NOVA VPN BS или BS AUTO.</p></div></li>
       <li class="step"><span class="step-n" aria-hidden="true">2</span><div><h3>Скопируй</h3><p>Нажми кнопку копирования в окне подписки.</p></div></li>
       <li class="step"><span class="step-n" aria-hidden="true">3</span><div><h3>Добавь</h3><p>Вставь скопированный адрес в поле импорта по URL.</p></div></li>
     </ol>
@@ -1011,7 +1031,7 @@ button{font:inherit;color:inherit}
       </a>
       <a class="support-card" href="#subscriptions">
         <span class="support-ico pine">N</span>
-        <span class="support-body"><b>Подписки</b><small>NOVA, AUTO и BS AUTO</small></span>
+        <span class="support-body"><b>Подписки</b><small>NOVA, AUTO, BS и BS AUTO</small></span>
         <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </a>
       <button class="support-card" type="button" id="openChat">
@@ -1031,7 +1051,7 @@ button{font:inherit;color:inherit}
     <div class="faq">
       <details><summary>Что делать после копирования ссылки?</summary><div class="a">Перейди к месту, где добавляются подписки, выбери импорт по URL и вставь скопированный адрес. При необходимости обнови подписку.</div></details>
       <details><summary>Почему ссылка не добавляется?</summary><div class="a">Убедись, что адрес скопирован полностью, а место импорта поддерживает ссылки по URL. Также проверь интернет-соединение и доступность адреса подписки.</div></details>
-      <details><summary>Чем отличаются NOVA VPN, AUTO и BS AUTO?</summary><div class="a">Это три разных адреса подписки в репозитории NOVA VPN. NOVA — основная Happ-подписка, AUTO — отдельный автоматический профиль для повседневного использования, BS AUTO — специальный режим с особыми серверами. Выбирай нужный вариант по его назначению.</div></details>
+      <details><summary>Чем отличаются NOVA VPN, AUTO, NOVA VPN BS и BS AUTO?</summary><div class="a">Это четыре разных адреса подписки в репозитории NOVA VPN. NOVA — основная Happ-подписка, AUTO — автоматический профиль для повседневного использования, NOVA VPN BS — ручной список до 300 серверов с обновлением раз в час, BS AUTO — отдельный автоматический профиль. Выбирай нужный вариант по его назначению.</div></details>
       <details><summary>Что делать, если кнопка копирования не сработала?</summary><div class="a">Ссылка отображается в отдельном поле окна подключения. Её можно выделить и скопировать вручную. Браузер может ограничивать автоматическое копирование, если сайт открыт не через HTTPS.</div></details>
       <details><summary>Сайт сам подключает VPN?</summary><div class="a">Нет. Сайт только показывает адрес подписки и копирует его в буфер обмена. Подключение настраивается отдельно в совместимом приложении.</div></details>
       <details><summary>Почему сайт работает быстро даже на слабом телефоне?</summary><div class="a">Мы не используем тяжёлых эффектов вроде размытий или сложных анимаций. Вся графика построена на SVG и CSS-градиентах, а анимации работают только через GPU-свойства (transform и opacity). Для слабых устройств автоматически включается облегчённый режим.</div></details>
@@ -1200,6 +1220,13 @@ button{font:inherit;color:inherit}
       warning: 'Это отдельный адрес подписки. Его доступность зависит от конфигурации и текущих условий сети.',
       toast: 'AUTO-ссылка скопирована'
     },
+    bs: {
+      name: 'NOVA VPN BS', label: 'Ручная подписка · до 300 серверов', icon: 'BS',
+      url: 'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/Nova%20vpn%20bs',
+      description: 'Отдельная ручная подписка NOVA VPN BS. Список обновляется раз в час, максимум — 300 уникальных серверов.',
+      warning: 'Ссылки импортируются из заданных источников без проверки фактической доступности каждого сервера. Некоторые серверы могут не подключаться.',
+      toast: 'Ссылка NOVA VPN BS скопирована'
+    },
     bsAuto: {
       name: 'NOVA VPN BS AUTO', label: 'Специальная подписка', icon: 'B',
       url: 'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/%F0%9F%8E%84NOVA%20VPN%20BS%20AUTO%F0%9F%8E%84',
@@ -1225,19 +1252,21 @@ button{font:inherit;color:inherit}
     activePlan = type;
     mIcon.textContent = p.icon;
     mIcon.classList.toggle('plan-ico--ice', type === 'bsAuto');
+    mIcon.classList.toggle('plan-ico--mint', type === 'bs');
     mTitle.textContent = p.name;
     mKind.textContent = p.label;
     mDesc.textContent = p.description;
     mUrl.textContent = p.url;
     mWarn.classList.toggle('on', Boolean(p.warning));
-    mWarn.classList.toggle('ice', type === 'bsAuto');
-    mWarnT.textContent = type === 'bsAuto' ? 'Обрати внимание' : 'Особенность подписки';
+    mWarn.classList.toggle('ice', type === 'bsAuto' || type === 'bs');
+    mWarnT.textContent = type === 'bs' ? 'Важно' : (type === 'bsAuto' ? 'Обрати внимание' : 'Особенность подписки');
     mWarnX.textContent = p.warning;
     mHint.textContent = type === 'standard'
       ? 'Адрес будет скопирован в буфер обмена. Вставь его в поле импорта по URL.'
       : 'Убедись, что место импорта поддерживает подписки по URL.';
     mCopy.classList.toggle('btn--ice', type === 'bsAuto');
-    mCopy.classList.toggle('btn--gold', type !== 'bsAuto');
+    mCopy.classList.toggle('btn--mint', type === 'bs');
+    mCopy.classList.toggle('btn--gold', type !== 'bsAuto' && type !== 'bs');
     resetCopyButton();
   }
   function resetCopyButton() {
@@ -1616,8 +1645,8 @@ button{font:inherit;color:inherit}
   const chatBody = $('chatBody'), chatQuick = $('chatQuick');
   const chatBubble = $('chatBubble'), chatBadge = $('chatBadge');
   const chatAnswers = {
-    'Какой тариф выбрать?': 'AUTO — лучший выбор для повседневного использования: автообновление, отдельный профиль и стабильная работа каждый день. Если ты только начинаешь — подойдёт основная NOVA VPN. А для специфических задач есть BS AUTO.',
-    'Чем отличаются подписки?': 'NOVA VPN — основная Happ-подписка. AUTO — отдельный автоматический профиль для повседневного использования. BS AUTO — специальный режим с особыми серверами для продвинутых задач.',
+    'Какой тариф выбрать?': 'AUTO — отдельный профиль для повседневного использования. NOVA VPN BS — ручной список до 300 серверов, а BS AUTO — отдельный автоматический профиль. Если только начинаешь, подойдёт основная NOVA VPN.',
+    'Чем отличаются подписки?': 'NOVA VPN — основная Happ-подписка. AUTO — автоматический профиль для повседневного использования. NOVA VPN BS — ручной список до 300 серверов с обновлением раз в час. BS AUTO — отдельный автоматический профиль.',
     'Как подключить?': 'Всего три шага: открой карточку подписки, нажми «скопировать» и вставь адрес в поле импорта по URL в твоём приложении.',
     'Сайт безопасен?': 'Сайт не подключает VPN напрямую — он только копирует ссылку подписки в буфер обмена. Соединение устанавливается отдельно в совместимом приложении.'
   };
