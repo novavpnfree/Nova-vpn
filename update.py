@@ -1159,7 +1159,7 @@ def refresh_bs_subscription(links):
     # The list refreshes hourly in Happ, but it never auto-connects or auto-switches.
     header = (
         "#profile-title: NOVA VPN BS\n"
-        "#profile-update-interval: 60\n"
+        "#profile-update-interval: 1\n"
         "#subscription-autoconnect: 0\n"
     )
     output = header + "\n".join(unique) + "\n"
