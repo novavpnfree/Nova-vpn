@@ -7,8 +7,11 @@ import base64
 import binascii
 import copy
 import json
+import os
 import re
+import socket
 import ssl
+import tempfile
 from collections import Counter
 from urllib.parse import (
     quote,
@@ -21,6 +24,7 @@ from urllib.parse import (
 )
 
 import aiohttp
+from aiohttp_socks import ProxyConnector
 
 
 SOURCES = [
@@ -85,6 +89,18 @@ MIN_BS_SUBSCRIPTION_NODES = 40
 MAX_LIVENESS_CHECKS = 3500
 LIVE_CHECK_CONCURRENCY = 100
 LIVE_CHECK_TIMEOUT = 3.5
+DEEP_CHECK_CONCURRENCY = 16
+DEEP_CHECK_TIMEOUT = 7.0
+DEEP_CHECK_LIMITS = {
+    "Pizduk sub": 24,
+    "VLESSFORU": 45,
+    "Pozor": 45,
+    "Free Nodes": 30,
+    "Pizduk whitelist": 12,
+    "Pizduk whitelist auto2": 12,
+    "V2RayAggregator": 15,
+    "NoMoreWalls": 15,
+}
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
 USER_AGENT = "NOVA-Happ-Subscription-Builder/2.3"
 JSON_STATS = Counter()
@@ -1846,6 +1862,307 @@ async def filter_live_source_nodes(source_nodes):
     return filtered
 
 
+
+async def probe_xray_data_plane(outbound, semaphore):
+    """Verify a real HTTPS request through one Xray outbound, not just its open TCP port."""
+    xray_bin = os.environ.get("XRAY_BIN", "").strip()
+    if not xray_bin or not os.path.isfile(xray_bin):
+        raise RuntimeError("XRAY_BIN must point to the Xray executable for live proxy checks")
+
+    async with semaphore:
+        port_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            port_socket.bind(("127.0.0.1", 0))
+            local_port = port_socket.getsockname()[1]
+        finally:
+            port_socket.close()
+
+        probe_outbound = copy.deepcopy(outbound)
+        probe_outbound.pop("_nova_latency_ms", None)
+        probe_outbound.pop("_nova_name", None)
+        probe_outbound["tag"] = "probe-out"
+
+        config = {
+            "log": {"loglevel": "none"},
+            "inbounds": [{
+                "tag": "probe-in",
+                "listen": "127.0.0.1",
+                "port": local_port,
+                "protocol": "socks",
+                "settings": {"auth": "noauth", "udp": False},
+            }],
+            "outbounds": [probe_outbound],
+            "routing": {
+                "rules": [{
+                    "type": "field",
+                    "inboundTag": ["probe-in"],
+                    "outboundTag": "probe-out",
+                }]
+            },
+        }
+
+        process = None
+        try:
+            with tempfile.TemporaryDirectory(prefix="nova-xray-probe-") as temp_dir:
+                config_path = os.path.join(temp_dir, "probe.json")
+                with open(config_path, "w", encoding="utf-8") as config_file:
+                    json.dump(config, config_file, ensure_ascii=False)
+
+                process = await asyncio.create_subprocess_exec(
+                    xray_bin,
+                    "run",
+                    "-c",
+                    config_path,
+                    stdout=asyncio.subprocess.DEVNULL,
+                    stderr=asyncio.subprocess.DEVNULL,
+                )
+
+                listener_ready = False
+                for _attempt in range(25):
+                    if process.returncode is not None:
+                        return False
+                    try:
+                        _reader, writer = await asyncio.wait_for(
+                            asyncio.open_connection("127.0.0.1", local_port),
+                            timeout=0.25,
+                        )
+                        writer.close()
+                        try:
+                            await asyncio.wait_for(writer.wait_closed(), timeout=0.2)
+                        except (OSError, asyncio.TimeoutError):
+                            pass
+                        listener_ready = True
+                        break
+                    except (OSError, asyncio.TimeoutError):
+                        await asyncio.sleep(0.1)
+
+                if not listener_ready:
+                    return False
+
+                connector = ProxyConnector.from_url(
+                    "socks5://127.0.0.1:" + str(local_port),
+                    rdns=True,
+                )
+                timeout = aiohttp.ClientTimeout(
+                    total=3.5,
+                    connect=2.5,
+                    sock_connect=2.5,
+                    sock_read=3.0,
+                )
+                started = asyncio.get_running_loop().time()
+                try:
+                    async with aiohttp.ClientSession(
+                        connector=connector,
+                        timeout=timeout,
+                    ) as session:
+                        # Two independent 204 endpoints reduce false negatives
+                        # caused by a single probe site being unreachable.
+                        for probe_url in (
+                            "https://cp.cloudflare.com/generate_204",
+                            "https://www.gstatic.com/generate_204",
+                        ):
+                            try:
+                                async with session.get(
+                                    probe_url,
+                                    allow_redirects=False,
+                                    headers={"Cache-Control": "no-cache"},
+                                ) as response:
+                                    await response.read()
+                                    if response.status in (200, 204):
+                                        elapsed = (
+                                            asyncio.get_running_loop().time() - started
+                                        ) * 1000.0
+                                        return round(elapsed, 2)
+                            except (
+                                aiohttp.ClientError,
+                                asyncio.TimeoutError,
+                                OSError,
+                                ValueError,
+                            ):
+                                continue
+                finally:
+                    await connector.close()
+
+                return False
+        except (
+            OSError,
+            asyncio.TimeoutError,
+            ValueError,
+            aiohttp.ClientError,
+        ):
+            return False
+        finally:
+            if process is not None and process.returncode is None:
+                try:
+                    process.terminate()
+                    await asyncio.wait_for(process.wait(), timeout=1.0)
+                except (ProcessLookupError, asyncio.TimeoutError):
+                    try:
+                        process.kill()
+                    except ProcessLookupError:
+                        pass
+                    try:
+                        await process.wait()
+                    except (ProcessLookupError, asyncio.TimeoutError):
+                        pass
+
+
+async def filter_xray_data_plane_nodes(source_nodes):
+    """Publish only candidates that complete an HTTPS request through Xray."""
+    global LIVE_LATENCY_BY_KEY
+
+    candidates = []
+    candidates_by_identity = {}
+    source_test_counts = Counter()
+
+    for source_name, links in source_nodes.items():
+        limit = DEEP_CHECK_LIMITS.get(source_name, 0)
+        if limit <= 0:
+            continue
+
+        for index, link in enumerate(links, start=1):
+            if source_test_counts[source_name] >= limit:
+                break
+
+            outbound = share_uri_to_xray(link, source_name, index)
+            if outbound is None:
+                continue
+
+            identity = xray_node_identity(outbound)
+            if identity is None or identity in candidates_by_identity:
+                continue
+
+            candidates_by_identity[identity] = (source_name, link, outbound)
+            candidates.append((source_name, link, outbound, identity))
+            source_test_counts[source_name] += 1
+
+    total = len(candidates)
+    print("[XRAY-PROBE] starting real proxy checks: " + str(total)
+          + " unique candidates; concurrency=" + str(DEEP_CHECK_CONCURRENCY))
+
+    semaphore = asyncio.Semaphore(DEEP_CHECK_CONCURRENCY)
+
+    async def safe_probe(outbound):
+        try:
+            return await asyncio.wait_for(
+                probe_xray_data_plane(outbound, semaphore),
+                timeout=DEEP_CHECK_TIMEOUT,
+            )
+        except (asyncio.TimeoutError, OSError, RuntimeError, ValueError):
+            return False
+
+    results = await asyncio.gather(
+        *(safe_probe(outbound) for _source, _link, outbound, _identity in candidates)
+    )
+
+    alive_identities = set()
+    source_alive = Counter()
+    source_failed = Counter()
+    for (source_name, link, _outbound, identity), latency_ms in zip(candidates, results):
+        if latency_ms is False:
+            source_failed[source_name] += 1
+            continue
+
+        alive_identities.add(identity)
+        source_alive[source_name] += 1
+        LIVE_LATENCY_BY_KEY[normalize_link_key(link)] = float(latency_ms)
+
+    filtered = {name: [] for name in source_nodes}
+    for source_name, links in source_nodes.items():
+        for index, link in enumerate(links, start=1):
+            outbound = share_uri_to_xray(link, source_name, index)
+            if outbound is None:
+                continue
+            identity = xray_node_identity(outbound)
+            if identity in alive_identities:
+                filtered[source_name].append(link)
+
+        print(
+            "[XRAY-PROBE] " + source_name
+            + ": tested=" + str(source_test_counts[source_name])
+            + ", working=" + str(source_alive[source_name])
+            + ", failed=" + str(source_failed[source_name])
+            + ", kept=" + str(len(filtered[source_name]))
+        )
+
+    print("[XRAY-PROBE] verified=" + str(len(alive_identities))
+          + "/" + str(total) + " candidates")
+    return filtered
+
+
+def refresh_real_subscription(source_nodes):
+    """Refresh the legacy Real nova vpn Happ file from data-plane-verified nodes."""
+    source_order = [
+        "Pizduk sub",
+        "VLESSFORU",
+        "Pozor",
+        "Free Nodes",
+    ] + list(BS_EXTRA_SOURCE_NAMES)
+
+    source_lists = [
+        list(source_nodes.get(source_name, []))
+        for source_name in source_order
+    ]
+
+    unique = []
+    seen = set()
+    longest_source = max((len(items) for items in source_lists), default=0)
+    for index in range(longest_source):
+        for items in source_lists:
+            if index >= len(items):
+                continue
+            link = items[index].strip()
+            key = normalize_link_key(link)
+            if not valid_share_link(link) or key in seen:
+                continue
+            seen.add(key)
+            unique.append(link)
+            if len(unique) >= 120:
+                break
+        if len(unique) >= 120:
+            break
+
+    if len(unique) < MIN_NODES_TO_PUBLISH:
+        print("[REAL] keeping previous Real nova vpn: only "
+              + str(len(unique)) + " verified nodes")
+        return False
+
+    output = (
+        "#profile-title: 🎄 Nova VPN ❄️\n"
+        "#profile-update-interval: 60\n"
+        + "\n".join(unique)
+        + "\n"
+    )
+
+    path = "Real nova vpn"
+    try:
+        with open(path, "r", encoding="utf-8") as current_file:
+            current = current_file.read()
+    except OSError:
+        current = ""
+
+    if current == output:
+        print("[REAL] Real nova vpn unchanged (" + str(len(unique)) + " nodes)")
+        return True
+
+    temp_path = path + ".tmp"
+    try:
+        with open(temp_path, "w", encoding="utf-8", newline="\n") as output_file:
+            output_file.write(output)
+        os.replace(temp_path, path)
+    except OSError as exc:
+        print("[REAL] cannot write Real nova vpn: " + type(exc).__name__)
+        try:
+            os.remove(temp_path)
+        except OSError:
+            pass
+        return False
+
+    print("[REAL] Real nova vpn refreshed with "
+          + str(len(unique)) + " verified nodes")
+    return True
+
+
 async def main():
     connector = aiohttp.TCPConnector(limit=12, ttl_dns_cache=300)
     semaphore = asyncio.Semaphore(8)
@@ -1887,6 +2204,8 @@ async def main():
         print("[SOURCE] " + name + ": received " + str(len(valid)) + " valid links")
 
     source_nodes = await filter_live_source_nodes(source_nodes)
+    source_nodes = await filter_xray_data_plane_nodes(source_nodes)
+    refresh_real_subscription(source_nodes)
 
     # Do not publish a partial AUTO/BS profile when a required feed is missing,
     # malformed, empty, or has no endpoints that passed the liveness checks.
