@@ -28,10 +28,14 @@ SOURCES = [
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/main/suB.auto2"),
     ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
     ("Pozor", "https://pozor.bond/sub/8ka8lwpfuf8r"),
-    # Optional extra public feed. Its failure never blocks core profile updates.
+    # Existing public feed; retained as one of the long-running sources.
     ("Free Nodes", "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"),
-    # Additional feed used only by the manual BS subscription.
-    ("Splate whitelist", "https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/whitelist.txt"),
+    # Pizduk manual whitelist feeds. These are used only by NOVA VPN BS.
+    ("Pizduk whitelist", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
+    ("Pizduk whitelist auto2", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl.auto2"),
+    # Public aggregators with repositories active since 2022 and fresh updates.
+    ("V2RayAggregator", "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt"),
+    ("NoMoreWalls", "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt"),
 ]
 
 
@@ -69,7 +73,12 @@ HAPP_SOURCE_NAMES = (
     "VLESSFORU",
     "Pozor",
 )
-BS_EXTRA_SOURCE_NAMES = ("Splate whitelist",)
+BS_EXTRA_SOURCE_NAMES = (
+    "Pizduk whitelist",
+    "Pizduk whitelist auto2",
+    "V2RayAggregator",
+    "NoMoreWalls",
+)
 MAX_NODES = 500
 MIN_NODES_TO_PUBLISH = 20
 MIN_BS_SUBSCRIPTION_NODES = 40
@@ -1524,9 +1533,11 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     bs_pool = []
     bs_seen = set()
     bs_links_by_identity = {}
+    bs_source_pools = {}
     for source_name in source_order:
         links = source_nodes.get(source_name, [])
         converted = 0
+        source_bs_pool = []
         for index, link in enumerate(links, start=1):
             outbound = share_uri_to_xray(link, source_name, index)
             if outbound is None or not is_cross_platform_xray_node(outbound):
@@ -1543,8 +1554,10 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
             if identity not in bs_seen:
                 bs_seen.add(identity)
                 bs_pool.append(copy.deepcopy(outbound))
+                source_bs_pool.append(copy.deepcopy(outbound))
                 bs_links_by_identity[identity] = link
             converted += 1
+        bs_source_pools[source_name] = source_bs_pool
         print("[Xray profiles] " + source_name + ": converted " + str(converted)
               + "/" + str(len(links)) + " share links")
 
@@ -1586,6 +1599,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         links = source_nodes.get(source_name, [])
         converted = 0
         duplicates = 0
+        source_bs_pool = []
         for index, link in enumerate(links, start=1):
             outbound = share_uri_to_xray(link, source_name, index)
             if outbound is None or not is_cross_platform_xray_node(outbound):
@@ -1601,19 +1615,40 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
             )
             manual_bs_seen.add(identity)
             manual_bs_pool.append(outbound)
+            source_bs_pool.append(copy.deepcopy(outbound))
             manual_bs_links_by_identity[identity] = link
             converted += 1
+        bs_source_pools[source_name] = source_bs_pool
         print(
             "[BS] " + source_name + ": added " + str(converted)
             + "/" + str(len(links)) + " compatible links; duplicates="
             + str(duplicates)
         )
 
-    manual_bs_nodes = select_xray_nodes(manual_bs_pool, {
-        "cdn": 25, "reality": 35, "hysteria": 0, "other": 20
-    })
-    print("[BS] manual pool=" + str(len(manual_bs_pool))
-          + ", selected=" + str(len(manual_bs_nodes)))
+    # Select up to 50 nodes per feed before combining them. This keeps the
+    # original sources present instead of allowing one huge public feed to
+    # crowd every other source out of the manual subscription.
+    manual_bs_nodes = []
+    selected_bs_identities = set()
+    for source_name in source_order + list(BS_EXTRA_SOURCE_NAMES):
+        source_selected = select_xray_nodes(
+            bs_source_pools.get(source_name, []),
+            {"cdn": 15, "reality": 20, "hysteria": 0, "other": 15},
+        )
+        for category, outbound in source_selected:
+            identity = xray_node_identity(outbound)
+            if identity is None or identity in selected_bs_identities:
+                continue
+            selected_bs_identities.add(identity)
+            manual_bs_nodes.append((category, outbound))
+
+    manual_bs_nodes.sort(
+        key=lambda item: float(item[1].get("_nova_latency_ms", 1e9))
+    )
+    print("[BS] manual source pools=" + str(len(bs_source_pools))
+          + ", combined unique pool=" + str(len(manual_bs_pool))
+          + ", selected=" + str(len(manual_bs_nodes))
+          + " (up to 50 per source)")
 
     # Preserve AUTO and BS AUTO if any required upstream failed or quality dropped.
     if (
