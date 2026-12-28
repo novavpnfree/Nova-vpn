@@ -79,7 +79,7 @@ BS_EXTRA_SOURCE_NAMES = (
     "V2RayAggregator",
     "NoMoreWalls",
 )
-MAX_NODES = 500
+MAX_NODES = 120
 MIN_NODES_TO_PUBLISH = 20
 MIN_BS_SUBSCRIPTION_NODES = 40
 MAX_LIVENESS_CHECKS = 3500
@@ -92,7 +92,7 @@ LIVE_LATENCY_BY_KEY = {}
 
 
 HEADER = """#profile-title: 🎄NOVA VPN🎄
-#profile-update-interval: 1
+#profile-update-interval: 60
 #subscription-autoconnect: 1
 #subscription-autoconnect-type: lowestdelay
 #subscriptions-sort-type: ping
@@ -1582,10 +1582,10 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         # AUTO and BS AUTO keep their original source pool.
         # The additional whitelist feeds below are reserved for manual Nova vpn bs.
         auto_nodes = select_xray_nodes(pool, {
-            "cdn": 220, "reality": 400, "hysteria": 70, "other": 60
+            "cdn": 50, "reality": 50, "hysteria": 10, "other": 10
         })
         bs_nodes = select_xray_nodes(bs_pool, {
-            "cdn": 25, "reality": 35, "hysteria": 0, "other": 20
+            "cdn": 25, "reality": 20, "hysteria": 0, "other": 15
         })
 
     manual_bs_pool = [copy.deepcopy(node) for node in bs_pool]
@@ -1633,7 +1633,7 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     for source_name in source_order + list(BS_EXTRA_SOURCE_NAMES):
         source_selected = select_xray_nodes(
             bs_source_pools.get(source_name, []),
-            {"cdn": 15, "reality": 20, "hysteria": 0, "other": 15},
+            {"cdn": 4, "reality": 5, "hysteria": 0, "other": 3},
         )
         for category, outbound in source_selected:
             identity = xray_node_identity(outbound)
@@ -1648,12 +1648,12 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     print("[BS] manual source pools=" + str(len(bs_source_pools))
           + ", combined unique pool=" + str(len(manual_bs_pool))
           + ", selected=" + str(len(manual_bs_nodes))
-          + " (up to 50 per source)")
+          + " (up to 12 per source)")
 
     # Preserve AUTO and BS AUTO if any required upstream failed or quality dropped.
     if (
         profiles_sources_healthy
-        and len(auto_nodes) >= 150
+        and len(auto_nodes) >= 90
         and len(bs_nodes) >= 40
     ):
         refresh_json_profile(
@@ -1913,8 +1913,16 @@ async def main():
         # Rebuild from the current contents of the original feeds on every run.
         # A server removed upstream disappears here; a newly published server is added.
         happ_candidates = []
-        for source_name in HAPP_SOURCE_NAMES:
-            happ_candidates.extend(source_nodes.get(source_name, []))
+        source_lists = [source_nodes.get(name, []) for name in HAPP_SOURCE_NAMES]
+        longest_source = max((len(items) for items in source_lists), default=0)
+        for index in range(longest_source):
+            for items in source_lists:
+                if index < len(items):
+                    happ_candidates.append(items[index])
+                    if len(happ_candidates) >= MAX_NODES:
+                        break
+            if len(happ_candidates) >= MAX_NODES:
+                break
 
         unique = []
         seen = set()

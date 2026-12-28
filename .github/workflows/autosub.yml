@@ -2,8 +2,8 @@ name: Update Happ subscription
 
 on:
   schedule:
-    # Run every hour away from the top of the hour to reduce queue delays.
-    - cron: "7,37 * * * *"
+    # Run once per hour away from the top of the hour to reduce queue delays.
+    - cron: "7 * * * *"
   workflow_dispatch: {}
   push:
     paths:
