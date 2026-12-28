@@ -1504,13 +1504,13 @@ def build_stream_settings(
 
 def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None):
     """Build Nova JSON profiles only when all selected upstreams look healthy."""
+    profiles_sources_healthy = not bool(source_issues)
     if source_issues:
         print(
-            "[Xray profiles] skipped refresh because source health is uncertain: "
+            "[Xray profiles] AUTO and BS AUTO will be kept because source health is uncertain: "
             + ", ".join(sorted(set(source_issues)))
-            + ". Keeping the last known profiles."
+            + ". The standalone manual BS subscription will still be refreshed."
         )
-        return
 
     pool = []
     seen = set()
@@ -1562,17 +1562,18 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     print("[Xray profiles] combined unique pool: " + str(len(pool)))
 
     if len(pool) < 10:
-        print("[Xray profiles] skipped JSON profiles: insufficient fresh pool")
-        return
-
-    # AUTO and BS AUTO keep their original source pool.
-    # The additional whitelist feeds below are reserved for manual Nova vpn bs.
-    auto_nodes = select_xray_nodes(pool, {
-        "cdn": 220, "reality": 400, "hysteria": 70, "other": 60
-    })
-    bs_nodes = select_xray_nodes(bs_pool, {
-        "cdn": 25, "reality": 35, "hysteria": 0, "other": 20
-    })
+        print("[Xray profiles] automatic profiles skipped: insufficient fresh pool")
+        auto_nodes = []
+        bs_nodes = []
+    else:
+        # AUTO and BS AUTO keep their original source pool.
+        # The additional whitelist feeds below are reserved for manual Nova vpn bs.
+        auto_nodes = select_xray_nodes(pool, {
+            "cdn": 220, "reality": 400, "hysteria": 70, "other": 60
+        })
+        bs_nodes = select_xray_nodes(bs_pool, {
+            "cdn": 25, "reality": 35, "hysteria": 0, "other": 20
+        })
 
     manual_bs_pool = [copy.deepcopy(node) for node in bs_pool]
     manual_bs_seen = {
@@ -1614,31 +1615,42 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     print("[BS] manual pool=" + str(len(manual_bs_pool))
           + ", selected=" + str(len(manual_bs_nodes)))
 
-    # Quality floor: never replace the last known-good profiles with tiny lists.
-    # The current normal run publishes ~380 AUTO and 80 BS nodes.
-    if len(auto_nodes) < 150 or len(bs_nodes) < 40:
+    # Preserve AUTO and BS AUTO if any required upstream failed or quality dropped.
+    if (
+        profiles_sources_healthy
+        and len(auto_nodes) >= 150
+        and len(bs_nodes) >= 40
+    ):
+        refresh_json_profile(
+            "🎄NOVA VPN AUTO🎄",
+            "🎄 NOVA VPN AUTO ❄️",
+            "p-",
+            auto_nodes,
+            "auto",
+        )
+        refresh_json_profile(
+            "🎄NOVA VPN BS AUTO🎄",
+            "🎄 NOVA VPN BS AUTO ❄️",
+            "S",
+            bs_nodes,
+            "bs",
+        )
+    else:
         print(
-            "[Xray profiles] skipped publish: below quality floor "
-            + "(AUTO=" + str(len(auto_nodes)) + "/150, "
-            + "BS AUTO=" + str(len(bs_nodes)) + "/40). "
-            + "Keeping the last known-good profile files."
+            "[Xray profiles] keeping previous AUTO and BS AUTO files "
+            + "(healthy_sources=" + str(profiles_sources_healthy)
+            + ", AUTO=" + str(len(auto_nodes)) + "/150, "
+            + "BS AUTO=" + str(len(bs_nodes)) + "/40)."
+        )
+
+    # Manual BS has its own source pool and must not depend on the AUTO profile gate.
+    if len(manual_bs_nodes) < MIN_BS_SUBSCRIPTION_NODES:
+        print(
+            "[BS] refusing to replace Nova vpn bs: only "
+            + str(len(manual_bs_nodes)) + " selected nodes; minimum is "
+            + str(MIN_BS_SUBSCRIPTION_NODES) + ". Keeping the previous subscription."
         )
         return
-
-    refresh_json_profile(
-        "🎄NOVA VPN AUTO🎄",
-        "🎄 NOVA VPN AUTO ❄️",
-        "p-",
-        auto_nodes,
-        "auto",
-    )
-    refresh_json_profile(
-        "🎄NOVA VPN BS AUTO🎄",
-        "🎄 NOVA VPN BS AUTO ❄️",
-        "S",
-        bs_nodes,
-        "bs",
-    )
 
     bs_links = []
     for _category, outbound in manual_bs_nodes:
