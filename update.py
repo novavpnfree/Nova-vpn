@@ -32,6 +32,8 @@ SOURCES = [
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/main/suB.auto2"),
     ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
     ("Pozor", "https://pozor.bond/sub/8ka8lwpfuf8r"),
+    ("Pozor extra", "https://pozor.bond/sub/h4hzbsee53be"),
+    ("TGMansion", "https://tgmansion.site/sub/6c93edbc4dd85e1c/all"),
     # Existing public feed; retained as one of the long-running sources.
     ("Free Nodes", "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"),
     # Pizduk manual whitelist feeds. These are used only by NOVA VPN BS.
@@ -82,6 +84,8 @@ BS_EXTRA_SOURCE_NAMES = (
     "Pizduk whitelist auto2",
     "V2RayAggregator",
     "NoMoreWalls",
+    "Pozor extra",
+    "TGMansion",
 )
 MAX_NODES = 120
 MIN_NODES_TO_PUBLISH = 20
