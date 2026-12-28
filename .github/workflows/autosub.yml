@@ -49,6 +49,8 @@ jobs:
 
           if len(links) < 40:
               raise SystemExit(f"NOVA VPN BS has only {len(links)} servers; at least 40 are required")
+          if len(links) > 300:
+              raise SystemExit(f"NOVA VPN BS has {len(links)} servers; maximum is 300")
 
           keys = [normalize_link_key(link) for link in links]
           if len(set(keys)) != len(keys):
@@ -59,7 +61,7 @@ jobs:
           if "#subscription-autoconnect: 0" not in content or "#subscription-autoconnect: 1" in content:
               raise SystemExit("NOVA VPN BS must keep automatic connection disabled")
 
-          print(f"NOVA VPN BS validated: {len(links)} unique links; auto-update=1 hour; auto-connect=off")
+          print(f"NOVA VPN BS validated: {len(links)} unique links; cap=300; auto-update=1 hour; auto-connect=off")
           PY
       - name: Commit only NOVA VPN BS
         run: |

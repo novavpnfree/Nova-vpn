@@ -90,6 +90,7 @@ BS_EXTRA_SOURCE_NAMES = (
 MAX_NODES = 120
 MIN_NODES_TO_PUBLISH = 20
 MIN_BS_SUBSCRIPTION_NODES = 40
+MAX_BS_SUBSCRIPTION_NODES = 300
 MAX_LIVENESS_CHECKS = 3500
 LIVE_CHECK_CONCURRENCY = 100
 LIVE_CHECK_TIMEOUT = 3.5
@@ -1151,6 +1152,8 @@ def refresh_bs_subscription(links):
             continue
         seen.add(key)
         unique.append(candidate)
+        if len(unique) >= MAX_BS_SUBSCRIPTION_NODES:
+            break
 
     if len(unique) < MIN_BS_SUBSCRIPTION_NODES:
         print(
@@ -1193,7 +1196,8 @@ def refresh_bs_subscription(links):
             pass
         return False
 
-    print("[BS] Nova vpn bs updated with " + str(len(unique)) + " manual servers")
+    print("[BS] Nova vpn bs updated with " + str(len(unique))
+          + " manual servers (maximum " + str(MAX_BS_SUBSCRIPTION_NODES) + ")")
     return True
 
 
