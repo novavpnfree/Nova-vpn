@@ -53,7 +53,7 @@ body{position:relative;margin:0;min-width:320px;overflow-x:hidden;overflow-x:cli
 img,svg{display:block;max-width:100%}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
-a,summary,.srv,.chip-f,.quiz-opt,.letter-env{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a,summary,.srv,.chip-f,.quiz-opt,.letter-env,.url{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 ::selection{background:var(--gold);color:#141024}
 :focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:8px}
@@ -482,7 +482,19 @@ transform:translate3d(0,26px,0);transition:transform .3s var(--ease)}
 .warn.mint{border-color:rgba(121,230,189,.25);border-left-color:var(--mint);background:rgba(44,155,118,.1)}
 .warn b{display:block;margin-bottom:3px;color:var(--gold);font-size:13px}
 .warn.ice b{color:var(--ice)}.warn.berry b{color:var(--berry)}.warn.mint b{color:var(--mint)}
-.url{margin:20px 0 14px;padding:14px;overflow-wrap:anywhere;border:1px solid var(--line-2);border-radius:14px;color:#d5ebff;background:rgba(0,5,16,.55);font:12.5px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;user-select:all;-webkit-user-select:all}
+/* компактная ссылка */
+.url-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 8px}
+.url-head>span{color:var(--muted);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.url-toggle{flex:0 0 auto;padding:7px 13px;border:1px solid var(--line-2);border-radius:99px;background:none;color:var(--ice);font-size:12.5px;font-weight:600;cursor:pointer;transition:border-color .2s,color .2s}
+.url-toggle:hover{border-color:rgba(159,216,255,.55);color:#fff}
+.url{position:relative;margin:0 0 14px;padding:13px 42px 13px 14px;border:1px solid var(--line-2);border-radius:14px;background:rgba(0,5,16,.55);cursor:pointer;transition:border-color .2s}
+.url:hover{border-color:rgba(159,216,255,.45)}
+.url::after{content:'▾';position:absolute;right:15px;top:13px;color:var(--muted);font-size:13px;line-height:1.6;transition:transform .2s var(--ease)}
+.url.open::after{transform:rotate(180deg)}
+.url-short{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5ebff;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.url-full{display:none;color:#d5ebff;font:12.5px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.url.open .url-short{display:none}
+.url.open .url-full{display:block}
 #mHapp{margin:4px 0 10px}
 .copy.done{color:#04241a;border-color:rgba(160,240,205,.7);background:linear-gradient(180deg,#c9f8e3,#62dba7 60%,#2f9f78)}
 .qr{margin-top:12px;text-align:center;color:var(--soft);font-size:14px}
@@ -669,7 +681,10 @@ opacity:0;pointer-events:none;transform:translate3d(0,10px,0);transition:opacity
 .sheet .plan-ico{width:50px;height:50px;font-size:28px}
 .sheet h2{font-size:30px}
 .sheet-desc{font-size:14px}
-.url{padding:12px;font-size:12px}
+.url{padding:12px 40px 12px 12px}
+.url::after{top:12px;right:13px}
+.url-short{font-size:12.5px}
+.url-full{font-size:12px}
 .qr svg{width:190px;height:190px}
 }
 @media (max-width:360px){
@@ -1100,6 +1115,7 @@ html{scroll-behavior:auto}
 <details><summary>Почему ссылка не добавляется?</summary><div class="a">Убедись, что адрес скопирован полностью, а место импорта поддерживает ссылки по URL. Также проверь интернет-соединение и доступность адреса подписки.</div></details>
 <details><summary>Чем отличаются NOVA VPN, AUTO, BS AUTO и NOVA VPN BS?</summary><div class="a">Это четыре разных адреса подписки в репозитории NOVA VPN. NOVA — основная Happ-подписка, AUTO — автоматический профиль для повседневного использования, BS AUTO — отдельный автоматический профиль со своей конфигурацией, NOVA VPN BS — ручной список до 300 серверов с обновлением раз в час.</div></details>
 <details><summary>Что делать, если кнопка копирования не сработала?</summary><div class="a">Ссылка отображается в отдельном поле окна подключения. Её можно выделить и скопировать вручную. Браузер может ограничивать автоматическое копирование, если сайт открыт не через HTTPS.</div></details>
+<details><summary>Почему кнопка «Добавить в Happ» не открывает приложение?</summary><div class="a">Встроенные браузеры Telegram и других приложений часто блокируют открытие сторонних программ. Открой сайт в обычном браузере (Safari или Chrome) и нажми кнопку ещё раз. Либо просто скопируй ссылку и добавь её в Happ вручную.</div></details>
 <details><summary>Сайт сам подключает VPN?</summary><div class="a">Нет. Сайт только показывает адрес подписки и копирует его в буфер обмена. Подключение настраивается отдельно в совместимом приложении.</div></details>
 <details><summary>Почему сайт работает быстро даже на слабом телефоне?</summary><div class="a">Мы не используем тяжёлых эффектов вроде размытий. Вся графика построена на SVG и CSS-градиентах, а анимации работают через transform и opacity. Для слабых устройств автоматически включается облегчённый режим.</div></details>
 </div>
@@ -1199,7 +1215,11 @@ html{scroll-behavior:auto}
 <h2 id="mTitle">Подписка NOVA VPN</h2>
 <p class="sheet-desc" id="mDesc">Скопируй адрес подписки и используй его в поле импорта по URL.</p>
 <div class="warn" id="mWarn"><b id="mWarnT">Обрати внимание</b><span id="mWarnX"></span></div>
-<div class="url" id="mUrl" tabindex="0" aria-label="Ссылка подписки"></div>
+<div class="url-head"><span>Ссылка подписки</span><button type="button" class="url-toggle" id="mUrlToggle" aria-controls="mUrl">Развернуть</button></div>
+<div class="url" id="mUrl" tabindex="0" role="button" aria-expanded="false" aria-label="Ссылка подписки — нажми, чтобы показать полностью">
+<span class="url-short" id="mUrlShort"></span>
+<span class="url-full" id="mUrlFull"></span>
+</div>
 <a class="btn btn--gold btn--wide" id="mHapp" href="#">Добавить в Happ</a>
 <button class="btn btn--ghost btn--wide copy" id="mCopy" type="button"></button>
 <details class="qr"><summary>QR-код для другого устройства</summary><div class="qr-box" id="mQr"></div></details>
@@ -1223,6 +1243,11 @@ const root = document.documentElement, body = document.body;
 const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const wideMQ = matchMedia('(min-width: 640px)');
 const tier = () => root.getAttribute('data-fx') || 'normal';
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IN_APP = /Telegram|Instagram|FBAN|FBAV|VKClient|OKApp|Line\/|Twitter/i.test(navigator.userAgent);
+const HAPP_PKG = 'com.happproxy';
+const HAPP_FALLBACK = 'https://github.com/Happ-proxy/happ-android/releases/latest';
 
 const SUBSCRIPTIONS = Object.freeze({
 standard:{name:'🎄NOVA VPN🎄',label:'Основная подписка · Happ',icon:'N',tone:'ice',btn:'btn--ice',
@@ -1264,7 +1289,7 @@ function showToast(text){
 toastText.textContent=text;
 toast.classList.add('show');
 clearTimeout(toastTimer);
-toastTimer=setTimeout(()=>toast.classList.remove('show'),2600);
+toastTimer=setTimeout(()=>toast.classList.remove('show'),3200);
 }
 
 /* ---------- копирование ---------- */
@@ -1322,9 +1347,30 @@ ctx.setTransform(1,0,0,1,0,0);ctx.scale(dpr,dpr);
 
 /* ---------- окно подписки ---------- */
 const scrim=$('scrim'),sheet=$('sheet'),mClose=$('mClose'),mCopy=$('mCopy'),mUrl=$('mUrl');
+const mUrlShort=$('mUrlShort'),mUrlFull=$('mUrlFull'),mUrlToggle=$('mUrlToggle');
 const mIcon=$('mIcon'),mTitle=$('mTitle'),mKind=$('mKind'),mDesc=$('mDesc');
 const mWarn=$('mWarn'),mWarnT=$('mWarnT'),mWarnX=$('mWarnX'),mHint=$('mHint'),mHapp=$('mHapp'),mQr=$('mQr'),qrDetails=document.querySelector('.qr');
-let pushed=false,activePlan='auto',lastFocus=null,resetTimer=0;
+let pushed=false,activePlan='auto',lastFocus=null,resetTimer=0,happTimer=0;
+
+function shortUrl(u){
+try{
+const x=new URL(u);
+const seg=x.pathname.split('/').filter(Boolean).pop()||'';
+let tail=seg;
+try{tail=decodeURIComponent(seg);}catch(e){}
+return x.host+'/…/'+tail;
+}catch(e){return u;}
+}
+function setUrlOpen(open){
+mUrl.classList.toggle('open',open);
+mUrl.setAttribute('aria-expanded',String(open));
+mUrlToggle.textContent=open?'Свернуть':'Развернуть';
+}
+mUrl.addEventListener('click',()=>setUrlOpen(!mUrl.classList.contains('open')));
+mUrl.addEventListener('keydown',e=>{
+if(e.key==='Enter'||e.key===' '){e.preventDefault();setUrlOpen(!mUrl.classList.contains('open'));}
+});
+mUrlToggle.addEventListener('click',()=>setUrlOpen(!mUrl.classList.contains('open')));
 
 function resetCopyButton(){
 clearTimeout(resetTimer);
@@ -1339,7 +1385,9 @@ mIcon.className='plan-ico'+(p.tone==='ice'?' plan-ico--ice':p.tone==='berry'?' p
 mTitle.textContent=p.name;
 mKind.textContent=p.label;
 mDesc.textContent=p.description;
-mUrl.textContent=p.url;
+mUrlFull.textContent=p.url;
+mUrlShort.textContent=shortUrl(p.url);
+setUrlOpen(false);
 mHapp.href='happ://add/'+p.url;
 mHapp.className='btn '+p.btn+' btn--wide';
 const q=QR[type];
@@ -1386,9 +1434,29 @@ const first=f[0],last=f[f.length-1];
 if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
 else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
 });
-mHapp.addEventListener('click',()=>setTimeout(()=>{if(!document.hidden)showToast('Happ не открылся? Скопируй ссылку и добавь её вручную');},1800));
+/* ---------- открытие Happ: телефон ---------- */
+mHapp.addEventListener('click',e=>{
+const p=SUBSCRIPTIONS[activePlan];if(!p)return;
+clearTimeout(happTimer);
+if(IS_ANDROID){
+e.preventDefault();
+const fallback=encodeURIComponent(HAPP_FALLBACK);
+location.href='intent://add/'+p.url+'#Intent;scheme=happ;package='+HAPP_PKG+';S.browser_fallback_url='+fallback+';end';
+happTimer=setTimeout(()=>{
+if(!document.hidden)showToast(IN_APP?'Открой сайт в Chrome: меню ⋮ → «Открыть в браузере», и нажми ещё раз':'Happ не открылся? Скопируй ссылку и добавь её в приложении вручную');
+},1600);
+}else if(IS_IOS){
+e.preventDefault();
+location.href='happ://add/'+p.url;
+happTimer=setTimeout(()=>{
+if(!document.hidden)showToast(IN_APP?'Открой сайт в Safari: меню «Поделиться» → «Открыть в Safari», и нажми ещё раз':'Happ не открылся? Скопируй ссылку и добавь её в приложении вручную');
+},1600);
+}else{
+happTimer=setTimeout(()=>{if(!document.hidden)showToast('Happ не открылся? Скопируй ссылку и добавь её вручную');},1800);
+}
+});
 function selectUrl(){
-try{const r=document.createRange();r.selectNodeContents(mUrl);const s=getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}
+try{const r=document.createRange();r.selectNodeContents(mUrlFull);const s=getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}
 }
 mCopy.addEventListener('click',async()=>{
 const p=SUBSCRIPTIONS[activePlan];if(!p)return;
@@ -1401,7 +1469,7 @@ clearTimeout(resetTimer);resetTimer=setTimeout(resetCopyButton,2300);
 }else{
 mCopy.disabled=false;
 showToast('Не удалось скопировать. Ссылка выделена — скопируй вручную.');
-selectUrl();mUrl.focus({preventScroll:true});
+setUrlOpen(true);selectUrl();mUrl.focus({preventScroll:true});
 }
 });
 
@@ -1794,9 +1862,8 @@ else showToast(await copyText(location.href)?'Адрес сайта скопир
 });
 
 /* ---------- кнопка под текущую ОС ---------- */
-const ua=navigator.userAgent;
 const osLinks=document.querySelectorAll('.os a');
-const osIdx=/Android/.test(ua)?0:/iPhone|iPad|iPod/.test(ua)?1:2;
+const osIdx=IS_ANDROID?0:IS_IOS?1:2;
 if(osLinks[osIdx])osLinks[osIdx].classList.replace('btn--ghost','btn--gold');
 
 /* ---------- появление секций ---------- */
