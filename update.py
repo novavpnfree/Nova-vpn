@@ -30,9 +30,10 @@ from aiohttp_socks import ProxyConnector
 SOURCES = [
     # FastNodes Top is a ranked feed of configurations with a current-run full-Xray pass.
     ("FastNodes Top", "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/top.txt"),
-    # User-requested Pizduk feeds: primary, auto2, and both whitelist variants.
+    # User-selected feeds for Happ.
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
-    ("Pizduk sub auto2", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/suB.auto2"),
+    ("Pizduk sub.auto", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub.auto"),
+    ("Zieng2 list universal", "https://hub.mos.ru/zieng2/wl/raw/main/list_universal.txt"),
     ("Pizduk whitelist", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
     ("Pizduk whitelist auto2", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl.auto2"),
     # Main feeds previously supplied by the user.
@@ -79,20 +80,10 @@ SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://
 MAX_SOURCE_BYTES = 12 * 1024 * 1024
 # Happ and NOVA JSON profiles are rebuilt only from the user's selected feeds.
 HAPP_SOURCE_NAMES = (
-    "FastNodes Top",
-    "Pizduk sub",
-    "Pizduk sub auto2",
-    "Pizduk whitelist",
-    "Pizduk whitelist auto2",
     "VLESSFORU",
-    "Pozor",
-    "Pozor extra",
-    "TGMansion",
-    "Sevcator",
-    "V2RayAggregator Eternity",
-    "V2RayAggregator",
-    "NoMoreWalls",
-    "Free Nodes",
+    "Pizduk sub",
+    "Pizduk sub.auto",
+    "Zieng2 list universal",
 )
 HAPP_REQUIRED_SOURCE_NAMES = (
     "Pizduk sub",
@@ -2300,6 +2291,13 @@ async def main():
         collected.extend((name, link) for link in valid)
         print("[SOURCE] " + name + ": received " + str(len(valid)) + " valid links")
 
+    # Keep an untouched copy for Happ. The user explicitly requested that
+    # these four feeds be imported without reachability or Xray checks.
+    happ_source_nodes = {
+        name: list(source_nodes.get(name, []))
+        for name in HAPP_SOURCE_NAMES
+    }
+
     source_nodes = await filter_live_source_nodes(source_nodes)
     source_nodes = await filter_xray_data_plane_nodes(source_nodes)
     refresh_real_subscription(source_nodes)
@@ -2316,102 +2314,56 @@ async def main():
         elif not source_nodes.get(name):
             profile_source_issues.append(name + " (no reachable endpoints)")
 
-    # Optional feeds add diversity; one unavailable optional feed must not
-    # prevent the complete subscription from refreshing.
-    happ_source_failures = [
-        name for name in HAPP_REQUIRED_SOURCE_NAMES
-        if any(failed_name == name for failed_name, _error in failed_sources)
-    ]
+    # Happ is built only from the four feeds selected by the user.
+    # No TCP/TLS reachability test, Xray probe, or latency ranking is applied.
+    # Keep URI-format parsing and de-duplication so happ.txt stays importable.
+    happ_candidates = []
+    missing_happ_sources = []
+    for source_name in HAPP_SOURCE_NAMES:
+        items = happ_source_nodes.get(source_name, [])
+        if not items:
+            missing_happ_sources.append(source_name)
+        for link in items:
+            happ_candidates.append((source_name, link))
 
-    if happ_source_failures:
-        print("[HAPP] update skipped because an original source did not load: "
-              + ", ".join(happ_source_failures)
-              + ". Keeping the previous happ.txt to avoid a partial list.")
+    unique = []
+    seen = set()
+    duplicate_count = 0
+    rejected_count = 0
+
+    for source_name, link in happ_candidates:
+        key = normalize_link_key(link)
+        if key in seen:
+            duplicate_count += 1
+            continue
+        if not valid_share_link(link):
+            rejected_count += 1
+            continue
+        seen.add(key)
+        unique.append(link)
+
+    print("[HAPP] selected_sources=" + str(len(HAPP_SOURCE_NAMES))
+          + ", raw_candidates=" + str(len(happ_candidates))
+          + ", unique_links=" + str(len(unique))
+          + ", duplicates=" + str(duplicate_count)
+          + ", malformed_links=" + str(rejected_count)
+          + ", connectivity_checks=0, xray_checks=0")
+    if missing_happ_sources:
+        print("[HAPP] feeds with no links this run: "
+              + ", ".join(missing_happ_sources))
+
+    # Publish whatever the selected feeds returned. Do not retain old
+    # FastNodes/other-feed entries and do not require a minimum node count.
+    output = HEADER + "\n".join(unique) + ("\n" if unique else "")
+    with open("happ.txt", "r", encoding="utf-8") as existing_file:
+        old_output = existing_file.read()
+    if output == old_output:
+        print("[WRITE] happ.txt unchanged")
     else:
-        # Rebuild from the current contents of the original feeds on every run.
-        # A server removed upstream disappears here; a newly published server is added.
-        ranked_candidates = []
-        source_lists = [source_nodes.get(name, []) for name in HAPP_SOURCE_NAMES]
-        for source_index, (source_name, items) in enumerate(zip(HAPP_SOURCE_NAMES, source_lists)):
-            for position, link in enumerate(items):
-                key = normalize_link_key(link)
-                if source_name == "FastNodes Top":
-                    # Preserve the upstream Top ranking; this feed requires
-                    # current-run full-Xray verification at its publisher.
-                    latency_ms = LIVE_LATENCY_BY_KEY.get(key)
-                    if latency_ms is None or latency_ms > MAX_PROXY_LATENCY_MS:
-                        continue
-                    ranked_candidates.append((0, position, float(latency_ms), source_index, link))
-                else:
-                    # Other feeds must pass our own full-Xray HTTPS round-trip.
-                    latency_ms = LIVE_PROXY_LATENCY_BY_KEY.get(key)
-                    if latency_ms is None or latency_ms > MAX_PROXY_LATENCY_MS:
-                        continue
-                    ranked_candidates.append((1, float(latency_ms), position, source_index, link))
-
-        # Prefer the externally ranked full-Xray Top feed, then our own
-        # full-Xray passes from the remaining public feeds.
-        ranked_candidates.sort(key=lambda item: item[:4])
-        happ_candidates = [item[4] for item in ranked_candidates]
-
-        unique = []
-        seen = set()
-        duplicate_count = 0
-        rejected_count = 0
-
-        for link in happ_candidates:
-            key = normalize_link_key(link)
-            if key in seen:
-                duplicate_count += 1
-                continue
-            if not valid_share_link(link):
-                rejected_count += 1
-                continue
-            seen.add(key)
-            unique.append(link)
-            if len(unique) >= MAX_NODES:
-                break
-
-        local_proxy_latencies = [
-            LIVE_PROXY_LATENCY_BY_KEY[normalize_link_key(link)]
-            for link in unique
-            if normalize_link_key(link) in LIVE_PROXY_LATENCY_BY_KEY
-        ]
-        upstream_top_count = sum(
-            1 for link in unique
-            if normalize_link_key(link) not in LIVE_PROXY_LATENCY_BY_KEY
-        )
-        print("[HAPP] sources=" + str(len(HAPP_SOURCE_NAMES))
-              + ", evidence_candidates=" + str(len(happ_candidates))
-              + ", unique_selected=" + str(len(unique))
-              + ", upstream_top=" + str(upstream_top_count)
-              + ", local_full_xray=" + str(len(local_proxy_latencies))
-              + ", duplicates=" + str(duplicate_count)
-              + ", rejected=" + str(rejected_count))
-        if local_proxy_latencies:
-            print("[HAPP] local_proxy_ms="
-                  + str(round(min(local_proxy_latencies), 2)) + "-"
-                  + str(round(max(local_proxy_latencies), 2)))
-        print("[LIMIT] selected " + str(len(unique)) + "/" + str(MAX_NODES)
-              + " ranked and verified nodes")
-
-        # Do not wipe a good subscription if the upstream feeds return almost nothing.
-        if len(unique) < MIN_NODES_TO_PUBLISH:
-            print("[HAPP] refusing to replace happ.txt: only "
-                  + str(len(unique)) + " unique nodes; minimum is "
-                  + str(MIN_NODES_TO_PUBLISH)
-                  + ". Keeping the previous subscription.")
-        else:
-            output = HEADER + "\n".join(unique) + "\n"
-            with open("happ.txt", "r", encoding="utf-8") as existing_file:
-                old_output = existing_file.read()
-            if output == old_output:
-                print("[WRITE] happ.txt unchanged")
-            else:
-                with open("happ.txt", "w", encoding="utf-8", newline="\n") as output_file:
-                    output_file.write(output)
-                print("[WRITE] happ.txt updated with "
-                      + str(len(unique)) + " current Happ links")
+        with open("happ.txt", "w", encoding="utf-8", newline="\n") as output_file:
+            output_file.write(output)
+        print("[WRITE] happ.txt replaced with "
+              + str(len(unique)) + " links from the four selected feeds")
 
     print("[JSON-SUMMARY] " + json.dumps(JSON_STATS, ensure_ascii=False, sort_keys=True))
     print("[SUMMARY] sources=" + str(len(SOURCES))
