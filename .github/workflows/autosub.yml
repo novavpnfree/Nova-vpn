@@ -58,25 +58,28 @@ jobs:
               for line in content.splitlines()
               if line.strip().lower().startswith(schemes)
           ]
+          from update import MIN_NODES_TO_PUBLISH
+          if len(links) < MIN_NODES_TO_PUBLISH:
+              raise SystemExit(
+                  f"happ.txt has only {len(links)} nodes; "
+                  f"need at least {MIN_NODES_TO_PUBLISH} verified nodes"
+              )
           if len(set(normalize_link_key(link) for link in links)) != len(links):
               raise SystemExit("happ.txt contains duplicate server links")
           if "#profile-update-interval: 1" not in content:
               raise SystemExit("happ.txt must auto-update every hour")
-          print(f"happ.txt validated: {len(links)} unique servers")
+          print(f"happ.txt validated: {len(links)} unique verified servers")
           PY
       - name: Commit updated Happ subscription
         run: |
-          git add happ.txt
-          if git diff --cached --quiet -- happ.txt; then
-            echo "happ.txt unchanged"
+          git add -- happ.txt "Real nova vpn" "Nova vpn bs" "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"
+          if git diff --cached --quiet; then
+            echo "No verified subscription files changed"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update Happ subscription"
-          # update.py generates other tracked/untracked profile files too.
-          # Keep only the committed happ.txt change when syncing with main.
-          git stash push --include-untracked -m "temporary generated subscription outputs" || true
+          git commit -m "chore: refresh verified NOVA VPN subscriptions"
           for attempt in 1 2 3; do
             git pull --rebase origin main
             if git push; then
@@ -85,5 +88,5 @@ jobs:
             echo "Push retry $attempt failed"
             sleep 2
           done
-          echo "Could not publish happ.txt after 3 attempts"
+          echo "Could not publish verified subscriptions after 3 attempts"
           exit 1

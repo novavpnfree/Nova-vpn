@@ -28,9 +28,13 @@ from aiohttp_socks import ProxyConnector
 
 
 SOURCES = [
-    # FastNodes Top is a ranked feed of configurations with a current-run full-Xray pass.
-    ("FastNodes Top", "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/top.txt"),
-    # User-selected feeds for Happ.
+    # Independently verified public feeds. NOVA still rechecks each selected node.
+    ("FastNodes Verified", "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/verified.txt"),
+    ("Morpheus Verified", "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified.txt"),
+    ("Free-Nodes Public", "https://735754647.github.io/Free-Nodes/v2ray.txt"),
+    ("NodesRadar V2Ray", "https://radarhub.top/v2ray.txt"),
+    ("Firefox Public Feed", "https://raw.githubusercontent.com/firefoxmmx2/v2rayshare_subcription/main/subscription/vray_sub.txt"),
+    # User-selected feeds for NOVA.
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
     ("Pizduk sub.auto", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub.auto"),
     ("Zieng2 list universal", "https://hub.mos.ru/zieng2/wl/raw/main/list_universal.txt"),
@@ -78,13 +82,8 @@ RU_BYPASS_DOMAINS = [
 
 SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
 MAX_SOURCE_BYTES = 12 * 1024 * 1024
-# Happ and NOVA JSON profiles are rebuilt only from the user's selected feeds.
-HAPP_SOURCE_NAMES = (
-    "VLESSFORU",
-    "Pizduk sub",
-    "Pizduk sub.auto",
-    "Zieng2 list universal",
-)
+# Happ considers every configured public feed, but only after current-run verification.
+HAPP_SOURCE_NAMES = tuple(name for name, _url in SOURCES)
 HAPP_REQUIRED_SOURCE_NAMES = (
     "Pizduk sub",
     "VLESSFORU",
@@ -101,6 +100,7 @@ BS_EXTRA_SOURCE_NAMES = (
 )
 MAX_NODES = 60
 MIN_NODES_TO_PUBLISH = 20
+MAX_HAPP_NODES = 300
 MAX_PROXY_LATENCY_MS = 2000.0
 MIN_BS_SUBSCRIPTION_NODES = 40
 MAX_BS_SUBSCRIPTION_NODES = 300
@@ -110,7 +110,11 @@ LIVE_CHECK_TIMEOUT = 3.5
 DEEP_CHECK_CONCURRENCY = 24
 DEEP_CHECK_TIMEOUT = 7.0
 DEEP_CHECK_LIMITS = {
-    "FastNodes Top": 80,
+    "FastNodes Verified": 250,
+    "Morpheus Verified": 180,
+    "Free-Nodes Public": 100,
+    "NodesRadar V2Ray": 80,
+    "Firefox Public Feed": 60,
     "Pizduk sub": 12,
     "Pizduk sub auto2": 10,
     "Pizduk whitelist": 8,
@@ -1574,6 +1578,11 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
     # Then other current subscriptions; every run fetches their latest URL contents.
     # VLESSFORU is intentionally excluded from AUTO and BS AUTO.
     source_order = [
+        "FastNodes Verified",
+        "Morpheus Verified",
+        "Free-Nodes Public",
+        "NodesRadar V2Ray",
+        "Firefox Public Feed",
         "Pizduk sub", "Pozor", "Free Nodes",
     ]
     bs_pool = []
@@ -1858,34 +1867,53 @@ async def filter_live_source_nodes(source_nodes):
     global LIVE_LATENCY_BY_KEY
     LIVE_LATENCY_BY_KEY = {}
     filtered = {name: [] for name in source_nodes}
-    checks = []
+    pending_by_source = {name: [] for name in source_nodes}
     unchecked = 0
     udp_unverified = 0
-    checked_count = 0
 
     for source_name, links in source_nodes.items():
         for index, link in enumerate(links, start=1):
             outbound = share_uri_to_xray(link, source_name, index)
             if outbound is None:
-                # Leave schemes that this Xray converter does not support
-                # untouched rather than silently deleting otherwise valid URIs.
-                filtered[source_name].append(link)
+                # Unsupported schemes remain out of the verified publication pool.
                 unchecked += 1
                 continue
 
             protocol = str(outbound.get("protocol") or "").lower()
             if protocol in ("hysteria", "hysteria2"):
-                filtered[source_name].append(link)
+                # QUIC cannot be established with a TCP-only check. The later
+                # Xray data-plane test must pass before these links are published.
+                pending_by_source[source_name].append((source_name, link, outbound))
                 udp_unverified += 1
                 continue
 
-            if checked_count >= MAX_LIVENESS_CHECKS:
-                filtered[source_name].append(link)
-                unchecked += 1
-                continue
+            pending_by_source[source_name].append((source_name, link, outbound))
 
-            checks.append((source_name, link, outbound))
-            checked_count += 1
+    # Allocate the TCP/TLS check budget round-robin across feeds.
+    checks = []
+    source_indexes = Counter()
+    source_order = list(pending_by_source)
+    while len(checks) < MAX_LIVENESS_CHECKS:
+        added = False
+        for source_name in source_order:
+            items = pending_by_source[source_name]
+            item_index = source_indexes[source_name]
+            if item_index >= len(items):
+                continue
+            checks.append(items[item_index])
+            source_indexes[source_name] += 1
+            added = True
+            if len(checks) >= MAX_LIVENESS_CHECKS:
+                break
+        if not added:
+            break
+
+    # Candidates beyond the TCP/TLS budget are not treated as failed. They may
+    # still receive the stricter Xray data-plane check in the next stage.
+    for source_name in source_order:
+        for _name, link, _outbound in pending_by_source[source_name][source_indexes[source_name]:]:
+            filtered[source_name].append(link)
+            unchecked += 1
 
     semaphore = asyncio.Semaphore(LIVE_CHECK_CONCURRENCY)
     statuses = await asyncio.gather(
@@ -1906,11 +1934,10 @@ async def filter_live_source_nodes(source_nodes):
             LIVE_LATENCY_BY_KEY[normalize_link_key(link)] = float(latency_ms)
             reachable += 1
 
-    # Stable sort: fastest measured TCP/TLS endpoints first; unverified UDP
-    # endpoints remain available but follow measured servers in each feed.
+    # Stable sort: fastest measured TCP/TLS endpoints first. Keep the externally
+    # ranked FastNodes order because that source already publishes test evidence.
     for source_name, links in filtered.items():
-        # FastNodes Top is already ranked by its current-run full-Xray checks.
-        if source_name == "FastNodes Top":
+        if source_name == "FastNodes Verified":
             continue
         links.sort(key=lambda link: LIVE_LATENCY_BY_KEY.get(normalize_link_key(link), 1e9))
 
@@ -2075,7 +2102,7 @@ async def probe_xray_data_plane(outbound, semaphore):
 
 
 async def filter_xray_data_plane_nodes(source_nodes):
-    """Use upstream full-Xray evidence for FastNodes Top and verify other feeds locally."""
+    """Use upstream full-Xray evidence for FastNodes Verified and verify other feeds locally."""
     global LIVE_LATENCY_BY_KEY, LIVE_PROXY_LATENCY_BY_KEY
 
     xray_bin = os.environ.get("XRAY_BIN", "").strip()
@@ -2090,10 +2117,10 @@ async def filter_xray_data_plane_nodes(source_nodes):
     candidates_by_identity = {}
 
     for source_name, links in source_nodes.items():
-        # FastNodes Top is published only after the upstream collector's
+        # FastNodes Verified is published only after the upstream collector's
         # current-run full-Xray HTTPS round-trip. Keep its ranking intact and
         # independently require a successful TCP/TLS check in this workflow.
-        if source_name == "FastNodes Top":
+        if source_name == "FastNodes Verified":
             continue
 
         limit = DEEP_CHECK_LIMITS.get(source_name, 0)
@@ -2139,24 +2166,24 @@ async def filter_xray_data_plane_nodes(source_nodes):
     source_alive = Counter()
     source_failed = Counter()
 
-    # FastNodes Top has current-run full-Xray evidence from its publisher.
+    # FastNodes Verified has current-run full-Xray evidence from its publisher.
     # This workflow adds its own TCP/TLS reachability test and preserves its
     # already-ranked order; it does not mislabel TCP latency as proxy latency.
-    for index, link in enumerate(source_nodes.get("FastNodes Top", []), start=1):
+    for index, link in enumerate(source_nodes.get("FastNodes Verified", []), start=1):
         key = normalize_link_key(link)
         tcp_latency = LIVE_LATENCY_BY_KEY.get(key)
-        outbound = share_uri_to_xray(link, "FastNodes Top", index)
+        outbound = share_uri_to_xray(link, "FastNodes Verified", index)
         if (
             outbound is not None
             and tcp_latency is not None
             and tcp_latency <= MAX_PROXY_LATENCY_MS
         ):
-            filtered["FastNodes Top"].append(link)
-            source_alive["FastNodes Top"] += 1
+            filtered["FastNodes Verified"].append(link)
+            source_alive["FastNodes Verified"] += 1
 
-    print("[XRAY-PROBE] FastNodes Top: upstream_full_xray_verified="
-          + str(len(filtered["FastNodes Top"]))
-          + ", additionally_tcp_tls_reachable=" + str(len(filtered["FastNodes Top"])))
+    print("[XRAY-PROBE] FastNodes Verified: upstream_full_xray_verified="
+          + str(len(filtered["FastNodes Verified"]))
+          + ", additionally_tcp_tls_reachable=" + str(len(filtered["FastNodes Verified"])))
 
     # Other sources are kept only when this runner completes a real HTTPS
     # request through the configured Xray outbound within the latency ceiling.
@@ -2171,7 +2198,7 @@ async def filter_xray_data_plane_nodes(source_nodes):
         source_alive[source_name] += 1
 
     for source_name in source_nodes:
-        if source_name == "FastNodes Top":
+        if source_name == "FastNodes Verified":
             continue
         print(
             "[XRAY-PROBE] " + source_name
@@ -2299,13 +2326,7 @@ async def main():
         collected.extend((name, link) for link in valid)
         print("[SOURCE] " + name + ": received " + str(len(valid)) + " valid links")
 
-    # Keep an untouched copy for Happ. The user explicitly requested that
-    # these four feeds be imported without reachability or Xray checks.
-    happ_source_nodes = {
-        name: list(source_nodes.get(name, []))
-        for name in HAPP_SOURCE_NAMES
-    }
-
+    # Every downstream profile uses the same current-run verified source pool.
     source_nodes = await filter_live_source_nodes(source_nodes)
     source_nodes = await filter_xray_data_plane_nodes(source_nodes)
     refresh_real_subscription(source_nodes)
@@ -2322,56 +2343,74 @@ async def main():
         elif not source_nodes.get(name):
             profile_source_issues.append(name + " (no reachable endpoints)")
 
-    # Happ is built only from the four feeds selected by the user.
-    # No TCP/TLS reachability test, Xray probe, or latency ranking is applied.
-    # Keep URI-format parsing and de-duplication so happ.txt stays importable.
-    happ_candidates = []
-    missing_happ_sources = []
-    for source_name in HAPP_SOURCE_NAMES:
-        items = happ_source_nodes.get(source_name, [])
-        if not items:
-            missing_happ_sources.append(source_name)
-        for link in items:
-            happ_candidates.append((source_name, link))
+    # Happ is assembled only from links that passed this run's checks.
+    # FastNodes Verified carries upstream full-Xray evidence and is also checked
+    # for TCP/TLS reachability here; all other feeds receive a local Xray HTTPS test.
+    happ_source_lists = [
+        (source_name, list(source_nodes.get(source_name, [])))
+        for source_name in HAPP_SOURCE_NAMES
+    ]
+    missing_happ_sources = [
+        source_name for source_name, items in happ_source_lists if not items
+    ]
 
     unique = []
     seen = set()
     duplicate_count = 0
     rejected_count = 0
+    max_source_length = max(
+        (len(items) for _source_name, items in happ_source_lists), default=0
+    )
 
-    for source_name, link in happ_candidates:
-        key = normalize_link_key(link)
-        if key in seen:
-            duplicate_count += 1
-            continue
-        if not valid_share_link(link):
-            rejected_count += 1
-            continue
-        seen.add(key)
-        unique.append(link)
+    # Round-robin across providers so one huge feed cannot fill the subscription
+    # before smaller independent sources contribute any verified nodes.
+    for index in range(max_source_length):
+        for source_name, items in happ_source_lists:
+            if index >= len(items):
+                continue
+            link = items[index].strip()
+            key = normalize_link_key(link)
+            if key in seen:
+                duplicate_count += 1
+                continue
+            if not valid_share_link(link):
+                rejected_count += 1
+                continue
+            seen.add(key)
+            unique.append(link)
+            if len(unique) >= MAX_HAPP_NODES:
+                break
+        if len(unique) >= MAX_HAPP_NODES:
+            break
 
+    verified_candidates = sum(len(items) for _name, items in happ_source_lists)
     print("[HAPP] selected_sources=" + str(len(HAPP_SOURCE_NAMES))
-          + ", raw_candidates=" + str(len(happ_candidates))
+          + ", verified_candidates=" + str(verified_candidates)
           + ", unique_links=" + str(len(unique))
           + ", duplicates=" + str(duplicate_count)
           + ", malformed_links=" + str(rejected_count)
-          + ", connectivity_checks=0, xray_checks=0")
+          + ", cap=" + str(MAX_HAPP_NODES))
     if missing_happ_sources:
         print("[HAPP] feeds with no links this run: "
               + ", ".join(missing_happ_sources))
 
-    # Publish whatever the selected feeds returned. Do not retain old
-    # FastNodes/other-feed entries and do not require a minimum node count.
-    output = HEADER + "\n".join(unique) + ("\n" if unique else "")
-    with open("happ.txt", "r", encoding="utf-8") as existing_file:
-        old_output = existing_file.read()
-    if output == old_output:
-        print("[WRITE] happ.txt unchanged")
+    # Never replace the last known-good subscription with an undersized test result.
+    if len(unique) < MIN_NODES_TO_PUBLISH:
+        print("[WRITE] keeping previous happ.txt: only "
+              + str(len(unique)) + " verified links; minimum is "
+              + str(MIN_NODES_TO_PUBLISH))
     else:
-        with open("happ.txt", "w", encoding="utf-8", newline="\n") as output_file:
-            output_file.write(output)
-        print("[WRITE] happ.txt replaced with "
-              + str(len(unique)) + " links from the four selected feeds")
+        output = HEADER + "\n".join(unique) + "\n"
+        with open("happ.txt", "r", encoding="utf-8") as existing_file:
+            old_output = existing_file.read()
+        if output == old_output:
+            print("[WRITE] happ.txt unchanged")
+        else:
+            with open("happ.txt", "w", encoding="utf-8", newline="\n") as output_file:
+                output_file.write(output)
+            print("[WRITE] happ.txt replaced with "
+                  + str(len(unique)) + " currently verified links from "
+                  + str(len(HAPP_SOURCE_NAMES)) + " public feeds")
 
     print("[JSON-SUMMARY] " + json.dumps(JSON_STATS, ensure_ascii=False, sort_keys=True))
     print("[SUMMARY] sources=" + str(len(SOURCES))
