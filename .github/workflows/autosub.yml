@@ -29,6 +29,20 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install aiohttp aiohttp_socks
+      - name: Install Xray core for full proxy checks
+        env:
+          XRAY_VERSION: v26.12.22
+          XRAY_SHA256: 70d9c5eaee8950b117c1a00ee118ae1e65d3bfd4217c7447a4b37b0cb9d7d34e
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/xray-linux-64.zip"
+          curl -fsSL --retry 3 "https://github.com/XTLS/Xray-core/releases/download/${XRAY_VERSION}/Xray-linux-64.zip" -o "$archive"
+          echo "${XRAY_SHA256}  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/xray"
+          unzip -q "$archive" xray -d "$RUNNER_TEMP/xray"
+          chmod +x "$RUNNER_TEMP/xray/xray"
+          "$RUNNER_TEMP/xray/xray" version
+          echo "XRAY_BIN=$RUNNER_TEMP/xray/xray" >> "$GITHUB_ENV"
       - name: Build Happ subscription
         run: python update.py
       - name: Validate Happ subscription
