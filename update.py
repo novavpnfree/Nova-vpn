@@ -2300,14 +2300,13 @@ async def main():
         happ_candidates = []
         source_lists = [source_nodes.get(name, []) for name in HAPP_SOURCE_NAMES]
         longest_source = max((len(items) for items in source_lists), default=0)
+        # Collect the full round-robin candidate pool before de-duplication.
+        # Applying MAX_NODES here used to discard later unique servers when
+        # early feeds contained many duplicates.
         for index in range(longest_source):
             for items in source_lists:
                 if index < len(items):
                     happ_candidates.append(items[index])
-                    if len(happ_candidates) >= MAX_NODES:
-                        break
-            if len(happ_candidates) >= MAX_NODES:
-                break
 
         unique = []
         seen = set()
