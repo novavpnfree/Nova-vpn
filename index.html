@@ -53,7 +53,7 @@ body{position:relative;margin:0;min-width:320px;overflow-x:hidden;overflow-x:cli
 img,svg{display:block;max-width:100%}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
-a,summary,.srv,.chip-f,.quiz-opt,.letter-env,.url{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a,summary,.srv,.chip-f,.quiz-opt,.letter-env{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 ::selection{background:var(--gold);color:#141024}
 :focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:8px}
@@ -101,7 +101,6 @@ background:linear-gradient(90deg,transparent,rgba(255,242,208,.95));animation:co
 .snow .s3{--tile:440px;--dur:12s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cg fill='%23ecf6ff'%3E%3Ccircle cx='90' cy='120' r='3.4' opacity='.4'/%3E%3Ccircle cx='260' cy='60' r='3' opacity='.35'/%3E%3Ccircle cx='380' cy='240' r='3.6' opacity='.45'/%3E%3Ccircle cx='150' cy='330' r='3.2' opacity='.4'/%3E%3Ccircle cx='320' cy='400' r='3' opacity='.35'/%3E%3C/g%3E%3C/svg%3E")}
 [data-fx="normal"] .snow .s3,[data-fx="lite"] .snow .s3,[data-fx="lite"] .snow .s2{display:none}
 html[data-snow="off"] .snow{display:none}
-.modal-open .snow i{animation-play-state:paused}
 /* ---------- прогресс ---------- */
 .progress{position:fixed;left:0;top:0;width:100%;height:3px;z-index:120;pointer-events:none;background:linear-gradient(90deg,var(--ice),var(--gold) 55%,var(--berry));transform:scaleX(0);transform-origin:0 50%}
 /* ---------- шапка ---------- */
@@ -168,7 +167,7 @@ font:600 15px/1.1 var(--f-body);text-decoration:none;cursor:pointer;touch-action
 transition:transform .2s var(--ease),background-color .2s,border-color .2s,filter .2s}
 .btn svg{width:17px;height:17px;flex:0 0 auto}
 .btn:active{transform:scale(.98)}
-.btn:disabled{opacity:.65;cursor:default;transform:none}
+.btn:disabled{opacity:.75;cursor:default;transform:none}
 .btn--gold{color:#1c1405;border-color:rgba(255,244,214,.8);background:linear-gradient(180deg,#ffe9b4,#f0c96f 55%,#d6a24a);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 22px -8px rgba(214,162,74,.55)}
 .btn--ice{color:#f4faff;border-color:rgba(159,216,255,.5);background:linear-gradient(180deg,#4d94cd,#2a6398 58%,#173d61);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 22px -8px rgba(45,103,156,.6)}
 .btn--berry{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.28);border-color:rgba(255,150,168,.5);background:linear-gradient(180deg,#f0576f,#c62740 58%,#8d1a2c);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px -8px rgba(198,39,64,.6)}
@@ -176,6 +175,8 @@ transition:transform .2s var(--ease),background-color .2s,border-color .2s,filte
 .btn--ghost{color:#dcecff;border-color:rgba(159,216,255,.3);background:rgba(30,80,130,.22)}
 .btn--wide{width:100%}
 .btn--sm{min-height:42px;padding:0 18px;font-size:13.5px}
+.btn.done,.btn.done:disabled{opacity:1;color:#04241a;text-shadow:none;border-color:rgba(160,240,205,.75);background:linear-gradient(180deg,#c9f8e3,#62dba7 60%,#2f9f78);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 22px -8px rgba(44,155,118,.55)}
+.copy-fallback{flex-basis:100%;width:100%;margin-top:8px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:rgba(0,5,16,.55);color:#d5ebff;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 @media (hover:hover){
 .nav a:hover{color:#fff}.nav a:hover::after{transform:scaleX(1)}
 .btn:not(:disabled):hover{transform:translateY(-2px)}
@@ -461,61 +462,6 @@ background:radial-gradient(80% 80% at 50% 0%,rgba(243,211,145,.14),transparent 6
 .flinks a{padding:6px 0;color:var(--muted);font-size:14px;text-decoration:none;transition:color .2s}
 .flinks a:hover{color:var(--gold)}
 .fbot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 22px;border-top:1px solid rgba(160,200,245,.1);color:#7d92ad;font-size:12.5px;text-align:center}
-/* ---------- компактная шторка подписки ---------- */
-.scrim{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,14,.88);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
-.scrim.open{opacity:1;visibility:visible;transition-delay:0s}
-.sheet{position:relative;width:100%;max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain;
-padding:8px 16px max(14px,env(safe-area-inset-bottom));
-border:1px solid var(--line-2);border-bottom:0;border-radius:22px 22px 0 0;
-background:radial-gradient(70% 40% at 100% 0%,rgba(55,130,200,.22),transparent 70%),linear-gradient(160deg,#0e2144,#050f24);
-transform:translate3d(0,26px,0);transition:transform .3s var(--ease)}
-.scrim.open .sheet{transform:none}
-.sheet-grip{width:38px;height:4px;margin:2px auto 10px;border-radius:99px;background:rgba(160,200,245,.28)}
-.sheet-top{display:flex;align-items:center;gap:11px}
-.sheet .plan-ico{width:40px;height:40px;border-radius:12px;font-size:22px}
-.sheet-head{flex:1;min-width:0}
-.sheet h2{margin:0;font:600 21px/1.15 var(--f-display);overflow-wrap:anywhere}
-.sheet-kind{margin:2px 0 0;color:var(--gold);font-size:11.5px;font-weight:600}
-.sheet-x{flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line-2);border-radius:50%;background:rgba(159,216,255,.07);color:var(--soft);font:400 20px/1 var(--f-body);cursor:pointer;touch-action:manipulation;transition:border-color .2s,color .2s}
-.sheet-x:hover{border-color:rgba(255,84,112,.6);color:#fff}
-.sheet-desc{margin:10px 0 0;color:var(--soft);font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.warn{display:none;margin-top:10px;padding:9px 11px;border:1px solid rgba(243,211,145,.2);border-left:3px solid var(--gold);border-radius:10px;color:var(--soft);font-size:12px;line-height:1.5;background:rgba(243,211,145,.06)}
-.warn.on{display:block}
-.warn.ice{border-color:rgba(159,216,255,.25);border-left-color:var(--ice);background:rgba(63,134,196,.1)}
-.warn.berry{border-color:rgba(255,84,112,.25);border-left-color:var(--berry);background:rgba(255,84,112,.08)}
-.warn.mint{border-color:rgba(121,230,189,.25);border-left-color:var(--mint);background:rgba(44,155,118,.1)}
-.warn b{display:block;margin-bottom:2px;color:var(--gold);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
-.warn.ice b{color:var(--ice)}.warn.berry b{color:var(--berry)}.warn.mint b{color:var(--mint)}
-.url{position:relative;display:flex;align-items:center;min-height:44px;margin:12px 0 0;padding:10px 34px 10px 12px;border:1px solid var(--line-2);border-radius:12px;background:rgba(0,5,16,.55);cursor:pointer;transition:border-color .2s}
-.url:hover{border-color:rgba(159,216,255,.45)}
-.url::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;transition:transform .2s var(--ease)}
-.url.open{display:block}
-.url.open::after{transform:translateY(-50%) rotate(180deg)}
-.url-short{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5ebff;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
-.url-full{display:none;color:#d5ebff;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-.url.open .url-short{display:none}
-.url.open .url-full{display:block}
-.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.sheet-actions .btn{min-height:46px;padding:0 10px;font-size:13.5px;gap:7px}
-.sheet-actions .btn svg{width:15px;height:15px}
-.copy.done{color:#04241a;border-color:rgba(160,240,205,.7);background:linear-gradient(180deg,#c9f8e3,#62dba7 60%,#2f9f78)}
-.qr{margin-top:6px;text-align:center;color:var(--soft);font-size:12.5px}
-.qr summary{cursor:pointer;padding:7px;list-style:none}
-.qr summary::-webkit-details-marker{display:none}
-.qr summary::after{content:' ▾';color:var(--muted)}
-.qr[open] summary::after{content:' ▴'}
-.qr-box{display:inline-block;margin:6px auto 0;padding:9px;border-radius:14px;background:#fff}
-.qr svg{width:180px;height:180px}
-.hint{display:none}
-@media (min-width:640px){
-.scrim{align-items:center;padding:20px}
-.sheet{width:min(430px,100%);padding:20px 22px 18px;border-bottom:1px solid var(--line-2);border-radius:22px;transform:translate3d(0,18px,0) scale(.98)}
-.scrim.open .sheet{transform:none}
-.sheet-grip{display:none}
-.sheet-desc{display:block;-webkit-line-clamp:unset}
-.hint{display:block;margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.55;text-align:center}
-.qr svg{width:200px;height:200px}
-}
 /* ---------- тост, наверх, конфетти ---------- */
 .toast{position:fixed;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:130;display:flex;align-items:center;gap:12px;max-width:420px;margin-inline:auto;padding:13px 16px;border:1px solid rgba(160,240,205,.35);border-radius:16px;
 color:#f2fbf7;font-size:14px;font-weight:600;background:#0a2a26;box-shadow:0 20px 40px -24px #000;opacity:0;transform:translate3d(0,14px,0);pointer-events:none;transition:opacity .22s,transform .22s}
@@ -546,9 +492,6 @@ opacity:0;pointer-events:none;transform:translate3d(0,10px,0);transition:opacity
 .compare.in .compare-row:nth-child(n+3){animation-delay:.07s}.compare.in .compare-row:nth-child(n+5){animation-delay:.14s}.compare.in .compare-row:nth-child(n+7){animation-delay:.21s}
 .hero h1 span{animation:up .8s var(--ease) .35s backwards}
 .stats>div{animation:pop .5s var(--ease) .45s backwards}.stats>div:nth-child(n+2){animation-delay:.55s}.stats>div:nth-child(n+3){animation-delay:.65s}.stats>div:nth-child(n+4){animation-delay:.75s}
-.scrim.open .sheet>:not(.sheet-grip){animation:up .4s var(--ease) backwards}
-.scrim.open .sheet>:nth-child(n+4){animation-delay:.05s}
-.scrim.open .sheet>:nth-child(n+6){animation-delay:.1s}
 .mnav.open a{animation:slide .35s var(--ease) backwards}.mnav.open a:nth-child(n+2){animation-delay:.04s}.mnav.open a:nth-child(n+3){animation-delay:.08s}.mnav.open a:nth-child(n+4){animation-delay:.12s}.mnav.open a:nth-child(n+5){animation-delay:.16s}
 .quiz-step:not([hidden]) .quiz-opt{animation:slide .4s var(--ease) backwards}
 .quiz-step .quiz-opt:nth-child(2){animation-delay:.07s}.quiz-step .quiz-opt:nth-child(3){animation-delay:.14s}
@@ -557,6 +500,7 @@ opacity:0;pointer-events:none;transform:translate3d(0,10px,0);transition:opacity
 .cta .btn--gold{position:relative;overflow:hidden}
 .cta .btn--gold::after{content:'';position:absolute;top:0;bottom:0;left:-60px;width:36px;background:rgba(255,255,255,.4);transform:skewX(-20deg);animation:shine 4.5s infinite}
 [data-fx=lite] .btn--gold::after{display:none}
+.btn.done::after{display:none}
 @keyframes shine{60%,100%{transform:translateX(620px) skewX(-20deg)}}
 .is-paused,.is-paused *{animation-play-state:paused!important}
 .is-hidden *{animation-play-state:paused!important}
@@ -692,9 +636,6 @@ opacity:0;pointer-events:none;transform:translate3d(0,10px,0);transition:opacity
 .quiz{padding:20px 12px 22px}
 .count{padding:18px 10px}
 .cells .cell b{font-size:30px}
-.sheet{padding:6px 12px max(12px,env(safe-area-inset-bottom))}
-.sheet h2{font-size:19px}
-.sheet-actions .btn{font-size:12.5px;padding:0 8px;gap:6px}
 }
 /* ---------- AMOLED ---------- */
 html[data-bg=oled]{--ink:#000;--panel:#07080b;--line:rgba(255,255,255,.1);--line-2:rgba(255,255,255,.18);background:#000}
@@ -704,12 +645,12 @@ html[data-bg=oled] .aurora{display:none}
 html[data-bg=oled] .grain{opacity:.035}
 html[data-bg=oled] .skyline{background:none}
 html[data-bg=oled] :is(.topbar,.topbar.is-stuck,.footer,.trust>div,.faq details,.faq details[open],.totop){background:#000}
-html[data-bg=oled] :is(.plan,.quiz,.quiz-result,.letter,.count,.compare,.ny,.sheet,.box,.set){background:#050608}
+html[data-bg=oled] :is(.plan,.quiz,.quiz-result,.letter,.count,.compare,.ny,.box,.set){background:#050608}
 html[data-bg=oled] :is(.step-n,.compare-row>.cell:first-child,.compare-head>div:first-child){background:#0b0c10}
 html[data-bg=oled] #sQ{background:#000}
 html[data-bg=oled] .compare-wrap::after{background:linear-gradient(90deg,transparent,rgba(0,0,0,.8))}
 /* ---------- лёгкий режим ---------- */
-[data-fx=lite] :is(.sheet>*,.mnav a,.quiz-opt,.stats>div,.hero h1 span,.letter-env,.compare-row,.set,.gspark){animation:none!important}
+[data-fx=lite] :is(.mnav a,.quiz-opt,.stats>div,.hero h1 span,.letter-env,.compare-row,.set,.gspark){animation:none!important}
 @media (prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
 *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
@@ -781,12 +722,12 @@ html{scroll-behavior:auto}
 <h1 id="h1">Твоя зима.<span>Твои границы.</span></h1>
 <p class="lead">Встречай новый год с <strong>NOVA VPN</strong>. Выбери подходящую подписку и скопируй её адрес одним нажатием. Никаких лишних форм — только понятное подключение.</p>
 <div class="cta">
-<button class="btn btn--gold" type="button" data-open-plan="auto">Подключить AUTO
+<button class="btn btn--gold" type="button" data-copy-plan="auto">Подключить AUTO
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
 <a class="btn btn--ghost" href="#quiz">Пройти тест
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></a>
 </div>
-<p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Ссылки четырёх подписок копируются напрямую в буфер обмена</p>
+<p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Кнопка «Подключить» сразу копирует ссылку подписки в буфер обмена</p>
 <dl class="stats" aria-label="Краткая информация">
 <div><dt>4</dt><dd>варианта подписки</dd></div>
 <div><dt>1 мин</dt><dd>на настройку</dd></div>
@@ -860,7 +801,7 @@ html{scroll-behavior:auto}
 <div class="sh">
 <span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>выбор</span>
 <h2 id="plansTitle">Четыре варианта <em>NOVA</em></h2>
-<p>Все подписки работают. Выбирай ту, что подходит под задачу: от первого запуска до ручного списка из 300 серверов.</p>
+<p>Все подписки работают. Кнопка на карточке сразу копирует ссылку — без окон и лишних шагов.</p>
 </div>
 <div class="plans">
 
@@ -874,7 +815,7 @@ html{scroll-behavior:auto}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Удобное добавление по URL</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Хороший вариант для старта</li>
 </ul>
-<button class="btn btn--ice btn--wide" type="button" data-open-plan="standard">Подключить NOVA VPN
+<button class="btn btn--ice btn--wide" type="button" data-copy-plan="standard">Подключить NOVA VPN
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
 </article>
 
@@ -888,7 +829,7 @@ html{scroll-behavior:auto}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автообновление списка серверов</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Импорт по прямому URL</li>
 </ul>
-<button class="btn btn--gold btn--wide" type="button" data-open-plan="auto">Подключить AUTO
+<button class="btn btn--gold btn--wide" type="button" data-copy-plan="auto">Подключить AUTO
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
 </article>
 
@@ -902,7 +843,7 @@ html{scroll-behavior:auto}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Быстрое копирование URL</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Свой профиль подписки</li>
 </ul>
-<button class="btn btn--berry btn--wide" type="button" data-open-plan="bsAuto">Подключить BS AUTO
+<button class="btn btn--berry btn--wide" type="button" data-copy-plan="bsAuto">Подключить BS AUTO
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
 </article>
 
@@ -916,7 +857,7 @@ html{scroll-behavior:auto}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Обновление списка раз в час</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автоподключение выключено</li>
 </ul>
-<button class="btn btn--mint btn--wide" type="button" data-open-plan="bs">Подключить NOVA BS
+<button class="btn btn--mint btn--wide" type="button" data-copy-plan="bs">Подключить NOVA BS
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
 </article>
 
@@ -933,8 +874,8 @@ html{scroll-behavior:auto}
 <p>После копирования добавь адрес в поле импорта по URL.</p>
 </div>
 <ol class="steps">
-<li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3>Выбери</h3><p>Открой карточку NOVA VPN, AUTO, BS AUTO или NOVA VPN BS.</p></div></li>
-<li class="step"><span class="step-n" aria-hidden="true">2</span><div><h3>Скопируй</h3><p>Нажми кнопку копирования — ссылка окажется в буфере обмена.</p></div></li>
+<li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3>Выбери</h3><p>NOVA VPN, AUTO, BS AUTO или NOVA VPN BS — что подходит под задачу.</p></div></li>
+<li class="step"><span class="step-n" aria-hidden="true">2</span><div><h3>Нажми «Подключить»</h3><p>Ссылка сразу копируется в буфер обмена — без дополнительных окон.</p></div></li>
 <li class="step"><span class="step-n" aria-hidden="true">3</span><div><h3>Добавь</h3><p>Вставь скопированный адрес в поле импорта по URL.</p></div></li>
 </ol>
 <div class="row os"><a class="btn btn--ghost btn--sm" href="https://github.com/Happ-proxy/happ-android" target="_blank" rel="noopener">Happ для Android</a><a class="btn btn--ghost btn--sm" href="https://apps.apple.com/app/id6504287215" target="_blank" rel="noopener">Happ для iPhone</a><a class="btn btn--ghost btn--sm" href="https://github.com/Happ-proxy/happ-desktop" target="_blank" rel="noopener">Happ для ПК</a></div>
@@ -1074,7 +1015,7 @@ html{scroll-behavior:auto}
 <span class="r-role" id="qRole">для повседневного использования</span>
 <p id="qPickDesc">Стабильная подписка на каждый день с автообновлением списка серверов и отдельным профилем.</p>
 <ul class="r-features" id="qFeatures"></ul>
-<button class="btn btn--gold btn--wide" type="button" id="qPickBtn" data-open-plan="auto">Подключить этот вариант</button>
+<button class="btn btn--gold btn--wide" type="button" id="qPickBtn" data-copy-plan="auto">Подключить этот вариант</button>
 <button class="quiz-again" type="button" id="qAgain">↻ Пройти тест заново</button>
 </div>
 </div>
@@ -1110,13 +1051,13 @@ html{scroll-behavior:auto}
 <p>Коротко о том, что делать после копирования ссылки.</p>
 </div>
 <div class="faq">
+<details><summary>Что делает кнопка «Подключить»?</summary><div class="a">Она сразу копирует ссылку выбранной подписки в буфер обмена. Никаких дополнительных окон — нажал, и ссылка уже скопирована. Останется вставить её в поле импорта по URL в приложении.</div></details>
 <details><summary>Насколько это безопасно?</summary><div class="a">Серверы в подписках принадлежат сторонним владельцам и берутся из открытых источников. Мы не можем гарантировать, что они не ведут логи. Не используй их для банка и важных аккаунтов и не открывай сайты без HTTPS.</div></details>
 <details><summary>Что делать после копирования ссылки?</summary><div class="a">Перейди к месту, где добавляются подписки, выбери импорт по URL и вставь скопированный адрес. При необходимости обнови подписку.</div></details>
 <details><summary>Почему ссылка не добавляется?</summary><div class="a">Убедись, что адрес скопирован полностью, а место импорта поддерживает ссылки по URL. Также проверь интернет-соединение и доступность адреса подписки.</div></details>
 <details><summary>Чем отличаются NOVA VPN, AUTO, BS AUTO и NOVA VPN BS?</summary><div class="a">Это четыре разных адреса подписки в репозитории NOVA VPN. NOVA — основная Happ-подписка, AUTO — автоматический профиль для повседневного использования, BS AUTO — отдельный автоматический профиль со своей конфигурацией, NOVA VPN BS — ручной список до 300 серверов с обновлением раз в час.</div></details>
-<details><summary>Что делать, если кнопка копирования не сработала?</summary><div class="a">Ссылка отображается в отдельном поле окна подключения. Её можно выделить и скопировать вручную. Браузер может ограничивать автоматическое копирование, если сайт открыт не через HTTPS.</div></details>
-<details><summary>Почему кнопка «Добавить в Happ» не открывает приложение?</summary><div class="a">Встроенные браузеры Telegram и других приложений часто блокируют открытие сторонних программ. Открой сайт в обычном браузере (Safari или Chrome) и нажми кнопку ещё раз. Либо просто скопируй ссылку и добавь её в Happ вручную.</div></details>
-<details><summary>Сайт сам подключает VPN?</summary><div class="a">Нет. Сайт только показывает адрес подписки и копирует его в буфер обмена. Подключение настраивается отдельно в совместимом приложении.</div></details>
+<details><summary>Что делать, если кнопка копирования не сработала?</summary><div class="a">Под кнопкой появится строка со ссылкой — выдели её и скопируй вручную. Браузер может ограничивать автоматическое копирование, если сайт открыт не через HTTPS.</div></details>
+<details><summary>Сайт сам подключает VPN?</summary><div class="a">Нет. Сайт только копирует адрес подписки в буфер обмена. Подключение настраивается отдельно в совместимом приложении.</div></details>
 <details><summary>Почему сайт работает быстро даже на слабом телефоне?</summary><div class="a">Мы не используем тяжёлых эффектов вроде размытий. Вся графика построена на SVG и CSS-градиентах, а анимации работают через transform и opacity. Для слабых устройств автоматически включается облегчённый режим.</div></details>
 </div>
 </section>
@@ -1207,32 +1148,6 @@ html{scroll-behavior:auto}
 </div>
 </footer>
 
-<div class="scrim" id="scrim" aria-hidden="true">
-<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mDesc" tabindex="-1">
-<div class="sheet-grip" aria-hidden="true"></div>
-<header class="sheet-top">
-<span class="plan-ico" id="mIcon" aria-hidden="true">N</span>
-<div class="sheet-head">
-<h2 id="mTitle">Подписка NOVA VPN</h2>
-<p class="sheet-kind" id="mKind">Подписка NOVA</p>
-</div>
-<button class="sheet-x" id="mClose" type="button" aria-label="Закрыть окно">×</button>
-</header>
-<p class="sheet-desc" id="mDesc">Скопируй адрес подписки и используй его в поле импорта по URL.</p>
-<div class="warn" id="mWarn"><b id="mWarnT">Обрати внимание</b><span id="mWarnX"></span></div>
-<div class="url" id="mUrl" tabindex="0" role="button" aria-expanded="false" aria-label="Ссылка подписки — нажми, чтобы показать полностью">
-<span class="url-short" id="mUrlShort"></span>
-<span class="url-full" id="mUrlFull"></span>
-</div>
-<div class="sheet-actions">
-<a class="btn btn--gold" id="mHapp" href="#">Добавить в Happ</a>
-<button class="btn btn--ghost copy" id="mCopy" type="button"></button>
-</div>
-<details class="qr"><summary>QR-код для другого устройства</summary><div class="qr-box" id="mQr"></div></details>
-<p class="hint" id="mHint">Адрес будет скопирован в буфер обмена. Вставь его в поле импорта по URL.</p>
-</section>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite">
 <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></i>
 <span id="toastText">Ссылка скопирована</span>
@@ -1251,42 +1166,25 @@ const wideMQ = matchMedia('(min-width: 640px)');
 const tier = () => root.getAttribute('data-fx') || 'normal';
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const IN_APP = /Telegram|Instagram|FBAN|FBAV|VKClient|OKApp|Line\/|Twitter/i.test(navigator.userAgent);
-const HAPP_PKG = 'com.happproxy';
-const HAPP_FALLBACK = 'https://github.com/Happ-proxy/happ-android/releases/latest';
 
 const SUBSCRIPTIONS = Object.freeze({
-standard:{name:'🎄NOVA VPN🎄',label:'Основная подписка · Happ',icon:'N',tone:'ice',btn:'btn--ice',
+standard:{name:'NOVA VPN',btn:'btn--ice',
 url:'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/happ.txt',
-description:'Скопируй адрес основной Happ-подписки NOVA VPN и добавь его в приложение.',
-noteTitle:'',note:'',toast:'Ссылка NOVA VPN скопирована'},
-auto:{name:'NOVA VPN AUTO',label:'Для повседневного использования',icon:'A',tone:'gold',btn:'btn--gold',
+toast:'Ссылка NOVA VPN скопирована'},
+auto:{name:'AUTO',btn:'btn--gold',
 url:'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/%F0%9F%8E%84NOVA%20VPN%20AUTO%F0%9F%8E%84',
-description:'Автоматическая подписка для ежедневного использования. Скопируй отдельный адрес AUTO.',
-noteTitle:'Обрати внимание',note:'Это отдельный адрес подписки. Его доступность зависит от конфигурации и текущих условий сети.',
 toast:'AUTO-ссылка скопирована'},
-bsAuto:{name:'NOVA VPN BS AUTO',label:'Специальная подписка',icon:'B',tone:'berry',btn:'btn--berry',
+bsAuto:{name:'BS AUTO',btn:'btn--berry',
 url:'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/refs/heads/main/%F0%9F%8E%84NOVA%20VPN%20BS%20AUTO%F0%9F%8E%84',
-description:'Отдельная BS AUTO-подписка со своей конфигурацией и отдельным профилем.',
-noteTitle:'Обрати внимание',note:'BS AUTO — отдельная конфигурация. Фактическая работа зависит от доступности серверов и условий сети.',
 toast:'BS AUTO-ссылка скопирована'},
-bs:{name:'NOVA VPN BS',label:'Ручная подписка · до 300 серверов',icon:'BS',tone:'mint',btn:'btn--mint',
+bs:{name:'NOVA VPN BS',btn:'btn--mint',
 url:'https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/Nova%20vpn%20bs',
-description:'Ручной список серверов: обновляется раз в час, максимум 300 уникальных серверов, автоподключение выключено.',
-noteTitle:'Важно',note:'Ссылки импортируются из заданных источников без проверки доступности каждого сервера. Некоторые серверы могут не подключаться.',
 toast:'Ссылка NOVA VPN BS скопирована'}
 });
 
-const QR = {
-standard:{v:43,d:"M3 3.5h7m2 0h3m1 0h2m1 0h1m1 0h2m6 0h1m3 0h7m-37 1h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h2m2 0h3m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h3m1 0h3m1 0h2m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h2m1 0h3m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m2 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h4m2 0h1m5 0h1m2 0h1m4 0h1m-29 1h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h1m1 0h1m1 0h2m2 0h3m-35 1h2m6 0h2m1 0h2m3 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h5m-30 1h1m2 0h1m1 0h1m1 0h1m3 0h1m2 0h3m1 0h1m1 0h3m1 0h2m3 0h2m-37 1h2m3 0h1m2 0h1m2 0h2m1 0h3m1 0h1m7 0h1m4 0h2m3 0h1m-34 1h5m1 0h1m2 0h3m1 0h1m2 0h2m2 0h2m2 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m2 0h2m1 0h2m3 0h6m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m-31 1h1m2 0h2m2 0h3m2 0h1m1 0h1m2 0h2m3 0h9m1 0h2m-37 1h2m2 0h1m3 0h2m1 0h1m2 0h2m1 0h3m2 0h3m3 0h1m2 0h1m1 0h4m-37 1h1m5 0h2m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h2m2 0h2m1 0h1m1 0h3m-34 1h1m1 0h1m2 0h1m3 0h1m4 0h2m1 0h1m2 0h1m3 0h3m3 0h3m-35 1h3m1 0h3m5 0h3m4 0h2m1 0h2m1 0h2m1 0h2m1 0h1m3 0h1m-37 1h1m4 0h1m1 0h2m1 0h2m1 0h1m5 0h2m1 0h2m4 0h3m2 0h1m2 0h1m-35 1h1m1 0h5m4 0h1m1 0h1m1 0h1m1 0h1m2 0h5m2 0h2m1 0h2m-33 1h1m1 0h2m3 0h2m2 0h4m3 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m-34 1h2m3 0h1m1 0h1m2 0h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h4m1 0h2m-33 1h1m4 0h2m2 0h2m4 0h1m1 0h1m1 0h2m2 0h2m1 0h4m-33 1h1m2 0h1m1 0h3m2 0h1m1 0h1m1 0h5m1 0h1m1 0h2m2 0h2m1 0h2m3 0h2m-37 1h6m1 0h1m1 0h1m3 0h2m1 0h1m4 0h1m1 0h2m2 0h2m2 0h1m1 0h2m-35 1h1m1 0h1m1 0h5m1 0h3m4 0h1m2 0h1m1 0h1m1 0h1m1 0h5m1 0h5m-37 1h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h4m1 0h1m-37 1h1m5 0h1m3 0h1m5 0h2m4 0h1m2 0h2m1 0h9m-29 1h2m1 0h1m3 0h6m1 0h2m2 0h1m1 0h1m3 0h1m2 0h1m-36 1h7m2 0h2m4 0h2m2 0h5m1 0h2m1 0h1m1 0h1m1 0h1m3 0h1m-37 1h1m5 0h1m4 0h10m1 0h1m3 0h3m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h6m2 0h1m1 0h1m3 0h8m1 0h3m-37 1h1m1 0h3m1 0h1m4 0h2m1 0h1m1 0h1m1 0h1m4 0h1m6 0h1m2 0h1m2 0h1m-37 1h1m1 0h3m1 0h1m2 0h8m1 0h2m1 0h2m1 0h2m2 0h1m5 0h3m-37 1h1m5 0h1m2 0h2m3 0h1m4 0h2m3 0h1m1 0h1m1 0h2m2 0h2m2 0h1m-37 1h7m1 0h2m1 0h3m1 0h1m4 0h1m1 0h3m2 0h3m1 0h1m4 0h1"},
-auto:{v:51,d:"M3 3.5h7m1 0h4m4 0h1m5 0h1m6 0h3m1 0h1m2 0h1m1 0h7m-45 1h1m5 0h1m1 0h6m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m5 0h1m-45 1h1m1 0h3m1 0h1m4 0h1m1 0h1m5 0h1m1 0h4m4 0h1m1 0h2m2 0h1m2 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h2m1 0h1m4 0h5m1 0h2m3 0h1m1 0h2m4 0h2m1 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m2 0h2m4 0h2m2 0h6m1 0h2m1 0h1m4 0h3m1 0h1m1 0h3m1 0h1m-45 1h1m5 0h1m4 0h3m5 0h2m3 0h2m2 0h1m1 0h1m7 0h1m5 0h1m-45 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-37 1h1m3 0h1m1 0h2m4 0h1m3 0h1m1 0h6m-32 1h1m1 0h2m1 0h3m1 0h1m3 0h1m2 0h1m3 0h5m1 0h4m1 0h1m4 0h1m1 0h1m2 0h1m1 0h2m-43 1h1m1 0h2m2 0h1m2 0h2m1 0h1m1 0h5m3 0h2m3 0h3m4 0h1m3 0h2m1 0h2m-45 1h1m2 0h1m1 0h3m1 0h1m2 0h2m6 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h4m4 0h3m-45 1h2m1 0h3m1 0h2m2 0h1m2 0h1m5 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h3m1 0h4m1 0h1m-43 1h2m3 0h1m1 0h2m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h2m5 0h1m-45 1h1m2 0h2m5 0h1m1 0h4m1 0h3m5 0h2m2 0h1m1 0h3m3 0h3m1 0h1m-39 1h1m2 0h2m1 0h3m3 0h4m1 0h4m2 0h1m2 0h2m5 0h1m1 0h1m1 0h2m1 0h1m-42 1h3m5 0h1m2 0h2m1 0h2m3 0h1m1 0h1m2 0h5m1 0h1m1 0h9m1 0h1m-42 1h1m2 0h1m1 0h2m2 0h1m2 0h1m5 0h1m2 0h1m1 0h1m2 0h1m1 0h4m1 0h4m1 0h3m-44 1h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m2 0h2m1 0h3m2 0h1m1 0h2m3 0h1m1 0h1m1 0h2m-42 1h2m1 0h1m2 0h1m1 0h1m3 0h8m1 0h3m4 0h1m1 0h3m2 0h1m1 0h4m-42 1h3m2 0h1m1 0h1m2 0h4m1 0h5m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m2 0h3m1 0h2m1 0h2m-44 1h2m1 0h7m1 0h3m1 0h2m1 0h7m1 0h4m5 0h7m-42 1h1m1 0h2m3 0h6m1 0h1m1 0h4m3 0h1m2 0h5m1 0h1m1 0h2m3 0h3m1 0h1m-44 1h4m1 0h1m1 0h3m2 0h4m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m3 0h4m1 0h1m1 0h2m1 0h2m-45 1h2m2 0h1m3 0h2m3 0h1m4 0h3m3 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m3 0h2m2 0h1m-44 1h1m1 0h6m1 0h5m2 0h1m2 0h6m9 0h7m-41 1h1m2 0h1m4 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h2m2 0h2m2 0h4m2 0h1m-42 1h1m2 0h1m1 0h2m2 0h2m6 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m5 0h1m-35 1h1m3 0h1m1 0h2m1 0h2m2 0h6m2 0h1m3 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-40 1h2m1 0h3m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m2 0h1m4 0h1m1 0h2m1 0h3m2 0h4m1 0h1m-42 1h2m5 0h2m1 0h1m1 0h5m7 0h3m1 0h4m2 0h5m1 0h1m-43 1h7m1 0h4m1 0h1m3 0h1m1 0h2m1 0h4m3 0h1m2 0h3m3 0h1m2 0h2m-43 1h5m2 0h1m2 0h3m1 0h3m2 0h2m1 0h1m1 0h2m2 0h2m2 0h1m2 0h1m7 0h1m-45 1h2m2 0h4m5 0h2m3 0h3m1 0h2m1 0h1m1 0h2m4 0h2m1 0h1m3 0h4m-44 1h3m1 0h1m2 0h2m6 0h2m1 0h2m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m3 0h1m1 0h1m-41 1h1m1 0h4m3 0h2m3 0h1m2 0h3m2 0h1m1 0h1m1 0h2m3 0h1m1 0h2m2 0h4m-44 1h4m2 0h2m2 0h2m1 0h2m2 0h3m2 0h1m2 0h2m1 0h2m1 0h1m1 0h2m1 0h2m1 0h1m2 0h1m-44 1h1m2 0h2m1 0h1m2 0h3m1 0h1m1 0h1m4 0h5m1 0h1m6 0h1m2 0h6m2 0h1m-37 1h3m1 0h2m1 0h1m1 0h1m2 0h1m3 0h2m1 0h2m2 0h2m3 0h1m3 0h1m-41 1h7m1 0h1m3 0h3m5 0h1m1 0h1m1 0h2m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m-41 1h1m5 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m3 0h1m2 0h6m2 0h2m3 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1m1 0h5m2 0h1m4 0h3m1 0h5m1 0h2m-44 1h1m1 0h3m1 0h1m1 0h4m2 0h4m3 0h1m2 0h1m2 0h2m2 0h2m1 0h1m2 0h1m3 0h2m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m3 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m-44 1h1m5 0h1m2 0h3m4 0h2m3 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h4m3 0h1m-45 1h7m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h2m1 0h1m2 0h2m5 0h1m1 0h2m1 0h1m1 0h1"},
-bs:{v:43,d:"M3 3.5h7m4 0h3m1 0h1m2 0h3m5 0h1m3 0h7m-37 1h1m5 0h1m1 0h1m2 0h7m3 0h2m1 0h1m3 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m3 0h5m4 0h1m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m5 0h2m2 0h2m2 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h1m1 0h1m3 0h3m1 0h3m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m2 0h9m2 0h3m2 0h2m3 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m1 0h1m1 0h7m1 0h1m2 0h1m4 0h1m-29 1h1m5 0h1m1 0h4m4 0h1m2 0h1m2 0h2m1 0h1m1 0h1m1 0h2m2 0h3m-36 1h2m1 0h1m1 0h1m2 0h4m1 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m1 0h5m-36 1h2m1 0h1m1 0h5m1 0h3m1 0h3m2 0h3m1 0h1m1 0h3m1 0h2m3 0h2m-34 1h2m4 0h3m6 0h2m3 0h2m1 0h1m4 0h2m3 0h1m-34 1h1m1 0h4m2 0h1m1 0h4m2 0h2m2 0h2m2 0h1m2 0h1m2 0h1m2 0h1m-36 1h3m3 0h1m1 0h1m1 0h1m3 0h2m1 0h3m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m-33 1h2m3 0h2m3 0h2m2 0h1m2 0h1m1 0h2m3 0h9m1 0h2m-37 1h2m5 0h4m2 0h3m3 0h1m2 0h3m3 0h1m2 0h1m1 0h4m-36 1h3m1 0h2m5 0h1m5 0h3m1 0h1m3 0h1m2 0h2m1 0h1m1 0h3m-35 1h2m3 0h1m4 0h2m2 0h2m1 0h2m2 0h2m2 0h3m3 0h3m-36 1h1m1 0h2m1 0h3m8 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m3 0h1m-36 1h1m2 0h1m2 0h5m1 0h4m2 0h1m2 0h1m5 0h3m2 0h1m2 0h1m-37 1h1m2 0h4m2 0h4m4 0h1m4 0h1m1 0h3m2 0h2m1 0h2m-34 1h2m3 0h1m6 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m-35 1h1m1 0h1m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h5m1 0h4m1 0h2m-36 1h1m1 0h1m1 0h1m5 0h2m4 0h3m3 0h2m2 0h2m1 0h4m-34 1h4m1 0h6m1 0h1m2 0h1m1 0h1m1 0h2m1 0h3m2 0h2m1 0h2m3 0h2m-37 1h2m5 0h1m1 0h1m4 0h1m3 0h4m1 0h2m2 0h2m2 0h1m1 0h2m-35 1h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h4m4 0h1m3 0h5m1 0h5m-37 1h1m1 0h3m3 0h1m7 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h5m-36 1h1m2 0h1m1 0h2m1 0h4m1 0h1m1 0h3m4 0h1m2 0h2m1 0h7m-27 1h1m1 0h2m1 0h1m1 0h2m1 0h3m1 0h2m1 0h2m1 0h1m3 0h1m2 0h1m-36 1h7m4 0h1m2 0h8m1 0h1m4 0h1m1 0h1m1 0h1m3 0h1m-37 1h1m5 0h1m4 0h1m3 0h2m2 0h2m1 0h1m3 0h3m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h4m2 0h1m2 0h3m3 0h9m1 0h3m-37 1h1m1 0h3m1 0h1m2 0h2m2 0h2m4 0h2m2 0h1m6 0h1m2 0h1m2 0h1m-37 1h1m1 0h3m1 0h1m2 0h1m1 0h4m3 0h1m2 0h2m1 0h2m2 0h1m5 0h3m-37 1h1m5 0h1m3 0h2m1 0h1m1 0h2m2 0h1m3 0h1m2 0h1m1 0h2m2 0h2m2 0h1m-37 1h7m1 0h1m1 0h1m2 0h1m5 0h2m1 0h3m2 0h3m1 0h1m4 0h1"},
-bsAuto:{v:51,d:"M3 3.5h7m2 0h1m7 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m2 0h1m1 0h7m-45 1h1m5 0h1m1 0h3m4 0h2m1 0h10m1 0h1m2 0h1m2 0h1m2 0h1m5 0h1m-45 1h1m1 0h3m1 0h1m1 0h5m3 0h1m1 0h1m4 0h1m1 0h1m1 0h4m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h6m1 0h2m1 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m3 0h5m1 0h9m5 0h2m1 0h4m1 0h1m1 0h3m1 0h1m-45 1h1m5 0h1m2 0h2m1 0h1m3 0h2m2 0h1m3 0h3m4 0h1m6 0h1m5 0h1m-45 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-37 1h2m1 0h1m3 0h1m4 0h1m3 0h1m2 0h2m2 0h2m3 0h1m-37 1h1m5 0h1m1 0h4m3 0h1m1 0h1m1 0h8m2 0h2m2 0h2m2 0h2m2 0h3m-41 1h1m1 0h1m5 0h1m3 0h1m2 0h2m1 0h3m1 0h10m1 0h1m1 0h2m1 0h1m1 0h1m-42 1h1m3 0h4m1 0h1m1 0h3m1 0h3m1 0h2m1 0h1m1 0h1m3 0h2m1 0h2m2 0h3m1 0h1m1 0h1m-41 1h3m2 0h3m2 0h2m1 0h1m1 0h1m2 0h1m2 0h3m1 0h3m1 0h1m2 0h1m1 0h3m1 0h2m-41 1h6m2 0h3m1 0h2m1 0h2m1 0h4m2 0h4m2 0h3m5 0h2m1 0h1m-42 1h2m1 0h1m2 0h4m1 0h1m2 0h1m4 0h1m1 0h3m2 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m1 0h1m-45 1h3m2 0h2m4 0h2m4 0h1m1 0h3m1 0h4m2 0h1m1 0h1m1 0h2m2 0h3m1 0h2m-43 1h2m1 0h3m1 0h1m1 0h1m3 0h1m3 0h1m2 0h1m1 0h2m5 0h2m2 0h1m1 0h3m3 0h2m-43 1h2m2 0h3m4 0h1m1 0h1m3 0h2m1 0h2m1 0h1m3 0h1m2 0h2m2 0h2m1 0h1m5 0h2m-42 1h1m1 0h1m1 0h2m3 0h1m1 0h3m4 0h2m4 0h1m1 0h4m2 0h3m1 0h4m1 0h1m-44 1h2m1 0h1m1 0h2m1 0h2m2 0h1m1 0h2m1 0h1m2 0h1m1 0h2m3 0h2m2 0h2m3 0h1m4 0h1m1 0h1m-43 1h4m2 0h2m1 0h1m2 0h2m3 0h1m1 0h1m4 0h1m1 0h2m2 0h1m2 0h1m4 0h1m1 0h2m-42 1h7m4 0h3m1 0h2m1 0h5m4 0h1m5 0h7m1 0h1m-44 1h1m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m2 0h5m3 0h3m2 0h3m1 0h4m3 0h3m-43 1h2m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m5 0h3m3 0h1m1 0h1m1 0h1m1 0h2m-40 1h1m3 0h2m1 0h2m3 0h3m1 0h1m3 0h2m1 0h4m1 0h1m3 0h1m3 0h5m-43 1h7m2 0h2m3 0h9m1 0h1m1 0h2m1 0h2m1 0h7m2 0h2m-45 1h3m1 0h2m2 0h1m1 0h6m1 0h7m1 0h1m2 0h1m1 0h1m2 0h1m1 0h5m1 0h1m2 0h1m-45 1h1m2 0h1m2 0h3m4 0h1m1 0h4m1 0h2m3 0h3m6 0h1m1 0h1m2 0h5m-42 1h3m5 0h2m1 0h1m1 0h1m1 0h2m4 0h4m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h3m-45 1h1m1 0h1m1 0h4m1 0h1m1 0h4m1 0h3m4 0h1m2 0h1m3 0h2m1 0h2m3 0h1m1 0h1m2 0h1m-44 1h3m4 0h1m1 0h1m1 0h2m4 0h1m2 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m1 0h2m1 0h2m-43 1h2m1 0h1m2 0h1m1 0h2m2 0h1m3 0h3m1 0h3m4 0h1m1 0h1m1 0h3m3 0h6m1 0h1m-44 1h1m2 0h1m8 0h2m3 0h4m2 0h2m6 0h2m1 0h1m2 0h1m2 0h2m-43 1h4m1 0h2m2 0h2m1 0h2m2 0h1m2 0h3m1 0h2m5 0h2m5 0h1m1 0h1m1 0h1m-41 1h4m2 0h1m1 0h2m3 0h2m2 0h3m2 0h4m1 0h3m2 0h2m1 0h1m2 0h2m1 0h1m-39 1h1m1 0h2m3 0h4m1 0h2m2 0h2m2 0h1m2 0h3m1 0h3m2 0h2m1 0h1m3 0h1m-43 1h4m3 0h1m1 0h2m1 0h1m2 0h1m3 0h1m2 0h3m1 0h3m3 0h1m1 0h2m1 0h1m3 0h1m-43 1h1m2 0h2m1 0h4m3 0h1m1 0h3m1 0h6m1 0h1m1 0h2m2 0h1m1 0h7m2 0h1m-36 1h5m2 0h1m2 0h1m1 0h1m3 0h1m2 0h4m2 0h1m1 0h2m3 0h3m1 0h1m-45 1h7m4 0h1m2 0h7m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h1m1 0h2m-44 1h1m5 0h1m2 0h1m2 0h2m2 0h2m1 0h2m3 0h1m1 0h1m2 0h3m1 0h4m3 0h3m-43 1h1m1 0h3m1 0h1m4 0h2m3 0h1m1 0h1m1 0h5m1 0h1m2 0h2m3 0h8m1 0h2m-45 1h1m1 0h3m1 0h1m2 0h1m1 0h5m1 0h1m1 0h1m5 0h1m1 0h1m2 0h1m1 0h1m2 0h1m4 0h2m1 0h2m-45 1h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h3m2 0h3m2 0h1m2 0h1m3 0h2m1 0h2m1 0h3m3 0h1m-45 1h1m5 0h1m4 0h2m1 0h1m1 0h3m1 0h2m5 0h7m1 0h3m1 0h4m-43 1h7m1 0h1m1 0h1m7 0h2m1 0h1m1 0h2m2 0h1m1 0h3m1 0h4m1 0h2m3 0h1"}
-};
-
-const SVG_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
 const SVG_DONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 const SVG_ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
+const SVG_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
 
 /* ---------- тост ---------- */
 const toast=$('toast'), toastText=$('toastText');
@@ -1295,7 +1193,7 @@ function showToast(text){
 toastText.textContent=text;
 toast.classList.add('show');
 clearTimeout(toastTimer);
-toastTimer=setTimeout(()=>toast.classList.remove('show'),3200);
+toastTimer=setTimeout(()=>toast.classList.remove('show'),2800);
 }
 
 /* ---------- копирование ---------- */
@@ -1310,6 +1208,51 @@ body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,value.length)
 let ok=false;try{ok=document.execCommand('copy');}catch(e){}
 ta.remove();return ok;
 }
+
+/* ---------- кнопка «Подключить» = копирование ---------- */
+const copyTimers=new WeakMap();
+document.querySelectorAll('[data-copy-plan]').forEach(b=>{b.dataset.label=b.innerHTML;});
+function restoreBtn(btn){
+btn.disabled=false;
+btn.classList.remove('done');
+btn.innerHTML=btn.dataset.label||btn.innerHTML;
+}
+function revealFallback(btn,url){
+let f=btn.nextElementSibling;
+if(!f||!f.classList.contains('copy-fallback')){
+f=document.createElement('div');
+f.className='copy-fallback';
+btn.after(f);
+}
+f.textContent=url;
+f.hidden=false;
+try{
+const r=document.createRange();r.selectNodeContents(f);
+const s=getSelection();s.removeAllRanges();s.addRange(r);
+}catch(e){}
+}
+async function copyPlan(type,btn){
+const p=SUBSCRIPTIONS[type];
+if(!p||btn.disabled)return;
+btn.disabled=true;
+const ok=await copyText(p.url);
+if(ok){
+btn.classList.add('done');
+btn.innerHTML=SVG_DONE+'Скопировано';
+showToast(p.toast);
+burst(btn);
+clearTimeout(copyTimers.get(btn));
+copyTimers.set(btn,setTimeout(()=>restoreBtn(btn),2400));
+}else{
+restoreBtn(btn);
+showToast('Не удалось скопировать автоматически — ссылка под кнопкой, выдели её');
+revealFallback(btn,p.url);
+}
+}
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-copy-plan]');
+if(b)copyPlan(b.dataset.copyPlan,b);
+});
 
 /* ---------- конфетти ---------- */
 let cv=null,ctx=null,sparks=[],raf=0,prev=0;
@@ -1349,132 +1292,6 @@ const dpr=Math.min(devicePixelRatio||1,2);
 cv.width=Math.floor(innerWidth*dpr);cv.height=Math.floor(innerHeight*dpr);
 cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
 ctx.setTransform(1,0,0,1,0,0);ctx.scale(dpr,dpr);
-});
-
-/* ---------- компактная шторка подписки ---------- */
-const scrim=$('scrim'),sheet=$('sheet'),mClose=$('mClose'),mCopy=$('mCopy'),mUrl=$('mUrl');
-const mUrlShort=$('mUrlShort'),mUrlFull=$('mUrlFull');
-const mIcon=$('mIcon'),mTitle=$('mTitle'),mKind=$('mKind'),mDesc=$('mDesc');
-const mWarn=$('mWarn'),mWarnT=$('mWarnT'),mWarnX=$('mWarnX'),mHint=$('mHint'),mHapp=$('mHapp'),mQr=$('mQr'),qrDetails=document.querySelector('.qr');
-let pushed=false,activePlan='auto',lastFocus=null,resetTimer=0,happTimer=0;
-
-function shortUrl(u){
-try{
-const x=new URL(u);
-const seg=x.pathname.split('/').filter(Boolean).pop()||'';
-let tail=seg;
-try{tail=decodeURIComponent(seg);}catch(e){}
-return x.host+'/…/'+tail;
-}catch(e){return u;}
-}
-function setUrlOpen(open){
-mUrl.classList.toggle('open',open);
-mUrl.setAttribute('aria-expanded',String(open));
-}
-mUrl.addEventListener('click',()=>setUrlOpen(!mUrl.classList.contains('open')));
-mUrl.addEventListener('keydown',e=>{
-if(e.key==='Enter'||e.key===' '){e.preventDefault();setUrlOpen(!mUrl.classList.contains('open'));}
-});
-
-function resetCopyButton(){
-clearTimeout(resetTimer);
-mCopy.disabled=false;mCopy.classList.remove('done');
-mCopy.innerHTML=SVG_COPY+'Скопировать';
-}
-function setPlan(type){
-const p=SUBSCRIPTIONS[type];if(!p)return;
-activePlan=type;
-mIcon.textContent=p.icon;
-mIcon.className='plan-ico'+(p.tone==='ice'?' plan-ico--ice':p.tone==='berry'?' plan-ico--berry':p.tone==='mint'?' plan-ico--mint':'');
-mTitle.textContent=p.name;
-mKind.textContent=p.label;
-mDesc.textContent=p.description;
-mUrlFull.textContent=p.url;
-mUrlShort.textContent=shortUrl(p.url);
-setUrlOpen(false);
-mHapp.href='happ://add/'+p.url;
-mHapp.className='btn '+p.btn;
-const q=QR[type];
-mQr.innerHTML=q?'<svg viewBox="0 0 '+q.v+' '+q.v+'" role="img" aria-label="QR-код ссылки подписки"><rect width="'+q.v+'" height="'+q.v+'" fill="#fff"/><path fill="none" stroke="#000" stroke-width="1" d="'+q.d+'"/></svg>':'';
-qrDetails.open=false;
-mWarn.className='warn'+(p.note?' on':'')+(p.tone==='ice'?' ice':p.tone==='berry'?' berry':p.tone==='mint'?' mint':'');
-mWarnT.textContent=p.noteTitle||'Обрати внимание';
-mWarnX.textContent=p.note;
-mHint.textContent='Адрес будет скопирован в буфер обмена. Вставь его в поле импорта по URL.';
-resetCopyButton();
-}
-function openModal(type,trigger){
-if(!SUBSCRIPTIONS[type])return;
-lastFocus=trigger||document.activeElement;
-setPlan(type);
-scrim.classList.add('open');
-scrim.setAttribute('aria-hidden','false');
-root.classList.add('modal-open');
-body.style.overflow='hidden';
-if(!pushed){try{history.pushState({novaModal:1},'');pushed=true;}catch(e){}}
-requestAnimationFrame(()=>mClose.focus({preventScroll:true}));
-}
-function closeModal(fromPop){
-if(!scrim.classList.contains('open'))return;
-scrim.classList.remove('open');
-scrim.setAttribute('aria-hidden','true');
-root.classList.remove('modal-open');
-body.style.overflow='';
-if(pushed&&!fromPop){pushed=false;try{history.back();}catch(e){}}
-else pushed=false;
-if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
-}
-addEventListener('popstate',()=>{if(scrim.classList.contains('open'))closeModal(true);});
-document.querySelectorAll('[data-open-plan]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.openPlan,b)));
-mClose.addEventListener('click',()=>closeModal());
-scrim.addEventListener('click',e=>{if(e.target===scrim)closeModal();});
-document.addEventListener('keydown',e=>{
-if(!scrim.classList.contains('open'))return;
-if(e.key==='Escape'){closeModal();return;}
-if(e.key!=='Tab')return;
-const f=sheet.querySelectorAll('button:not([disabled]),summary,[href],[tabindex]:not([tabindex="-1"])');
-if(!f.length)return;
-const first=f[0],last=f[f.length-1];
-if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-});
-/* ---------- открытие Happ: телефон ---------- */
-mHapp.addEventListener('click',e=>{
-const p=SUBSCRIPTIONS[activePlan];if(!p)return;
-clearTimeout(happTimer);
-if(IS_ANDROID){
-e.preventDefault();
-const fallback=encodeURIComponent(HAPP_FALLBACK);
-location.href='intent://add/'+p.url+'#Intent;scheme=happ;package='+HAPP_PKG+';S.browser_fallback_url='+fallback+';end';
-happTimer=setTimeout(()=>{
-if(!document.hidden)showToast(IN_APP?'Открой сайт в Chrome: меню ⋮ → «Открыть в браузере», и нажми ещё раз':'Happ не открылся? Скопируй ссылку и добавь её в приложении вручную');
-},1600);
-}else if(IS_IOS){
-e.preventDefault();
-location.href='happ://add/'+p.url;
-happTimer=setTimeout(()=>{
-if(!document.hidden)showToast(IN_APP?'Открой сайт в Safari: меню «Поделиться» → «Открыть в Safari», и нажми ещё раз':'Happ не открылся? Скопируй ссылку и добавь её в приложении вручную');
-},1600);
-}else{
-happTimer=setTimeout(()=>{if(!document.hidden)showToast('Happ не открылся? Скопируй ссылку и добавь её вручную');},1800);
-}
-});
-function selectUrl(){
-try{const r=document.createRange();r.selectNodeContents(mUrlFull);const s=getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}
-}
-mCopy.addEventListener('click',async()=>{
-const p=SUBSCRIPTIONS[activePlan];if(!p)return;
-mCopy.disabled=true;
-const ok=await copyText(p.url);
-if(ok){
-mCopy.classList.add('done');mCopy.innerHTML=SVG_DONE+'Готово';
-showToast(p.toast);burst(mCopy);
-clearTimeout(resetTimer);resetTimer=setTimeout(resetCopyButton,2300);
-}else{
-mCopy.disabled=false;
-showToast('Не удалось скопировать. Ссылка выделена — скопируй вручную.');
-setUrlOpen(true);selectUrl();mUrl.focus({preventScroll:true});
-}
 });
 
 /* ---------- меню и настройки ---------- */
@@ -1662,21 +1479,21 @@ if(['basic','simple','one'].includes(a))score.basic++;
 else if(['everyday','stable','multi'].includes(a))score.everyday++;
 else score.pro++;
 });
-let pick,title,role,desc,features;
+let pick,title,role,desc,features,ico,icoClass;
 if(score.pro>=2){
-pick='bsAuto';title='BS AUTO';role='для продвинутых задач';
+pick='bsAuto';title='BS AUTO';role='для продвинутых задач';ico='B';icoClass='berry';
 desc='Отдельная подписка со своей конфигурацией. Подходит, если нужен отдельный профиль и ты понимаешь, зачем он нужен.';
 features=['Отдельная BS AUTO-ссылка','Своя конфигурация','Отдельный профиль'];
 }else if(answers[1]==='control'){
-pick='bs';title='NOVA VPN BS';role='для ручного выбора';
+pick='bs';title='NOVA VPN BS';role='для ручного выбора';ico='BS';icoClass='mint';
 desc='До 300 уникальных серверов, выбираешь сам. Список обновляется раз в час, автоподключение выключено.';
 features=['Ручной список серверов','Обновление раз в час','До 300 серверов'];
 }else if(score.basic>=2){
-pick='standard';title='🎄 NOVA VPN 🎄';role='для первого запуска';
+pick='standard';title='🎄 NOVA VPN 🎄';role='для первого запуска';ico='N';icoClass='ice';
 desc='Основная Happ-подписка. Простой и понятный вариант для старта — без лишних настроек.';
 features=['Прямая ссылка на подписку','Добавление по URL','Копирование в один клик'];
 }else{
-pick='auto';title='AUTO';role='для повседневного использования';
+pick='auto';title='AUTO';role='для повседневного использования';ico='A';icoClass='';
 desc='Подписка на каждый день с автообновлением списка серверов и отдельным профилем — оптимальный выбор для большинства.';
 features=['Автообновление подписки','Отдельный профиль','Импорт по прямому URL'];
 }
@@ -1684,16 +1501,22 @@ const p=SUBSCRIPTIONS[pick];
 qTitle.textContent='Тебе подойдёт ';
 const em=document.createElement('em');em.textContent=title;qTitle.appendChild(em);
 qRole.textContent=role;
-qIco.textContent=p.icon;
-qIco.className='r-ico'+(p.tone==='ice'?' ice':p.tone==='berry'?' berry':p.tone==='mint'?' mint':'');
+qIco.textContent=ico;
+qIco.className='r-ico'+(icoClass?' '+icoClass:'');
 qPickDesc.textContent=desc;
 qFeatures.replaceChildren(...features.map(f=>{
 const li=document.createElement('li');li.innerHTML=SVG_DONE;
 li.appendChild(document.createTextNode(f));return li;
 }));
-qPickBtn.dataset.openPlan=pick;
+clearTimeout(copyTimers.get(qPickBtn));
+qPickBtn.disabled=false;
+qPickBtn.classList.remove('done');
+qPickBtn.dataset.copyPlan=pick;
 qPickBtn.className='btn '+p.btn+' btn--wide';
 qPickBtn.innerHTML='Подключить этот вариант '+SVG_ARROW;
+qPickBtn.dataset.label=qPickBtn.innerHTML;
+const oldF=qPickBtn.nextElementSibling;
+if(oldF&&oldF.classList.contains('copy-fallback'))oldF.remove();
 steps.forEach(s=>s.hidden=true);
 dots.forEach(d=>{d.classList.remove('active');d.classList.add('done');});
 qResult.classList.add('on');
@@ -1884,7 +1707,7 @@ document.querySelectorAll('.sh,.trust>div,.plan,.step,.os,.count,.quiz,.compare,
 
 /* ---------- отклик на нажатие ---------- */
 addEventListener('click',e=>{
-if(reduced||tier()==='lite'||!e.clientX||!e.target.closest('button,a,summary,.letter-env,.url'))return;
+if(reduced||tier()==='lite'||!e.clientX||!e.target.closest('button,a,summary,.letter-env'))return;
 const dot=document.createElement('i');
 dot.className='tap';
 dot.style.cssText='left:'+e.clientX+'px;top:'+e.clientY+'px';
