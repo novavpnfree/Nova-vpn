@@ -2328,17 +2328,15 @@ async def main():
     source_nodes = await filter_xray_data_plane_nodes(source_nodes)
     refresh_real_subscription(source_nodes)
 
-    # Do not publish a partial AUTO/BS profile when a required feed is missing,
-    # malformed, empty, or has no endpoints that passed the liveness checks.
-    profile_source_issues = [
-        name for name, _error in failed_sources
-        if name in HAPP_REQUIRED_SOURCE_NAMES
-    ]
-    for name in HAPP_REQUIRED_SOURCE_NAMES:
-        if not source_counts.get(name, 0):
-            profile_source_issues.append(name + " (no valid links)")
-        elif not source_nodes.get(name):
-            profile_source_issues.append(name + " (no reachable endpoints)")
+    # Judge pool health by the verified aggregate, not by a fixed legacy feed.
+    # A dead upstream must not block AUTO when independent sources still provide
+    # enough currently reachable, Xray-tested servers.
+    verified_pool_size = sum(len(items) for items in source_nodes.values())
+    profile_source_issues = []
+    if verified_pool_size < max(60, MIN_BS_SUBSCRIPTION_NODES):
+        profile_source_issues.append(
+            "verified pool too small (" + str(verified_pool_size) + ")"
+        )
 
     # Happ is assembled only from links that passed this run's checks.
     # FastNodes Verified carries upstream full-Xray evidence and is also checked

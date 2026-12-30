@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - "update.py"
+      - "update_bs.py"
       - ".github/workflows/autosub.yml"
 
 permissions:
@@ -72,21 +73,46 @@ jobs:
           PY
       - name: Commit updated Happ subscription
         run: |
-          git add -- happ.txt "Real nova vpn" "Nova vpn bs" "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄"
-          if git diff --cached --quiet; then
-            echo "No verified subscription files changed"
-            exit 0
-          fi
+          set -euo pipefail
+          files=("happ.txt" "Real nova vpn" "Nova vpn bs" "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄")
+          backup_dir="$RUNNER_TEMP/nova-generated"
+          mkdir -p "$backup_dir"
+
+          # Keep only the generated outputs. Never overwrite index.html, scripts,
+          # workflow files, or other changes pushed while checks were running.
+          for file in "${files[@]}"; do
+            if [ -f "$file" ]; then
+              cp -- "$file" "$backup_dir/$file"
+            fi
+          done
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: refresh verified NOVA VPN subscriptions"
+
           for attempt in 1 2 3; do
-            git pull --rebase origin main
-            if git push; then
+            git fetch origin main
+            git reset --hard origin/main
+
+            for file in "${files[@]}"; do
+              if [ -f "$backup_dir/$file" ]; then
+                cp -- "$backup_dir/$file" "$file"
+              fi
+            done
+
+            git add -- "${files[@]}"
+            if git diff --cached --quiet; then
+              echo "No verified subscription files changed"
               exit 0
             fi
-            echo "Push retry $attempt failed"
+
+            git commit -m "chore: refresh verified NOVA VPN subscriptions"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+
+            echo "Push attempt $attempt failed; syncing generated files onto latest main"
             sleep 2
           done
+
           echo "Could not publish verified subscriptions after 3 attempts"
           exit 1
