@@ -1,4 +1,4 @@
-name: Update NOVA VPN BS
+name: Update NOVA VPN subscriptions
 
 on:
   schedule:
@@ -31,48 +31,54 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install aiohttp aiohttp_socks
-      - name: Build only NOVA VPN BS
+      - name: Build normal NOVA VPN subscription
+        run: python update.py
+      - name: Build NOVA VPN BS
         run: python update_bs.py
-      - name: Validate NOVA VPN BS
+      - name: Validate all published subscriptions
         run: |
           python - <<'PY'
           from pathlib import Path
           from update import normalize_link_key
 
-          content = Path("Nova vpn bs").read_text(encoding="utf-8")
           schemes = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
-          links = [
-              line.strip()
-              for line in content.splitlines()
-              if line.strip().lower().startswith(schemes)
-          ]
 
-          if len(links) < 40:
-              raise SystemExit(f"NOVA VPN BS has only {len(links)} servers; at least 40 are required")
-          if len(links) > 300:
-              raise SystemExit(f"NOVA VPN BS has {len(links)} servers; maximum is 300")
+          def validate(path, minimum, maximum, expected_interval=None):
+              content = Path(path).read_text(encoding="utf-8")
+              links = [
+                  line.strip()
+                  for line in content.splitlines()
+                  if line.strip().lower().startswith(schemes)
+              ]
+              if len(links) < minimum:
+                  raise SystemExit(f"{path} has only {len(links)} servers; at least {minimum} are required")
+              if len(links) > maximum:
+                  raise SystemExit(f"{path} has {len(links)} servers; maximum is {maximum}")
+              keys = [normalize_link_key(link) for link in links]
+              if len(set(keys)) != len(keys):
+                  raise SystemExit(f"{path} contains duplicate server links")
+              if expected_interval and expected_interval not in content:
+                  raise SystemExit(f"{path} has an incorrect update interval")
+              print(f"{path}: {len(links)} unique servers; validation passed")
 
-          keys = [normalize_link_key(link) for link in links]
-          if len(set(keys)) != len(keys):
-              raise SystemExit("NOVA VPN BS contains duplicate server links")
+          validate("happ.txt", 20, 120, "#profile-update-interval: 60")
+          validate("Real nova vpn", 20, 120, "#profile-update-interval: 60")
+          validate("Nova vpn bs", 40, 300, "#profile-update-interval: 1")
 
-          if "#profile-update-interval: 1" not in content:
-              raise SystemExit("NOVA VPN BS must auto-update every 1 hour")
-          if "#subscription-autoconnect: 0" not in content or "#subscription-autoconnect: 1" in content:
+          bs = Path("Nova vpn bs").read_text(encoding="utf-8")
+          if "#subscription-autoconnect: 0" not in bs or "#subscription-autoconnect: 1" in bs:
               raise SystemExit("NOVA VPN BS must keep automatic connection disabled")
-
-          print(f"NOVA VPN BS validated: {len(links)} unique links; cap=300; auto-update=1 hour; auto-connect=off")
           PY
-      - name: Commit only NOVA VPN BS
+      - name: Commit updated NOVA VPN subscriptions
         run: |
-          git add "Nova vpn bs"
-          if git diff --cached --quiet -- "Nova vpn bs"; then
-            echo "NOVA VPN BS unchanged"
+          git add "Nova vpn bs" "Real nova vpn" happ.txt
+          if git diff --cached --quiet -- "Nova vpn bs" "Real nova vpn" happ.txt; then
+            echo "NOVA VPN subscriptions unchanged"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update NOVA VPN BS only"
+          git commit -m "chore: update NOVA VPN subscriptions"
           for attempt in 1 2 3; do
             git pull --rebase origin main
             if git push; then
