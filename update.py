@@ -32,7 +32,6 @@ SOURCES = [
     ("FastNodes Verified", "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/verified.txt"),
     ("Morpheus Verified", "https://raw.githubusercontent.com/morpheusadam/v2ray-config/main/subs/bundles/verified.txt"),
     ("Free-Nodes Public", "https://735754647.github.io/Free-Nodes/v2ray.txt"),
-    ("NodesRadar V2Ray", "https://radarhub.top/v2ray.txt"),
     ("Firefox Public Feed", "https://raw.githubusercontent.com/firefoxmmx2/v2rayshare_subcription/main/subscription/vray_sub.txt"),
     # User-selected feeds for NOVA.
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
@@ -113,7 +112,6 @@ DEEP_CHECK_LIMITS = {
     "FastNodes Verified": 250,
     "Morpheus Verified": 180,
     "Free-Nodes Public": 100,
-    "NodesRadar V2Ray": 80,
     "Firefox Public Feed": 60,
     "Pizduk sub": 12,
     "Pizduk sub auto2": 10,
@@ -1581,7 +1579,6 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         "FastNodes Verified",
         "Morpheus Verified",
         "Free-Nodes Public",
-        "NodesRadar V2Ray",
         "Firefox Public Feed",
         "Pizduk sub", "Pozor", "Free Nodes",
     ]
