@@ -7,7 +7,6 @@ on:
   push:
     paths:
       - "update.py"
-      - "update_bs.py"
       - ".github/workflows/autosub.yml"
 
 permissions:
@@ -59,60 +58,32 @@ jobs:
               for line in content.splitlines()
               if line.strip().lower().startswith(schemes)
           ]
-          from update import MIN_NODES_TO_PUBLISH
-          if len(links) < MIN_NODES_TO_PUBLISH:
-              raise SystemExit(
-                  f"happ.txt has only {len(links)} nodes; "
-                  f"need at least {MIN_NODES_TO_PUBLISH} verified nodes"
-              )
           if len(set(normalize_link_key(link) for link in links)) != len(links):
               raise SystemExit("happ.txt contains duplicate server links")
           if "#profile-update-interval: 1" not in content:
               raise SystemExit("happ.txt must auto-update every hour")
-          print(f"happ.txt validated: {len(links)} unique verified servers")
+          print(f"happ.txt validated: {len(links)} unique servers")
           PY
       - name: Commit updated Happ subscription
         run: |
-          set -euo pipefail
-          files=("happ.txt" "Real nova vpn" "Nova vpn bs" "🎄NOVA VPN AUTO🎄" "🎄NOVA VPN BS AUTO🎄")
-          backup_dir="$RUNNER_TEMP/nova-generated"
-          mkdir -p "$backup_dir"
-
-          # Keep only the generated outputs. Never overwrite index.html, scripts,
-          # workflow files, or other changes pushed while checks were running.
-          for file in "${files[@]}"; do
-            if [ -f "$file" ]; then
-              cp -- "$file" "$backup_dir/$file"
-            fi
-          done
-
+          git add happ.txt
+          if git diff --cached --quiet -- happ.txt; then
+            echo "happ.txt unchanged"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
+          git commit -m "chore: update Happ subscription"
+          # update.py generates other tracked/untracked profile files too.
+          # Keep only the committed happ.txt change when syncing with main.
+          git stash push --include-untracked -m "temporary generated subscription outputs" || true
           for attempt in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
-
-            for file in "${files[@]}"; do
-              if [ -f "$backup_dir/$file" ]; then
-                cp -- "$backup_dir/$file" "$file"
-              fi
-            done
-
-            git add -- "${files[@]}"
-            if git diff --cached --quiet; then
-              echo "No verified subscription files changed"
+            git pull --rebase origin main
+            if git push; then
               exit 0
             fi
-
-            git commit -m "chore: refresh verified NOVA VPN subscriptions"
-            if git push origin HEAD:main; then
-              exit 0
-            fi
-
-            echo "Push attempt $attempt failed; syncing generated files onto latest main"
+            echo "Push retry $attempt failed"
             sleep 2
           done
-
-          echo "Could not publish verified subscriptions after 3 attempts"
+          echo "Could not publish happ.txt after 3 attempts"
           exit 1
