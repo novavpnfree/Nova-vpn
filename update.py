@@ -91,6 +91,7 @@ HAPP_REQUIRED_SOURCE_NAMES = (
     "Pozor",
 )
 BS_EXTRA_SOURCE_NAMES = (
+    "VLESSFORU",
     "Pizduk whitelist",
     "Pizduk whitelist auto2",
     "V2RayAggregator",
@@ -114,7 +115,8 @@ DEEP_CHECK_LIMITS = {
     "Pizduk sub auto2": 10,
     "Pizduk whitelist": 8,
     "Pizduk whitelist auto2": 8,
-    "VLESSFORU": 14,
+    # Verify up to the BS publication cap so the complete feed can be used there.
+    "VLESSFORU": MAX_BS_SUBSCRIPTION_NODES,
     "Pozor": 10,
     "Pozor extra": 8,
     "TGMansion": 8,
@@ -1184,7 +1186,7 @@ def refresh_bs_subscription(links):
 
     # The list refreshes hourly in Happ, but it never auto-connects or auto-switches.
     header = (
-        "#profile-title: NOVA VPN BS\n"
+        "#profile-title: 🎄🎅 NOVA VPN BS ❄️🎄\n"
         "#profile-update-interval: 1\n"
         "#subscription-autoconnect: 0\n"
     )
@@ -1570,8 +1572,9 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
 
     # First priority: upstream lists explicitly published as alive_plain.
     # Then other current subscriptions; every run fetches their latest URL contents.
+    # VLESSFORU is intentionally excluded from AUTO and BS AUTO.
     source_order = [
-        "Pizduk sub", "VLESSFORU", "Pozor", "Free Nodes",
+        "Pizduk sub", "Pozor", "Free Nodes",
     ]
     bs_pool = []
     bs_seen = set()
@@ -1668,12 +1671,23 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
             + str(duplicates)
         )
 
-    # Select up to 50 nodes per feed before combining them. This keeps the
-    # original sources present instead of allowing one huge public feed to
-    # crowd every other source out of the manual subscription.
+    # Include the complete verified VLESSFORU pool first in manual BS.
+    # It is deliberately absent from source_order, so AUTO and BS AUTO never
+    # receive VLESSFORU entries. Other BS feeds retain their balanced quotas.
     manual_bs_nodes = []
     selected_bs_identities = set()
-    for source_name in source_order + list(BS_EXTRA_SOURCE_NAMES):
+    for outbound in bs_source_pools.get("VLESSFORU", []):
+        identity = xray_node_identity(outbound)
+        if identity is None or identity in selected_bs_identities:
+            continue
+        selected_bs_identities.add(identity)
+        manual_bs_nodes.append((categorize_xray_node(outbound), copy.deepcopy(outbound)))
+
+    other_bs_sources = [
+        name for name in source_order + list(BS_EXTRA_SOURCE_NAMES)
+        if name != "VLESSFORU"
+    ]
+    for source_name in other_bs_sources:
         source_selected = select_xray_nodes(
             bs_source_pools.get(source_name, []),
             {"cdn": 4, "reality": 5, "hysteria": 0, "other": 3},
@@ -1710,9 +1724,6 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         print("[BS] verified-pool fallback completed; selected="
               + str(len(manual_bs_nodes)) + "/" + str(MIN_BS_SUBSCRIPTION_NODES))
 
-    manual_bs_nodes.sort(
-        key=lambda item: float(item[1].get("_nova_latency_ms", 1e9))
-    )
     print("[BS] manual source pools=" + str(len(bs_source_pools))
           + ", combined unique pool=" + str(len(manual_bs_pool))
           + ", selected=" + str(len(manual_bs_nodes))
@@ -1765,9 +1776,6 @@ def refresh_nova_json_profiles(korol_text, source_nodes=None, source_issues=None
         link = manual_bs_links_by_identity.get(identity)
         if link:
             bs_links.append(link)
-    bs_links.sort(
-        key=lambda link: LIVE_LATENCY_BY_KEY.get(normalize_link_key(link), 1e9)
-    )
     refresh_bs_subscription(bs_links)
 
 async def probe_xray_endpoint(outbound, semaphore):
