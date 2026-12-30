@@ -60,7 +60,7 @@ jobs:
           ]
           if len(set(normalize_link_key(link) for link in links)) != len(links):
               raise SystemExit("happ.txt contains duplicate server links")
-          if "#profile-update-interval: 60" not in content:
+          if "#profile-update-interval: 1" not in content:
               raise SystemExit("happ.txt must auto-update every hour")
           print(f"happ.txt validated: {len(links)} unique servers")
           PY
