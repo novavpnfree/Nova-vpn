@@ -132,7 +132,7 @@ LIVE_PROXY_LATENCY_BY_KEY = {}
 
 
 HEADER = """#profile-title: 🎄NOVA VPN🎄
-#profile-update-interval: 60
+#profile-update-interval: 1
 #subscription-autoconnect: 1
 #subscription-autoconnect-type: lowestdelay
 #subscriptions-sort-type: ping
