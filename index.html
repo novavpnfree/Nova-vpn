@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru" class="no-js" data-fx="normal">
+<html lang="ru" class="no-js" data-fx="normal" data-bg="oled">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050b1c">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="NOVA VPN — зимняя версия 2027. Выбери подписку и подключись за несколько простых шагов.">
 <title>NOVA VPN — Winter 2027</title>
@@ -23,9 +23,10 @@
   if (mq('(prefers-reduced-motion: reduce)') || c.saveData || /(^|-)2g$/.test(c.effectiveType || '') || cores <= 2 || mem <= 2) tier = 'lite';
   else if (mq('(hover: hover) and (pointer: fine)') && cores >= 6 && mem >= 4) tier = 'full';
   try {
-    var saved = sessionStorage.getItem('nova-fx');
-    var rank = { lite: 0, normal: 1, full: 2 };
-    if (saved && rank[saved] < rank[tier]) tier = saved;
+    var saved = localStorage.getItem('nova-fx');
+    if (saved) tier = saved;
+    d.setAttribute('data-bg', localStorage.getItem('nova-bg') || 'oled');
+    d.setAttribute('data-snow', localStorage.getItem('nova-snow') || 'on');
   } catch (e) {}
   d.setAttribute('data-fx', tier);
 })();
@@ -55,7 +56,7 @@ button{font:inherit;color:inherit}
 .wrap{width:min(var(--wrap),calc(100% - 32px));margin-inline:auto}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-[data-lazy]{content-visibility:auto;contain-intrinsic-size:auto 600px}
+
 
 /* ---------- небо ---------- */
 .sky{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;
@@ -336,11 +337,11 @@ button{font:inherit;color:inherit}
 .count h2 em{color:var(--gold);font-weight:500}
 .count p{margin:12px 0 0;color:var(--soft);font-size:14.5px}
 .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cell{padding:14px 2px 12px;text-align:center;border:1px solid var(--line);border-radius:16px;background:rgba(4,10,26,.55)}
-.cell b{display:block;color:#ffeab8;font:600 clamp(34px,10.5vw,62px)/1 var(--f-display);font-feature-settings:"lnum" 1,"tnum" 1}
-.cell b.tick{animation:tick .35s var(--ease)}
+.cells .cell{padding:14px 2px 12px;text-align:center;border:1px solid var(--line);border-radius:16px;background:rgba(4,10,26,.55)}
+.cells .cell b{display:block;color:#ffeab8;font:600 clamp(34px,10.5vw,62px)/1 var(--f-display);font-feature-settings:"lnum" 1,"tnum" 1}
+.cells .cell b.tick{animation:tick .35s var(--ease)}
 @keyframes tick{from{opacity:.35;transform:translate3d(0,5px,0)}to{opacity:1;transform:none}}
-.cell span{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+.cells .cell span{display:block;margin-top:8px;color:var(--muted);font-size:12px}
 .cheers{grid-column:1/-1;padding:12px 0;color:var(--gold);font:italic 600 clamp(34px,8vw,58px)/1.1 var(--f-display);text-align:center}
 
 /* ---------- возможности ---------- */
@@ -584,6 +585,92 @@ button{font:inherit;color:inherit}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
 }
+/* v2: стекло без backdrop-filter, не грузит Android */
+.plan,.quiz,.letter,.faq details,.compare,.count{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 30px rgba(169,220,255,.05)}
+.plan::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--x) var(--y),rgba(255,255,255,.11),transparent 70%)}
+.plan:hover::after{opacity:1}
+.compare-row>.cell:first-child{position:sticky;left:0;z-index:1;background:#0c1c3c}
+@media (min-width:900px) and (max-width:1099px){.plans{grid-template-columns:repeat(2,1fr)}.plan--auto{transform:none}}
+#mHapp{margin:4px 0 10px}
+.qr{margin-top:12px;text-align:center;color:var(--soft);font-size:14px}
+.qr summary{cursor:pointer;padding:8px}
+.qr svg{width:220px;height:220px;margin:8px auto 0;border-radius:14px}
+.sock{position:absolute;top:0;width:46px;transform-origin:50% 0;animation:swing 6s ease-in-out infinite}
+.sock.l{left:6%}.sock.r{right:6%;animation-delay:-3s}
+.fxpanel,.dock{display:none}
+@media (max-width:899px){
+  .dock{display:inline-flex;position:fixed;left:14px;right:82px;bottom:max(14px,env(safe-area-inset-bottom));z-index:85;opacity:0;visibility:hidden;transition:opacity .2s}
+  .dock.show{opacity:1;visibility:visible}
+  .footer{padding-bottom:76px}
+  .sock{width:30px}.sock.l{left:2%}.sock.r{right:2%}
+}
+.box{max-width:820px;margin:0 auto 14px;padding:18px;border:1px solid var(--line-strong);border-radius:22px;background:var(--panel);text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}.os{margin:24px 0 0}
+#sQ,#chatText{width:100%;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:12px;background:#000;color:#fff;font:16px var(--f-body)}
+#sList{max-height:420px;overflow:auto;margin-bottom:10px}
+.srv{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:none;text-align:left;cursor:pointer}
+.srv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srv small{color:var(--gold)}
+.count>.ny-x,.count>#wishOut{grid-column:1/-1;margin:0}#wishOut{text-align:center;color:var(--gold)}
+.chat-in{display:flex;gap:8px;padding:10px}.chat-bubble{cursor:pointer}.chat{pointer-events:none}.chat>*{pointer-events:auto}
+.chat-panel{height:min(500px,calc(100dvh - 110px))}
+.gear{width:44px;height:44px;border:1px solid var(--line-strong);border-radius:14px;background:none;font-size:20px;cursor:pointer}
+.set{position:absolute;right:16px;top:calc(100% + 8px);display:grid;gap:8px;padding:14px;border:1px solid var(--line-strong);border-radius:18px;background:var(--panel)}
+.set>div>button{margin-right:6px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:99px;background:none;cursor:pointer}.set>div>button.on{border-color:var(--gold);color:var(--gold)}
+.set .fxpanel{display:flex;position:static;opacity:1;pointer-events:auto;margin:0;padding:0;border:0;background:none}
+html[data-snow=off] .snow{display:none}
+.letter-env svg{overflow:visible}.letter-env .note{display:inline}
+.letter-env .flap{transform-origin:130px 60px;transition:transform .35s,opacity .2s .15s}
+.letter-env.open{margin-top:44px}.letter-env.open .flap{transform:scaleY(0);opacity:0}.letter-env.open .note{transform:translate3d(0,-78px,0)}
+:is(.cta,.plan--auto) .btn--gold{position:relative;overflow:hidden}
+:is(.cta,.plan--auto) .btn--gold::after{content:'';position:absolute;top:0;bottom:0;left:-60px;width:36px;background:rgba(255,255,255,.4);transform:skewX(-20deg);animation:shine 4.5s infinite}
+[data-fx=lite] .btn--gold::after{display:none}
+@keyframes shine{60%,100%{transform:translateX(600px) skewX(-20deg)}}
+/* AMOLED */
+html[data-bg=oled]{--night-0:#000;--panel:#07080b;--line:rgba(255,255,255,.1);--line-strong:rgba(255,255,255,.18);background:#000}
+html[data-bg=oled] .sky{background:#000}html[data-bg=oled] .aurora{display:none}html[data-bg=oled] .skyline{background:none}
+html[data-bg=oled] :is(.topbar,.topbar.is-stuck,.footer,.trust>div,.faq details,.faq details[open],.totop){background:#000}
+html[data-bg=oled] :is(.plan,.quiz,.quiz-result,.letter,.count,.compare,.ny,.sheet,.chat-panel){background:#050608}
+html[data-bg=oled] :is(.msg.bot,.chat-bubble,.step-n,.compare-row>.cell:first-child){background:#0b0c10}
+html[data-bg=oled] .chat-bubble::after{background:#0b0c10}
+@media (max-width:639px){.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 0}.stats>div:nth-child(3){padding-left:0;border-left:0}}
+/* v3: только transform и opacity */
+.rv{opacity:0}
+.in{animation:up .6s var(--ease) var(--d,0s) backwards}
+@keyframes up{from{opacity:0;transform:translate3d(0,28px,0)}}
+@keyframes slide{from{opacity:0;transform:translate3d(-28px,0,0)}}
+@keyframes slideR{from{opacity:0;transform:translate3d(28px,0,0)}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+@keyframes deal{from{opacity:0;transform:translate3d(0,44px,0) rotate(-3deg) scale(.94)}}
+@keyframes spin{from{opacity:0;transform:rotate(-160deg) scale(.4)}}
+@keyframes line{from{transform:scaleX(0)}}
+@keyframes hop{30%{transform:translate3d(0,-6px,0)}}
+@keyframes ring{0%,86%,100%{transform:none}89%{transform:rotate(-10deg)}92%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+@keyframes tap{to{opacity:0;transform:scale(5)}}
+@keyframes fly{0%{transform:translate3d(110vw,0,0)}13%{transform:translate3d(42vw,-3vh,0)}26%,100%{transform:translate3d(-150px,1vh,0)}}
+.plan.in{animation-name:deal}.step.in,.trust>.in{animation-name:pop}.faq details.in{animation-name:slide}
+.sh h2::after{content:'';display:block;width:90px;height:2px;margin:12px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.sh.in h2::after{animation:line .9s var(--ease) .25s backwards}
+.compare.in .compare-row{animation:slide .45s var(--ease) backwards}
+.compare.in .compare-row:nth-child(n+3){animation-delay:.07s}.compare.in .compare-row:nth-child(n+5){animation-delay:.14s}.compare.in .compare-row:nth-child(n+7){animation-delay:.21s}
+.hero h1 span{animation:up .8s var(--ease) .35s backwards}
+.stats>div{animation:pop .5s var(--ease) .45s backwards}.stats>div:nth-child(n+2){animation-delay:.55s}.stats>div:nth-child(n+3){animation-delay:.65s}.stats>div:nth-child(n+4){animation-delay:.75s}
+.scrim.open .sheet>:not(.sheet-x){animation:up .45s var(--ease) backwards}
+.scrim.open .sheet>:nth-child(n+4){animation-delay:.06s}.scrim.open .sheet>:nth-child(n+7){animation-delay:.12s}.scrim.open .sheet>:nth-child(n+9){animation-delay:.18s}
+.scrim.open .sheet>.plan-ico{animation:spin .7s var(--ease) backwards}
+.mnav.open a{animation:slide .35s var(--ease) backwards}.mnav.open a:nth-child(n+2){animation-delay:.04s}.mnav.open a:nth-child(n+3){animation-delay:.08s}.mnav.open a:nth-child(n+4){animation-delay:.12s}.mnav.open a:nth-child(n+5){animation-delay:.16s}
+.set{transform-origin:100% 0;animation:pop .25s var(--ease)}
+.quiz-step:not([hidden]) .quiz-opt{animation:slide .4s var(--ease) backwards}
+.quiz-step .quiz-opt:nth-child(2){animation-delay:.07s}.quiz-step .quiz-opt:nth-child(3){animation-delay:.14s}
+.quiz-result.on .r-ico,.toast.show i{animation:spin .6s var(--ease)}
+.fresh .srv{animation:slide .35s var(--ease) backwards}
+.msg.bot{animation:slide .3s var(--ease)}.msg.me{animation:slideR .3s var(--ease)}.faq .a{animation:up .35s var(--ease)}
+.typing{display:flex;gap:5px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:hop .9s ease-in-out infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.chat-btn,.letter-env:not(.open){animation:ring 5s ease-in-out infinite}
+.tap{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(242,209,138,.5);pointer-events:none;z-index:150;animation:tap .45s ease-out forwards}
+.sleigh{position:fixed;left:0;top:9vh;z-index:25;pointer-events:none;white-space:nowrap;font-size:22px;transform:translate3d(110vw,0,0);animation:fly 24s linear 5s infinite}
+@media (max-width:899px){.dock{transform:translate3d(0,90px,0);transition:opacity .25s,transform .35s var(--ease),visibility .35s}.dock.show{transform:none}}
+[data-fx=lite] .sleigh,[data-snow=off] .sleigh{display:none}
+[data-fx=lite] :is(.sheet>*,.mnav a,.quiz-opt,.stats>div,.hero h1 span,.chat-btn,.letter-env,.compare-row,.set){animation:none!important}
 </style>
 </head>
 <body id="top">
@@ -591,6 +678,7 @@ button{font:inherit;color:inherit}
 <div class="aurora" aria-hidden="true"></div>
 <span class="comet" aria-hidden="true"></span>
 <div class="snow" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div>
+<div class="sleigh" aria-hidden="true">🦌🦌🛷🎅</div>
 <div class="progress" id="progress" aria-hidden="true"></div>
 
 <header class="topbar" id="topbar">
@@ -607,25 +695,29 @@ button{font:inherit;color:inherit}
       <span class="brand-text"><b>NOVA</b><small>VPN · Winter Edition</small></span>
     </a>
     <nav class="nav" aria-label="Основная навигация">
-      <a href="#features">Возможности</a>
       <a href="#quiz">Тест</a>
       <a href="#subscriptions">Подписки</a>
       <a href="#connect">Подключение</a>
-      <a href="#faq">FAQ</a>
+      <a href="#servers">Серверы</a><a href="#faq">FAQ</a>
     </nav>
     <div class="topbar-end">
-      <span class="pill-ny"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>Новый год 2027</span>
+      <a class="pill-ny" href="#countdownTitle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>Новый год 2027</a>
+      <button class="gear" id="gear" type="button" aria-label="Настройки">⚙</button>
       <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mnav">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
   </div>
+  <div class="set" id="set" hidden><b>Фон</b><div><button type="button" data-bg="oled">AMOLED</button><button type="button" data-bg="blue">Синий</button></div><b>Снег</b><div><button type="button" data-snow="on">Есть</button><button type="button" data-snow="off">Нет</button></div><b>Эффекты</b><div class="fxpanel" id="fxpanel" role="group" aria-label="Качество эффектов">
+  <button type="button" data-tier="lite">Лёгкий</button>
+  <button type="button" data-tier="normal" class="on">Обычный</button>
+  <button type="button" data-tier="full">Максимум</button>
+</div></div>
   <nav class="wrap mnav" id="mnav" aria-label="Мобильная навигация">
-    <a href="#features">Возможности</a>
     <a href="#quiz">Тест</a>
     <a href="#subscriptions">Подписки</a>
     <a href="#connect">Подключение</a>
-    <a href="#faq">FAQ</a>
+    <a href="#servers">Серверы</a><a href="#faq">FAQ</a>
   </nav>
 </header>
 
@@ -649,7 +741,7 @@ button{font:inherit;color:inherit}
         <div><dt>4</dt><dd>варианта подписки</dd></div>
         <div><dt>1 мин</dt><dd>на настройку</dd></div>
         <div><dt>1 клик</dt><dd>до копирования</dd></div>
-        <div><dt>24/7</dt><dd>доступ к сайту</dd></div>
+        <div><dt>0 ₽</dt><dd>за подписку</dd></div>
       </dl>
     </div>
 
@@ -710,8 +802,86 @@ button{font:inherit;color:inherit}
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-7l1-7Z"/></svg>Быстрый старт</div>
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>Простое подключение</div>
       <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M10 17h4"/></svg>Подписка по ссылке</div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>Зимний дизайн</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>Без регистрации</div>
     </div>
+  </section>
+
+  <section class="section" id="subscriptions" data-lazy aria-labelledby="plansTitle">
+    <div class="wrap">
+      <div class="sh">
+        <span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>выбор</span>
+        <h2 id="plansTitle">Четыре варианта <em>NOVA</em></h2>
+        <p>Выбирай вариант, который соответствует твоей задаче. В каталоге есть отдельная ручная подписка NOVA VPN BS с лимитом до 300 серверов.</p>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <div class="plan-top"><span class="plan-ico" aria-hidden="true">N</span><span class="plan-kind">Основная</span></div>
+          <h3>🎄NOVA VPN🎄</h3>
+          <p class="plan-desc">Основная подписка для Happ. Список серверов автоматически обновляется из исходных подписок.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Прямая ссылка на подписку</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Удобное добавление по URL</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Копирование в один клик</li>
+          </ul>
+          <button class="btn btn--ghost btn--wide" type="button" data-open-plan="standard">Подключить NOVA VPN
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+        </article>
+        <article class="plan plan--auto">
+          <span class="plan-tab">Для повседневного использования</span>
+          <div class="plan-top"><span class="plan-ico" aria-hidden="true">A</span><span class="plan-kind">Повседневный</span></div>
+          <h3>AUTO</h3>
+          <p class="plan-desc">Автоматическая подписка NOVA VPN с отдельным адресом для ежедневного использования и автообновлением.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Отдельная AUTO-ссылка</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автообновление списка серверов</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Импорт по прямому URL</li>
+          </ul>
+          <button class="btn btn--gold btn--wide" type="button" data-open-plan="auto">Подключить AUTO
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+        </article>
+        <article class="plan plan--bs">
+          <span class="plan-tab plan-tab--ice">Специальный режим</span>
+          <div class="plan-top"><span class="plan-ico plan-ico--ice" aria-hidden="true">B</span><span class="plan-kind">NOVA · BS AUTO</span></div>
+          <h3>BS <em>AUTO</em></h3>
+          <p class="plan-desc">Отдельная BS AUTO-подписка. Используй её в соответствии с назначением конфигурации.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Отдельная BS AUTO-ссылка</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Быстрое копирование URL</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Отдельный профиль подписки</li>
+          </ul>
+          <button class="btn btn--ice btn--wide" type="button" data-open-plan="bsAuto">Подключить BS AUTO
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+        </article>
+        <article class="plan plan--manual-bs">
+          <span class="plan-tab plan-tab--mint">До 300 серверов</span>
+          <div class="plan-top"><span class="plan-ico plan-ico--mint" aria-hidden="true">BS</span><span class="plan-kind">Ручная подписка</span></div>
+          <h3>NOVA VPN <em>BS</em></h3>
+          <p class="plan-desc">Отдельный ручной список серверов из подключённых источников. Подписка обновляется каждый час, без автоматического подключения.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>До 300 уникальных серверов</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Обновление списка раз в час</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автоподключение выключено</li>
+          </ul>
+          <button class="btn btn--mint btn--wide" type="button" data-open-plan="bs">Подключить NOVA VPN BS
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+        </article>
+      </div>
+      <noscript><p class="plans-note">Чтобы скопировать ссылку подписки, нужен включённый JavaScript.</p></noscript>
+      <p class="plans-note">* Доступность серверов и отдельных сервисов зависит от конфигурации, сети и текущих условий подключения.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="connect" data-lazy aria-labelledby="connectTitle">
+    <div class="sh">
+      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>инструкция</span>
+      <h2 id="connectTitle">Подключение <em>без путаницы</em></h2>
+      <p>После копирования добавь адрес в поле импорта по URL. Нет приложения? <a href="https://www.happ.su/" target="_blank" rel="noopener">Установи Happ</a>.</p>
+    </div>
+    <ol class="steps">
+      <li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3>Выбери</h3><p>Открой карточку NOVA VPN, AUTO, NOVA VPN BS или BS AUTO.</p></div></li>
+      <li class="step"><span class="step-n" aria-hidden="true">2</span><div><h3>Скопируй</h3><p>Нажми кнопку копирования в окне подписки.</p></div></li>
+      <li class="step"><span class="step-n" aria-hidden="true">3</span><div><h3>Добавь</h3><p>Вставь скопированный адрес в поле импорта по URL.</p></div></li>
+    </ol><div class="row os"><a class="btn btn--ghost btn--sm" href="https://github.com/Happ-proxy/happ-android" target="_blank" rel="noopener">Happ для Android</a><a class="btn btn--ghost btn--sm" href="https://apps.apple.com/app/id6504287215" target="_blank" rel="noopener">Happ для iPhone</a><a class="btn btn--ghost btn--sm" href="https://github.com/Happ-proxy/happ-desktop" target="_blank" rel="noopener">Happ для ПК</a></div>
   </section>
 
   <section class="wrap section" aria-labelledby="countdownTitle">
@@ -726,57 +896,8 @@ button{font:inherit;color:inherit}
         <div class="cell"><b id="m">00</b><span>минут</span></div>
         <div class="cell"><b id="s">00</b><span>секунд</span></div>
       </div>
+      <div class="row ny-x"><button type="button" class="btn btn--gold btn--sm" id="fw">Запустить салют</button><button type="button" class="btn btn--ghost btn--sm" id="wish">Предсказание на 2027</button></div><p id="wishOut" role="status"></p>
       <div class="cheers" id="cheers" hidden>С Новым 2027 годом!</div>
-    </div>
-  </section>
-
-  <section class="wrap section" id="features" data-lazy aria-labelledby="featuresTitle">
-    <div class="sh">
-      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>основное</span>
-      <h2 id="featuresTitle">Всё важное — <em>под рукой</em></h2>
-      <p>Сайт помогает быстро выбрать нужный вариант и получить адрес подписки без лишних действий.</p>
-    </div>
-    <div class="panes">
-      <article class="pane"><div class="pane-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><h3>Быстрый старт</h3><p>Открой окно нужной подписки и скопируй её адрес одним нажатием.</p></article>
-      <article class="pane"><div class="pane-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></div><h3>Понятный выбор</h3><p>Основная Happ-подписка NOVA VPN, а также отдельные профили AUTO и BS AUTO.</p></article>
-      <article class="pane"><div class="pane-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18h4"/></svg></div><h3>Чистая ссылка</h3><p>Полный адрес подписки доступен в отдельном окне и копируется одним нажатием.</p></article>
-      <article class="pane"><div class="pane-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg></div><h3>Зимняя атмосфера</h3><p>Снег, гирлянда и праздничные детали. Анимации лёгкие и не тормозят на телефоне.</p></article>
-      <article class="pane"><div class="pane-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Удобное копирование</h3><p>Копируется чистая ссылка, а не форматированный текст или Markdown-адрес.</p></article>
-      <article class="pane"><div class="pane-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8"/><path d="M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.7L4 16"/><path d="M4 20v-4h4"/></svg></div><h3>Адаптивность</h3><p>Подстраивается под телефон, планшет и компьютер. На слабых устройствах эффекты упрощаются сами.</p></article>
-    </div>
-  </section>
-
-  <section class="wrap section" data-lazy aria-labelledby="techTitle">
-    <div class="sh">
-      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>под капотом</span>
-      <h2 id="techTitle">Технологии, <em>которым доверяешь</em></h2>
-      <p>Проверенные протоколы и современные методы шифрования для твоей безопасности.</p>
-    </div>
-    <div class="tech">
-      <article class="tech-item" style="--c:rgba(169,220,255,.2)">
-        <div class="tech-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-        <h3>Шифрование AES-256</h3>
-        <p>Современный стандарт защиты данных, который используется банками и правительствами.</p>
-        <div class="tech-tags"><span class="tech-tag">256 bit</span><span class="tech-tag">GCM</span><span class="tech-tag">SHA-512</span></div>
-      </article>
-      <article class="tech-item" style="--c:rgba(242,209,138,.18)">
-        <div class="tech-ico" style="color:var(--gold);background:rgba(214,162,74,.08);border-color:rgba(242,209,138,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a10 10 0 1 0 10-10"/><path d="M2 12h10V2"/></svg></div>
-        <h3>Протоколы нового поколения</h3>
-        <p>Поддержка современных решений, которые хорошо работают в сложных сетях и обходят блокировки.</p>
-        <div class="tech-tags"><span class="tech-tag">Happ</span><span class="tech-tag">VLESS</span><span class="tech-tag">Trojan</span><span class="tech-tag">XHTTP</span></div>
-      </article>
-      <article class="tech-item" style="--c:rgba(127,224,181,.18)">
-        <div class="tech-ico" style="color:var(--pine);background:rgba(55,181,139,.08);border-color:rgba(127,224,181,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
-        <h3>Распределённая сеть</h3>
-        <p>Серверы в разных регионах: ближе к тебе — быстрее отклик и стабильнее соединение.</p>
-        <div class="tech-tags"><span class="tech-tag">несколько регионов</span><span class="tech-tag">автовыбор</span></div>
-      </article>
-      <article class="tech-item" style="--c:rgba(238,77,99,.14)">
-        <div class="tech-ico" style="color:var(--berry);background:rgba(238,77,99,.08);border-color:rgba(238,77,99,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M12 2a7 7 0 0 1 7 7"/><path d="M12 22a7 7 0 0 1-7-7"/><circle cx="12" cy="12" r="1"/></svg></div>
-        <h3>Без логов</h3>
-        <p>Соединения не ведут историю твоих действий. Конфиденциальность — базовый принцип работы.</p>
-        <div class="tech-tags"><span class="tech-tag">No-logs</span><span class="tech-tag">DNS-защита</span><span class="tech-tag">Kill-switch</span></div>
-      </article>
     </div>
   </section>
 
@@ -890,6 +1011,7 @@ button{font:inherit;color:inherit}
         </div>
       </div>
 
+      <button type="button" class="quiz-again" id="qBack" hidden>← Назад</button>
       <div class="quiz-result" id="qResult">
         <span class="r-tag" id="qTag">Рекомендация</span>
         <div class="r-ico" id="qIco" aria-hidden="true">A</div>
@@ -908,140 +1030,8 @@ button{font:inherit;color:inherit}
     </div>
   </section>
 
-  <section class="section" id="subscriptions" data-lazy aria-labelledby="plansTitle">
-    <div class="wrap">
-      <div class="sh">
-        <span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6Z"/></svg>выбор</span>
-        <h2 id="plansTitle">Четыре варианта <em>NOVA</em></h2>
-        <p>Выбирай вариант, который соответствует твоей задаче. В каталоге есть отдельная ручная подписка NOVA VPN BS с лимитом до 300 серверов.</p>
-      </div>
-      <div class="plans">
-        <article class="plan">
-          <div class="plan-top"><span class="plan-ico" aria-hidden="true">N</span><span class="plan-kind">Основная</span></div>
-          <h3>🎄NOVA VPN🎄</h3>
-          <p class="plan-desc">Основная подписка для Happ. Список серверов автоматически обновляется из исходных подписок.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Прямая ссылка на подписку</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Удобное добавление по URL</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Копирование в один клик</li>
-          </ul>
-          <button class="btn btn--ghost btn--wide" type="button" data-open-plan="standard">Подключить NOVA VPN
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
-        </article>
-        <article class="plan plan--auto">
-          <span class="plan-tab">Для повседневного использования</span>
-          <div class="plan-top"><span class="plan-ico" aria-hidden="true">A</span><span class="plan-kind">Повседневный</span></div>
-          <h3>AUTO</h3>
-          <p class="plan-desc">Автоматическая подписка NOVA VPN с отдельным адресом для ежедневного использования и автообновлением.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Отдельная AUTO-ссылка</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автообновление списка серверов</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Импорт по прямому URL</li>
-          </ul>
-          <button class="btn btn--gold btn--wide" type="button" data-open-plan="auto">Подключить AUTO
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
-        </article>
-        <article class="plan plan--bs">
-          <span class="plan-tab plan-tab--ice">Специальный режим</span>
-          <div class="plan-top"><span class="plan-ico plan-ico--ice" aria-hidden="true">B</span><span class="plan-kind">NOVA · BS AUTO</span></div>
-          <h3>BS <em>AUTO</em></h3>
-          <p class="plan-desc">Отдельная BS AUTO-подписка. Используй её в соответствии с назначением конфигурации.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Отдельная BS AUTO-ссылка</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Быстрое копирование URL</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Отдельный профиль подписки</li>
-          </ul>
-          <button class="btn btn--ice btn--wide" type="button" data-open-plan="bsAuto">Подключить BS AUTO
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
-        </article>
-        <article class="plan plan--manual-bs">
-          <span class="plan-tab plan-tab--mint">До 300 серверов</span>
-          <div class="plan-top"><span class="plan-ico plan-ico--mint" aria-hidden="true">BS</span><span class="plan-kind">Ручная подписка</span></div>
-          <h3>NOVA VPN <em>BS</em></h3>
-          <p class="plan-desc">Отдельный ручной список серверов из подключённых источников. Подписка обновляется каждый час, без автоматического подключения.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>До 300 уникальных серверов</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Обновление списка раз в час</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Автоподключение выключено</li>
-          </ul>
-          <button class="btn btn--mint btn--wide" type="button" data-open-plan="bs">Подключить NOVA VPN BS
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
-        </article>
-      </div>
-      <noscript><p class="plans-note">Чтобы скопировать ссылку подписки, нужен включённый JavaScript.</p></noscript>
-      <p class="plans-note">* Доступность серверов и отдельных сервисов зависит от конфигурации, сети и текущих условий подключения.</p>
-    </div>
-  </section>
-
-  <section class="wrap section" id="connect" data-lazy aria-labelledby="connectTitle">
-    <div class="sh">
-      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>инструкция</span>
-      <h2 id="connectTitle">Подключение <em>без путаницы</em></h2>
-      <p>После копирования добавь адрес в поле импорта по URL.</p>
-    </div>
-    <ol class="steps">
-      <li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3>Выбери</h3><p>Открой карточку NOVA VPN, AUTO, NOVA VPN BS или BS AUTO.</p></div></li>
-      <li class="step"><span class="step-n" aria-hidden="true">2</span><div><h3>Скопируй</h3><p>Нажми кнопку копирования в окне подписки.</p></div></li>
-      <li class="step"><span class="step-n" aria-hidden="true">3</span><div><h3>Добавь</h3><p>Вставь скопированный адрес в поле импорта по URL.</p></div></li>
-    </ol>
-  </section>
-
-  <section class="wrap section" data-lazy aria-labelledby="secureTitle">
-    <div class="sh">
-      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg>защита</span>
-      <h2 id="secureTitle">Безопасность — <em>не опция</em></h2>
-      <p>Защита включена по умолчанию. Тебе не нужно ничего настраивать отдельно.</p>
-    </div>
-    <div class="secure">
-      <article class="secure-card">
-        <div class="secure-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg></div>
-        <div class="secure-body"><h3>Без логов активности</h3><p>Сеть не хранит информацию о том, что ты делаешь в интернете. Ни история запросов, ни метаданные.</p></div>
-      </article>
-      <article class="secure-card">
-        <div class="secure-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-        <div class="secure-body"><h3>Шифрование трафика</h3><p>Всё, что ты отправляешь и получаешь, проходит через защищённый канал с современными алгоритмами.</p></div>
-      </article>
-      <article class="secure-card">
-        <div class="secure-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
-        <div class="secure-body"><h3>Защита DNS-запросов</h3><p>DNS идёт через VPN, а не через провайдера. Это исключает утечки на уровне резолвера.</p></div>
-      </article>
-      <article class="secure-card">
-        <div class="secure-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>
-        <div class="secure-body"><h3>Автозащита соединения</h3><p>Если связь оборвётся, соединение автоматически заблокируется, чтобы случайно не «выпасть» в открытую сеть.</p></div>
-      </article>
-    </div>
-  </section>
-
-  <section class="wrap section" data-lazy aria-labelledby="supportTitle">
-    <div class="sh">
-      <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>связь</span>
-      <h2 id="supportTitle">На связи <em>круглосуточно</em></h2>
-      <p>Выбирай удобный канал — ответим в течение нескольких минут.</p>
-    </div>
-    <div class="support">
-      <a class="support-card" href="#faq">
-        <span class="support-ico">?</span>
-        <span class="support-body"><b>Частые вопросы</b><small>Быстрые ответы на популярные темы</small></span>
-        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-      </a>
-      <a class="support-card" href="#connect">
-        <span class="support-ico ice">i</span>
-        <span class="support-body"><b>Инструкция</b><small>Три шага до подключения</small></span>
-        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-      </a>
-      <a class="support-card" href="#subscriptions">
-        <span class="support-ico pine">N</span>
-        <span class="support-body"><b>Подписки</b><small>NOVA, AUTO, BS и BS AUTO</small></span>
-        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-      </a>
-      <button class="support-card" type="button" id="openChat">
-        <span class="support-ico">✎</span>
-        <span class="support-body"><b>Чат-помощник</b><small>Задай вопрос прямо сейчас</small></span>
-        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-      </button>
-    </div>
-  </section>
-
+  <section class="wrap section" id="servers"><div class="sh"><h2>Серверы <em>прямо сейчас</em></h2><p>Нажми на сервер, чтобы скопировать только его.</p></div>
+  <div class="box"><div class="row"><button type="button" class="btn btn--gold btn--sm" data-list="standard">NOVA VPN</button><button type="button" class="btn btn--ghost btn--sm" data-list="bs">NOVA VPN BS</button></div><input id="sQ" placeholder="Поиск по названию или протоколу" aria-label="Поиск сервера"><p id="sInfo" role="status">Выбери список.</p><div id="sList"></div><button type="button" class="btn btn--ghost btn--wide" id="sMore" hidden>Показать ещё</button></div></section>
   <section class="wrap section" id="faq" data-lazy aria-labelledby="faqTitle">
     <div class="sh">
       <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-3 2.5-3 4.5M12 17h.01"/></svg>FAQ</span>
@@ -1049,6 +1039,7 @@ button{font:inherit;color:inherit}
       <p>Коротко о том, что делать после копирования ссылки.</p>
     </div>
     <div class="faq">
+      <details><summary>Насколько это безопасно?</summary><div class="a">Серверы в подписках принадлежат сторонним владельцам и берутся из открытых источников. Мы не можем гарантировать, что они не ведут логи. Не используй их для банка и важных аккаунтов и не открывай сайты без HTTPS.</div></details>
       <details><summary>Что делать после копирования ссылки?</summary><div class="a">Перейди к месту, где добавляются подписки, выбери импорт по URL и вставь скопированный адрес. При необходимости обнови подписку.</div></details>
       <details><summary>Почему ссылка не добавляется?</summary><div class="a">Убедись, что адрес скопирован полностью, а место импорта поддерживает ссылки по URL. Также проверь интернет-соединение и доступность адреса подписки.</div></details>
       <details><summary>Чем отличаются NOVA VPN, AUTO, NOVA VPN BS и BS AUTO?</summary><div class="a">Это четыре разных адреса подписки в репозитории NOVA VPN. NOVA — основная Happ-подписка, AUTO — автоматический профиль для повседневного использования, NOVA VPN BS — ручной список до 300 серверов с обновлением раз в час, BS AUTO — отдельный автоматический профиль. Выбирай нужный вариант по его назначению.</div></details>
@@ -1059,7 +1050,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <section class="wrap" id="holiday" data-pause data-lazy aria-label="Новогоднее поздравление">
-    <div class="ny">
+    <div class="ny"><svg class="sock l" viewBox="0 0 60 90" aria-hidden="true"><path d="M14 12h28v40l10 12c8 12-6 26-18 18L14 64Z" fill="#d93350"/><rect x="10" y="4" width="36" height="16" rx="7" fill="#f4f8ff"/><path d="M14 34h28M14 44h28" stroke="#f2d18a" stroke-width="4"/></svg><svg class="sock r" viewBox="0 0 60 90" aria-hidden="true"><path d="M14 12h28v40l10 12c8 12-6 26-18 18L14 64Z" fill="#2a8766"/><rect x="10" y="4" width="36" height="16" rx="7" fill="#f4f8ff"/><path d="M14 34h28M14 44h28" stroke="#f2d18a" stroke-width="4"/></svg>
       <svg class="tree" viewBox="0 0 160 190" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe0ae"/><stop offset="1" stop-color="#0f5c47"/></linearGradient>
@@ -1084,7 +1075,7 @@ button{font:inherit;color:inherit}
     </div>
   </section>
 
-  <section class="wrap section" data-lazy aria-label="Новогоднее письмо">
+  <section class="wrap section" data-lazy data-pause aria-label="Новогоднее письмо">
     <div class="letter" id="letterBox">
       <div class="letter-grid">
         <div class="letter-env" id="letterEnv" role="button" tabindex="0" aria-label="Открыть новогоднее письмо">
@@ -1132,11 +1123,10 @@ button{font:inherit;color:inherit}
       <div><b>NOVA VPN</b><span>Winter Edition · 2027</span></div>
     </div>
     <nav class="flinks" aria-label="Ссылки в подвале">
-      <a href="#features">Возможности</a>
       <a href="#quiz">Тест</a>
       <a href="#subscriptions">Подписки</a>
       <a href="#connect">Инструкция</a>
-      <a href="#faq">Вопросы</a>
+      <a href="#faq">Вопросы</a><a href="#top" id="share">Поделиться</a>
     </nav>
   </div>
   <div class="wrap fbot">
@@ -1154,7 +1144,9 @@ button{font:inherit;color:inherit}
     <p class="sheet-desc" id="mDesc">Скопируй адрес подписки и используй его в нужном поле импорта.</p>
     <div class="warn" id="mWarn"><b id="mWarnT">Особенность подписки</b><span id="mWarnX"></span></div>
     <div class="url" id="mUrl" tabindex="0" aria-label="Ссылка подписки"></div>
-    <button class="btn btn--gold btn--wide copy" id="mCopy" type="button"></button>
+    <a class="btn btn--gold btn--wide" id="mHapp" href="#">Добавить в Happ</a>
+    <button class="btn btn--ghost btn--wide copy" id="mCopy" type="button"></button>
+    <details class="qr"><summary>QR-код для другого устройства</summary><div id="mQr"></div></details>
     <p class="hint" id="mHint">Адрес будет скопирован в буфер обмена. Вставь его в поле импорта по URL.</p>
   </section>
 </div>
@@ -1167,12 +1159,9 @@ button{font:inherit;color:inherit}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
 </button>
 
-<div class="fxpanel" id="fxpanel" role="group" aria-label="Качество эффектов">
-  <button type="button" data-tier="lite">Лёгкий</button>
-  <button type="button" data-tier="normal" class="on">Обычный</button>
-  <button type="button" data-tier="full">Максимум</button>
-</div>
 
+
+<button class="btn btn--gold dock" type="button" id="dock">Подключить AUTO</button>
 <div class="chat" id="chat">
   <div class="chat-bubble" id="chatBubble">👋 Привет! Подскажу по тарифам и подключению</div>
   <button class="chat-btn" id="chatBtn" type="button" aria-label="Открыть чат-помощник" aria-expanded="false" aria-controls="chatPanel">
@@ -1183,7 +1172,7 @@ button{font:inherit;color:inherit}
 <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Чат-помощник">
   <div class="chat-head">
     <div class="av">N</div>
-    <div class="info"><b>NOVA Помощник</b><small>онлайн · отвечает сразу</small></div>
+    <div class="info"><b>NOVA Помощник</b><small>автоответы на частые вопросы</small></div>
     <button class="chat-x" id="chatX" type="button" aria-label="Закрыть чат">×</button>
   </div>
   <div class="chat-body" id="chatBody">
@@ -1195,6 +1184,7 @@ button{font:inherit;color:inherit}
     <button type="button" data-q="Как подключить?">Как подключить?</button>
     <button type="button" data-q="Сайт безопасен?">Сайт безопасен?</button>
   </div>
+  <div class="chat-in"><input id="chatText" maxlength="200" placeholder="Напиши вопрос" aria-label="Вопрос"><button type="button" class="btn btn--gold btn--sm" id="chatSend">➤</button></div>
 </div>
 
 <script>
@@ -1236,6 +1226,7 @@ button{font:inherit;color:inherit}
     }
   });
 
+  const QR = {"standard": "<svg viewBox=\"0 0 43 43\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h43v43h-43z\"/><path class=\"qrline\" stroke=\"#000\" d=\"M3 3.5h7m2 0h3m1 0h2m1 0h1m1 0h2m6 0h1m3 0h7m-37 1h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h2m2 0h3m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h3m1 0h3m1 0h2m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h2m1 0h3m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m2 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h4m2 0h1m5 0h1m2 0h1m4 0h1m-29 1h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h1m1 0h1m1 0h2m2 0h3m-35 1h2m6 0h2m1 0h2m3 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h5m-30 1h1m2 0h1m1 0h1m1 0h1m3 0h1m2 0h3m1 0h1m1 0h3m1 0h2m3 0h2m-37 1h2m3 0h1m2 0h1m2 0h2m1 0h3m1 0h1m7 0h1m4 0h2m3 0h1m-34 1h5m1 0h1m2 0h3m1 0h1m2 0h2m2 0h2m2 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m2 0h2m1 0h2m3 0h6m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m-31 1h1m2 0h2m2 0h3m2 0h1m1 0h1m2 0h2m3 0h9m1 0h2m-37 1h2m2 0h1m3 0h2m1 0h1m2 0h2m1 0h3m2 0h3m3 0h1m2 0h1m1 0h4m-37 1h1m5 0h2m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h2m2 0h2m1 0h1m1 0h3m-34 1h1m1 0h1m2 0h1m3 0h1m4 0h2m1 0h1m2 0h1m3 0h3m3 0h3m-35 1h3m1 0h3m5 0h3m4 0h2m1 0h2m1 0h2m1 0h2m1 0h1m3 0h1m-37 1h1m4 0h1m1 0h2m1 0h2m1 0h1m5 0h2m1 0h2m4 0h3m2 0h1m2 0h1m-35 1h1m1 0h5m4 0h1m1 0h1m1 0h1m1 0h1m2 0h5m2 0h2m1 0h2m-33 1h1m1 0h2m3 0h2m2 0h4m3 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m-34 1h2m3 0h1m1 0h1m2 0h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h4m1 0h2m-33 1h1m4 0h2m2 0h2m4 0h1m1 0h1m1 0h2m2 0h2m1 0h4m-33 1h1m2 0h1m1 0h3m2 0h1m1 0h1m1 0h5m1 0h1m1 0h2m2 0h2m1 0h2m3 0h2m-37 1h6m1 0h1m1 0h1m3 0h2m1 0h1m4 0h1m1 0h2m2 0h2m2 0h1m1 0h2m-35 1h1m1 0h1m1 0h5m1 0h3m4 0h1m2 0h1m1 0h1m1 0h1m1 0h5m1 0h5m-37 1h1m1 0h1m2 0h1m2 0h4m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h4m1 0h1m-37 1h1m5 0h1m3 0h1m5 0h2m4 0h1m2 0h2m1 0h9m-29 1h2m1 0h1m3 0h6m1 0h2m2 0h1m1 0h1m3 0h1m2 0h1m-36 1h7m2 0h2m4 0h2m2 0h5m1 0h2m1 0h1m1 0h1m1 0h1m3 0h1m-37 1h1m5 0h1m4 0h10m1 0h1m3 0h3m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h6m2 0h1m1 0h1m3 0h8m1 0h3m-37 1h1m1 0h3m1 0h1m4 0h2m1 0h1m1 0h1m1 0h1m4 0h1m6 0h1m2 0h1m2 0h1m-37 1h1m1 0h3m1 0h1m2 0h8m1 0h2m1 0h2m1 0h2m2 0h1m5 0h3m-37 1h1m5 0h1m2 0h2m3 0h1m4 0h2m3 0h1m1 0h1m1 0h2m2 0h2m2 0h1m-37 1h7m1 0h2m1 0h3m1 0h1m4 0h1m1 0h3m2 0h3m1 0h1m4 0h1\"/></svg>", "auto": "<svg viewBox=\"0 0 51 51\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h51v51h-51z\"/><path class=\"qrline\" stroke=\"#000\" d=\"M3 3.5h7m1 0h4m4 0h1m5 0h1m6 0h3m1 0h1m2 0h1m1 0h7m-45 1h1m5 0h1m1 0h6m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m5 0h1m-45 1h1m1 0h3m1 0h1m4 0h1m1 0h1m5 0h1m1 0h4m4 0h1m1 0h2m2 0h1m2 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h2m1 0h1m4 0h5m1 0h2m3 0h1m1 0h2m4 0h2m1 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m2 0h2m4 0h2m2 0h6m1 0h2m1 0h1m4 0h3m1 0h1m1 0h3m1 0h1m-45 1h1m5 0h1m4 0h3m5 0h2m3 0h2m2 0h1m1 0h1m7 0h1m5 0h1m-45 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-37 1h1m3 0h1m1 0h2m4 0h1m3 0h1m1 0h6m-32 1h1m1 0h2m1 0h3m1 0h1m3 0h1m2 0h1m3 0h5m1 0h4m1 0h1m4 0h1m1 0h1m2 0h1m1 0h2m-43 1h1m1 0h2m2 0h1m2 0h2m1 0h1m1 0h5m3 0h2m3 0h3m4 0h1m3 0h2m1 0h2m-45 1h1m2 0h1m1 0h3m1 0h1m2 0h2m6 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h4m4 0h3m-45 1h2m1 0h3m1 0h2m2 0h1m2 0h1m5 0h3m1 0h1m1 0h2m1 0h1m1 0h2m1 0h3m1 0h4m1 0h1m-43 1h2m3 0h1m1 0h2m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h2m5 0h1m-45 1h1m2 0h2m5 0h1m1 0h4m1 0h3m5 0h2m2 0h1m1 0h3m3 0h3m1 0h1m-39 1h1m2 0h2m1 0h3m3 0h4m1 0h4m2 0h1m2 0h2m5 0h1m1 0h1m1 0h2m1 0h1m-42 1h3m5 0h1m2 0h2m1 0h2m3 0h1m1 0h1m2 0h5m1 0h1m1 0h9m1 0h1m-42 1h1m2 0h1m1 0h2m2 0h1m2 0h1m5 0h1m2 0h1m1 0h1m2 0h1m1 0h4m1 0h4m1 0h3m-44 1h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m2 0h2m1 0h3m2 0h1m1 0h2m3 0h1m1 0h1m1 0h2m-42 1h2m1 0h1m2 0h1m1 0h1m3 0h8m1 0h3m4 0h1m1 0h3m2 0h1m1 0h4m-42 1h3m2 0h1m1 0h1m2 0h4m1 0h5m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m2 0h3m1 0h2m1 0h2m-44 1h2m1 0h7m1 0h3m1 0h2m1 0h7m1 0h4m5 0h7m-42 1h1m1 0h2m3 0h6m1 0h1m1 0h4m3 0h1m2 0h5m1 0h1m1 0h2m3 0h3m1 0h1m-44 1h4m1 0h1m1 0h3m2 0h4m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m3 0h4m1 0h1m1 0h2m1 0h2m-45 1h2m2 0h1m3 0h2m3 0h1m4 0h3m3 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m3 0h2m2 0h1m-44 1h1m1 0h6m1 0h5m2 0h1m2 0h6m9 0h7m-41 1h1m2 0h1m4 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h2m2 0h2m2 0h4m2 0h1m-42 1h1m2 0h1m1 0h2m2 0h2m6 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m5 0h1m-35 1h1m3 0h1m1 0h2m1 0h2m2 0h6m2 0h1m3 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-40 1h2m1 0h3m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m2 0h1m4 0h1m1 0h2m1 0h3m2 0h4m1 0h1m-42 1h2m5 0h2m1 0h1m1 0h5m7 0h3m1 0h4m2 0h5m1 0h1m-43 1h7m1 0h4m1 0h1m3 0h1m1 0h2m1 0h4m3 0h1m2 0h3m3 0h1m2 0h2m-43 1h5m2 0h1m2 0h3m1 0h3m2 0h2m1 0h1m1 0h2m2 0h2m2 0h1m2 0h1m7 0h1m-45 1h2m2 0h4m5 0h2m3 0h3m1 0h2m1 0h1m1 0h2m4 0h2m1 0h1m3 0h4m-44 1h3m1 0h1m2 0h2m6 0h2m1 0h2m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m3 0h1m1 0h1m3 0h1m1 0h1m-41 1h1m1 0h4m3 0h2m3 0h1m2 0h3m2 0h1m1 0h1m1 0h2m3 0h1m1 0h2m2 0h4m-44 1h4m2 0h2m2 0h2m1 0h2m2 0h3m2 0h1m2 0h2m1 0h2m1 0h1m1 0h2m1 0h2m1 0h1m2 0h1m-44 1h1m2 0h2m1 0h1m2 0h3m1 0h1m1 0h1m4 0h5m1 0h1m6 0h1m2 0h6m2 0h1m-37 1h3m1 0h2m1 0h1m1 0h1m2 0h1m3 0h2m1 0h2m2 0h2m3 0h1m3 0h1m-41 1h7m1 0h1m3 0h3m5 0h1m1 0h1m1 0h2m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m-41 1h1m5 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m3 0h1m2 0h6m2 0h2m3 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1m1 0h5m2 0h1m4 0h3m1 0h5m1 0h2m-44 1h1m1 0h3m1 0h1m1 0h4m2 0h4m3 0h1m2 0h1m2 0h2m2 0h2m1 0h1m2 0h1m3 0h2m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m3 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m-44 1h1m5 0h1m2 0h3m4 0h2m3 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h4m3 0h1m-45 1h7m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h2m1 0h1m2 0h2m5 0h1m1 0h2m1 0h1m1 0h1\"/></svg>", "bs": "<svg viewBox=\"0 0 43 43\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h43v43h-43z\"/><path class=\"qrline\" stroke=\"#000\" d=\"M3 3.5h7m4 0h3m1 0h1m2 0h3m5 0h1m3 0h7m-37 1h1m5 0h1m1 0h1m2 0h7m3 0h2m1 0h1m3 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m3 0h5m4 0h1m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h3m5 0h2m2 0h2m2 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h1m1 0h1m3 0h3m1 0h3m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m2 0h9m2 0h3m2 0h2m3 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m1 0h1m1 0h7m1 0h1m2 0h1m4 0h1m-29 1h1m5 0h1m1 0h4m4 0h1m2 0h1m2 0h2m1 0h1m1 0h1m1 0h2m2 0h3m-36 1h2m1 0h1m1 0h1m2 0h4m1 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m1 0h5m-36 1h2m1 0h1m1 0h5m1 0h3m1 0h3m2 0h3m1 0h1m1 0h3m1 0h2m3 0h2m-34 1h2m4 0h3m6 0h2m3 0h2m1 0h1m4 0h2m3 0h1m-34 1h1m1 0h4m2 0h1m1 0h4m2 0h2m2 0h2m2 0h1m2 0h1m2 0h1m2 0h1m-36 1h3m3 0h1m1 0h1m1 0h1m3 0h2m1 0h3m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m-33 1h2m3 0h2m3 0h2m2 0h1m2 0h1m1 0h2m3 0h9m1 0h2m-37 1h2m5 0h4m2 0h3m3 0h1m2 0h3m3 0h1m2 0h1m1 0h4m-36 1h3m1 0h2m5 0h1m5 0h3m1 0h1m3 0h1m2 0h2m1 0h1m1 0h3m-35 1h2m3 0h1m4 0h2m2 0h2m1 0h2m2 0h2m2 0h3m3 0h3m-36 1h1m1 0h2m1 0h3m8 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m3 0h1m-36 1h1m2 0h1m2 0h5m1 0h4m2 0h1m2 0h1m5 0h3m2 0h1m2 0h1m-37 1h1m2 0h4m2 0h4m4 0h1m4 0h1m1 0h3m2 0h2m1 0h2m-34 1h2m3 0h1m6 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m-35 1h1m1 0h1m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h5m1 0h4m1 0h2m-36 1h1m1 0h1m1 0h1m5 0h2m4 0h3m3 0h2m2 0h2m1 0h4m-34 1h4m1 0h6m1 0h1m2 0h1m1 0h1m1 0h2m1 0h3m2 0h2m1 0h2m3 0h2m-37 1h2m5 0h1m1 0h1m4 0h1m3 0h4m1 0h2m2 0h2m2 0h1m1 0h2m-35 1h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h4m4 0h1m3 0h5m1 0h5m-37 1h1m1 0h3m3 0h1m7 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h5m-36 1h1m2 0h1m1 0h2m1 0h4m1 0h1m1 0h3m4 0h1m2 0h2m1 0h7m-27 1h1m1 0h2m1 0h1m1 0h2m1 0h3m1 0h2m1 0h2m1 0h1m3 0h1m2 0h1m-36 1h7m4 0h1m2 0h8m1 0h1m4 0h1m1 0h1m1 0h1m3 0h1m-37 1h1m5 0h1m4 0h1m3 0h2m2 0h2m1 0h1m3 0h3m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h4m2 0h1m2 0h3m3 0h9m1 0h3m-37 1h1m1 0h3m1 0h1m2 0h2m2 0h2m4 0h2m2 0h1m6 0h1m2 0h1m2 0h1m-37 1h1m1 0h3m1 0h1m2 0h1m1 0h4m3 0h1m2 0h2m1 0h2m2 0h1m5 0h3m-37 1h1m5 0h1m3 0h2m1 0h1m1 0h2m2 0h1m3 0h1m2 0h1m1 0h2m2 0h2m2 0h1m-37 1h7m1 0h1m1 0h1m2 0h1m5 0h2m1 0h3m2 0h3m1 0h1m4 0h1\"/></svg>", "bsAuto": "<svg viewBox=\"0 0 51 51\" class=\"segno\"><path fill=\"#fff\" d=\"M0 0h51v51h-51z\"/><path class=\"qrline\" stroke=\"#000\" d=\"M3 3.5h7m2 0h1m7 0h1m1 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m2 0h1m1 0h7m-45 1h1m5 0h1m1 0h3m4 0h2m1 0h10m1 0h1m2 0h1m2 0h1m2 0h1m5 0h1m-45 1h1m1 0h3m1 0h1m1 0h5m3 0h1m1 0h1m4 0h1m1 0h1m1 0h4m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h6m1 0h2m1 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m3 0h5m1 0h9m5 0h2m1 0h4m1 0h1m1 0h3m1 0h1m-45 1h1m5 0h1m2 0h2m1 0h1m3 0h2m2 0h1m3 0h3m4 0h1m6 0h1m5 0h1m-45 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-37 1h2m1 0h1m3 0h1m4 0h1m3 0h1m2 0h2m2 0h2m3 0h1m-37 1h1m5 0h1m1 0h4m3 0h1m1 0h1m1 0h8m2 0h2m2 0h2m2 0h2m2 0h3m-41 1h1m1 0h1m5 0h1m3 0h1m2 0h2m1 0h3m1 0h10m1 0h1m1 0h2m1 0h1m1 0h1m-42 1h1m3 0h4m1 0h1m1 0h3m1 0h3m1 0h2m1 0h1m1 0h1m3 0h2m1 0h2m2 0h3m1 0h1m1 0h1m-41 1h3m2 0h3m2 0h2m1 0h1m1 0h1m2 0h1m2 0h3m1 0h3m1 0h1m2 0h1m1 0h3m1 0h2m-41 1h6m2 0h3m1 0h2m1 0h2m1 0h4m2 0h4m2 0h3m5 0h2m1 0h1m-42 1h2m1 0h1m2 0h4m1 0h1m2 0h1m4 0h1m1 0h3m2 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m1 0h1m-45 1h3m2 0h2m4 0h2m4 0h1m1 0h3m1 0h4m2 0h1m1 0h1m1 0h2m2 0h3m1 0h2m-43 1h2m1 0h3m1 0h1m1 0h1m3 0h1m3 0h1m2 0h1m1 0h2m5 0h2m2 0h1m1 0h3m3 0h2m-43 1h2m2 0h3m4 0h1m1 0h1m3 0h2m1 0h2m1 0h1m3 0h1m2 0h2m2 0h2m1 0h1m5 0h2m-42 1h1m1 0h1m1 0h2m3 0h1m1 0h3m4 0h2m4 0h1m1 0h4m2 0h3m1 0h4m1 0h1m-44 1h2m1 0h1m1 0h2m1 0h2m2 0h1m1 0h2m1 0h1m2 0h1m1 0h2m3 0h2m2 0h2m3 0h1m4 0h1m1 0h1m-43 1h4m2 0h2m1 0h1m2 0h2m3 0h1m1 0h1m4 0h1m1 0h2m2 0h1m2 0h1m4 0h1m1 0h2m-42 1h7m4 0h3m1 0h2m1 0h5m4 0h1m5 0h7m1 0h1m-44 1h1m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m2 0h5m3 0h3m2 0h3m1 0h4m3 0h3m-43 1h2m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m5 0h3m3 0h1m1 0h1m1 0h1m1 0h2m-40 1h1m3 0h2m1 0h2m3 0h3m1 0h1m3 0h2m1 0h4m1 0h1m3 0h1m3 0h5m-43 1h7m2 0h2m3 0h9m1 0h1m1 0h2m1 0h2m1 0h7m2 0h2m-45 1h3m1 0h2m2 0h1m1 0h6m1 0h7m1 0h1m2 0h1m1 0h1m2 0h1m1 0h5m1 0h1m2 0h1m-45 1h1m2 0h1m2 0h3m4 0h1m1 0h4m1 0h2m3 0h3m6 0h1m1 0h1m2 0h5m-42 1h3m5 0h2m1 0h1m1 0h1m1 0h2m4 0h4m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h3m-45 1h1m1 0h1m1 0h4m1 0h1m1 0h4m1 0h3m4 0h1m2 0h1m3 0h2m1 0h2m3 0h1m1 0h1m2 0h1m-44 1h3m4 0h1m1 0h1m1 0h2m4 0h1m2 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m1 0h2m1 0h2m-43 1h2m1 0h1m2 0h1m1 0h2m2 0h1m3 0h3m1 0h3m4 0h1m1 0h1m1 0h3m3 0h6m1 0h1m-44 1h1m2 0h1m8 0h2m3 0h4m2 0h2m6 0h2m1 0h1m2 0h1m2 0h2m-43 1h4m1 0h2m2 0h2m1 0h2m2 0h1m2 0h3m1 0h2m5 0h2m5 0h1m1 0h1m1 0h1m-41 1h4m2 0h1m1 0h2m3 0h2m2 0h3m2 0h4m1 0h3m2 0h2m1 0h1m2 0h2m1 0h1m-39 1h1m1 0h2m3 0h4m1 0h2m2 0h2m2 0h1m2 0h3m1 0h3m2 0h2m1 0h1m3 0h1m-43 1h4m3 0h1m1 0h2m1 0h1m2 0h1m3 0h1m2 0h3m1 0h3m3 0h1m1 0h2m1 0h1m3 0h1m-43 1h1m2 0h2m1 0h4m3 0h1m1 0h3m1 0h6m1 0h1m1 0h2m2 0h1m1 0h7m2 0h1m-36 1h5m2 0h1m2 0h1m1 0h1m3 0h1m2 0h4m2 0h1m1 0h2m3 0h3m1 0h1m-45 1h7m4 0h1m2 0h7m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h1m1 0h2m-44 1h1m5 0h1m2 0h1m2 0h2m2 0h2m1 0h2m3 0h1m1 0h1m2 0h3m1 0h4m3 0h3m-43 1h1m1 0h3m1 0h1m4 0h2m3 0h1m1 0h1m1 0h5m1 0h1m2 0h2m3 0h8m1 0h2m-45 1h1m1 0h3m1 0h1m2 0h1m1 0h5m1 0h1m1 0h1m5 0h1m1 0h1m2 0h1m1 0h1m2 0h1m4 0h2m1 0h2m-45 1h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h3m2 0h3m2 0h1m2 0h1m3 0h2m1 0h2m1 0h3m3 0h1m-45 1h1m5 0h1m4 0h2m1 0h1m1 0h3m1 0h2m5 0h7m1 0h3m1 0h4m-43 1h7m1 0h1m1 0h1m7 0h2m1 0h1m1 0h2m2 0h1m1 0h3m1 0h4m1 0h2m3 0h1\"/></svg>"};
   const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
   const DONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 
@@ -1244,6 +1235,7 @@ button{font:inherit;color:inherit}
   const mWarn = $('mWarn'), mWarnT = $('mWarnT'), mWarnX = $('mWarnX'), mHint = $('mHint');
   const toast = $('toast'), toastText = $('toastText');
 
+  let pushed = false;
   let activePlan = 'standard', lastFocus = null, toastTimer = 0, resetTimer = 0;
 
   function setPlan(type) {
@@ -1257,6 +1249,9 @@ button{font:inherit;color:inherit}
     mKind.textContent = p.label;
     mDesc.textContent = p.description;
     mUrl.textContent = p.url;
+    $('mHapp').href = 'happ://add/' + p.url;
+    $('mQr').innerHTML = QR[type];
+    document.querySelector('.qr').open = false;
     mWarn.classList.toggle('on', Boolean(p.warning));
     mWarn.classList.toggle('ice', type === 'bsAuto' || type === 'bs');
     mWarnT.textContent = type === 'bs' ? 'Важно' : (type === 'bsAuto' ? 'Обрати внимание' : 'Особенность подписки');
@@ -1264,9 +1259,6 @@ button{font:inherit;color:inherit}
     mHint.textContent = type === 'standard'
       ? 'Адрес будет скопирован в буфер обмена. Вставь его в поле импорта по URL.'
       : 'Убедись, что место импорта поддерживает подписки по URL.';
-    mCopy.classList.toggle('btn--ice', type === 'bsAuto');
-    mCopy.classList.toggle('btn--mint', type === 'bs');
-    mCopy.classList.toggle('btn--gold', type !== 'bsAuto' && type !== 'bs');
     resetCopyButton();
   }
   function resetCopyButton() {
@@ -1280,6 +1272,7 @@ button{font:inherit;color:inherit}
     lastFocus = trigger || document.activeElement;
     setPlan(type);
     scrim.classList.add('open');
+    if (!pushed) { history.pushState({ m: 1 }, ''); pushed = true; }
     scrim.setAttribute('aria-hidden', 'false');
     root.classList.add('modal-open');
     body.style.overflow = 'hidden';
@@ -1288,6 +1281,7 @@ button{font:inherit;color:inherit}
   function closeModal() {
     if (!scrim.classList.contains('open')) return;
     scrim.classList.remove('open');
+    if (pushed) { pushed = false; history.back(); }
     scrim.setAttribute('aria-hidden', 'true');
     root.classList.remove('modal-open');
     body.style.overflow = '';
@@ -1300,7 +1294,7 @@ button{font:inherit;color:inherit}
     if (!scrim.classList.contains('open')) return;
     if (e.key === 'Escape') { closeModal(); return; }
     if (e.key !== 'Tab') return;
-    const f = sheet.querySelectorAll('button:not([disabled]),[href],[tabindex]:not([tabindex="-1"])');
+    const f = sheet.querySelectorAll('button:not([disabled]),summary,[href],[tabindex]:not([tabindex="-1"])');
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -1360,46 +1354,35 @@ button{font:inherit;color:inherit}
     }
   });
 
-  function burst(from, big) {
-    if (reduced || tier() === 'lite') return;
-    const W = innerWidth, H = innerHeight;
-    const cv = document.createElement('canvas');
-    cv.className = 'confetti';
-    cv.width = W; cv.height = H;
-    cv.setAttribute('aria-hidden', 'true');
-    body.appendChild(cv);
-    const ctx = cv.getContext('2d');
-    const r = from ? from.getBoundingClientRect() : null;
-    const ox = r ? r.left + r.width / 2 : W / 2;
-    const oy = r ? r.top + r.height / 2 : H * 0.45;
-    const n = big ? 90 : (tier() === 'full' ? 60 : 34);
-    const colors = ['#f2d18a', '#fff3cf', '#a9dcff', '#ee4d63', '#7fe0b5', '#ffffff'];
-    const ps = [];
-    for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
-      const v = 5 + Math.random() * 9;
-      ps.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 4 + Math.random() * 5, c: colors[(Math.random() * colors.length) | 0], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1 });
+  let cv = null, ctx = null, sparks = [], raf = 0, prev = 0;
+  function burst(from, big, force) {
+    if (!force && (reduced || tier() === 'lite')) return;
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.className = 'confetti'; cv.setAttribute('aria-hidden', 'true');
+      cv.width = innerWidth; cv.height = innerHeight;
+      body.appendChild(cv); ctx = cv.getContext('2d');
     }
-    let last = performance.now();
-    (function step(now) {
-      const dt = Math.min(40, now - last) / 16; last = now;
-      ctx.clearRect(0, 0, W, H);
-      let alive = false;
-      for (const p of ps) {
-        p.vy += 0.38 * dt; p.vx *= 0.99;
-        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= 0.012 * dt;
-        if (p.life > 0 && p.y < H + 20) {
-          alive = true;
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, p.life * 1.6);
-          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-          ctx.fillStyle = p.c;
-          ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
-          ctx.restore();
-        }
-      }
-      if (alive) requestAnimationFrame(step); else cv.remove();
-    })(last);
+    const r = from ? from.getBoundingClientRect() : null;
+    const x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top + r.height / 2 : innerHeight * .45;
+    const colors = ['#f2d18a', '#fff3cf', '#a9dcff', '#ee4d63', '#7fe0b5', '#fff'];
+    for (let i = 0, n = Math.min(big ? 90 : 34, 200 - sparks.length); i < n; i++) {
+      const a = Math.random() * 6.283, v = 3 + Math.random() * 7;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, s: 4 + Math.random() * 5, c: colors[Math.random() * colors.length | 0], life: 1 });
+    }
+    if (!raf) { prev = performance.now(); raf = requestAnimationFrame(fly); }
+  }
+  function fly(now) {
+    const dt = Math.max(0, Math.min(40, now - prev)) / 16; prev = now;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    sparks = sparks.filter((p) => p.life > 0 && p.y < cv.height);
+    for (const p of sparks) {
+      p.vy += .3 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= .014 * dt;
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.6));
+      ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s / 2);
+    }
+    if (sparks.length) raf = requestAnimationFrame(fly);
+    else { cv.remove(); cv = null; raf = 0; }
   }
 
   const burger = $('burger'), mnav = $('mnav');
@@ -1421,15 +1404,15 @@ button{font:inherit;color:inherit}
     const t = pad(v);
     if (node.textContent === t) return;
     node.textContent = t;
-    if (animate && !reduced && tier() !== 'lite') {
-      node.classList.remove('tick'); void node.offsetWidth; node.classList.add('tick');
-    }
+    if (!reduced && tier() !== 'lite' && node.animate) node.animate([{ opacity: 0, transform: 'translate3d(0,-40%,0) scaleY(.4)' }, { opacity: 1, transform: 'none' }], 420);
   }
   function update() {
     const diff = TARGET - Date.now();
     if (diff <= 0) {
       clearInterval(timer); timer = 0;
       cells.hidden = true; cheers.hidden = false;
+      document.querySelector('.ny p').textContent = 'Команда NOVA VPN поздравляет с наступившим 2027 годом!';
+      $('countdownTitle').textContent = '2027 год наступил';
       burst(null, true);
       return;
     }
@@ -1451,10 +1434,14 @@ button{font:inherit;color:inherit}
   const topbar = $('topbar'), progress = $('progress'), totop = $('totop');
   const fxpanel = $('fxpanel');
   let ticking = false;
+  let max = 0;
+  const measure = () => { max = root.scrollHeight - innerHeight; };
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(body);
+  addEventListener('resize', measure);
+  measure();
   function onScroll() {
     const y = window.scrollY || root.scrollTop;
     topbar.classList.toggle('is-stuck', y > 20);
-    const max = root.scrollHeight - innerHeight;
     progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0).toFixed(3) + ')';
     totop.classList.toggle('show', y > 600);
     if (fxpanel) fxpanel.classList.toggle('show', y > 800);
@@ -1485,7 +1472,7 @@ button{font:inherit;color:inherit}
 
   function setTier(next) {
     root.setAttribute('data-fx', next);
-    try { sessionStorage.setItem('nova-fx', next); } catch (e) {}
+    try { localStorage.setItem('nova-fx', next); } catch (e) {}
     document.querySelectorAll('#fxpanel button').forEach(b => b.classList.toggle('on', b.dataset.tier === next));
   }
   document.querySelectorAll('#fxpanel button').forEach(b => {
@@ -1508,11 +1495,20 @@ button{font:inherit;color:inherit}
       if (fps == null || fps >= 40) return;
       const cur = tier();
       if (cur === 'lite') return;
-      setTier(cur === 'full' ? 'normal' : 'lite');
+      root.setAttribute('data-fx', cur === 'full' ? 'normal' : 'lite');
       if (round < 2) setTimeout(() => guard(round + 1), 1200);
     });
   }
   if (!reduced && tier() !== 'lite') addEventListener('load', () => setTimeout(() => guard(0), 1800), { once: true });
+
+  const dock = $('dock');
+  dock.addEventListener('click', () => openModal('auto', dock));
+  addEventListener('scroll', () => dock.classList.toggle('show', scrollY > 700), { passive: true });
+  if (matchMedia('(hover: hover)').matches) document.querySelectorAll('.plan').forEach((c) => c.addEventListener('pointermove', (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--x', e.clientX - r.left + 'px');
+    c.style.setProperty('--y', e.clientY - r.top + 'px');
+  }));
 
   const quizBox = $('quizBox');
   if (quizBox) {
@@ -1533,6 +1529,7 @@ button{font:inherit;color:inherit}
     let answers = [];
 
     function showStep(n) {
+      $('qBack').hidden = n === 1;
       steps.forEach((s, i) => {
         if (!s) return;
         s.hidden = (i + 1) !== n;
@@ -1555,6 +1552,7 @@ button{font:inherit;color:inherit}
       }
     }
     function finishQuiz() {
+      $('qBack').hidden = true;
       const score = { basic: 0, everyday: 0, pro: 0 };
       answers.forEach(a => {
         if (['basic','simple','one'].includes(a)) score.basic++;
@@ -1588,6 +1586,9 @@ button{font:inherit;color:inherit}
         ];
         icoClass = '';
         btnClass = 'btn--ghost';
+      } else if (answers[1] === 'control') {
+        pick = 'bs'; title = 'NOVA VPN BS'; role = 'для ручного выбора'; desc = 'До 300 серверов, выбираешь сам. Автоподключение выключено.';
+        features = ['Ручной список', 'Обновление раз в час', 'Отдельный профиль']; icoClass = ''; btnClass = 'btn--mint';
       } else {
         pick = 'auto';
         title = 'AUTO';
@@ -1638,6 +1639,7 @@ button{font:inherit;color:inherit}
       s.querySelectorAll('.quiz-opt').forEach(b => b.addEventListener('click', () => goNext(b.dataset.a)));
     });
     qAgain.addEventListener('click', reset);
+    $('qBack').onclick = () => { answers.pop(); showStep(answers.length + 1); };
     showStep(1);
   }
 
@@ -1659,10 +1661,15 @@ button{font:inherit;color:inherit}
   }
   function answer(q) {
     addMsg(q, true);
+    const dots = document.createElement('div');
+    dots.className = 'msg bot typing';
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    chatBody.appendChild(dots);
     setTimeout(() => {
-      const a = chatAnswers[q] || 'Отличный вопрос! На этой странице ты найдёшь всё необходимое: тарифы, инструкцию и FAQ. Если что-то не нашлось — посмотри раздел «Вопросы» ниже.';
+      dots.remove();
+      const a = chatAnswers[q] || smart(q) || 'Отличный вопрос! На этой странице ты найдёшь всё необходимое: тарифы, инструкцию и FAQ. Если что-то не нашлось — посмотри раздел «Вопросы» ниже.';
       addMsg(a, false);
-    }, 420);
+    }, 700);
   }
   let chatOpen = false;
   function toggleChat(open) {
@@ -1693,6 +1700,87 @@ button{font:inherit;color:inherit}
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLetter(); }
     });
   }
+
+  function smart(q) {
+    const t = q.toLowerCase();
+    if (/не работ|не подключ|пинг|н\/д/.test(t)) return 'Обнови подписку в приложении и выбери другой сервер. Если не помогло, попробуй другой список.';
+    if (/цен|стои|плат/.test(t)) return 'Подписки бесплатные.';
+    const m = [[/подключ|добав|установ/, 'Как подключить?'], [/отлич|разниц|auto|авто|bs|бс/, 'Чем отличаются подписки?'], [/какой|выбрать|тариф/, 'Какой тариф выбрать?'], [/безопас|лог/, 'Сайт безопасен?']].find((x) => x[0].test(t));
+    return m && chatAnswers[m[1]];
+  }
+  const send = () => { const i = $('chatText'), v = i.value.trim(); if (v) { i.value = ''; answer(v); } };
+  $('chatSend').onclick = send;
+  $('chatText').onkeydown = (e) => { if (e.key === 'Enter') send(); };
+  chatBubble.onclick = () => toggleChat(true);
+  addEventListener('popstate', () => { if (scrim.classList.contains('open')) { pushed = false; closeModal(); } });
+  $('mHapp').addEventListener('click', () => setTimeout(() => { if (!document.hidden) showToast('Happ не открылся? Установи его или скопируй ссылку'); }, 1800));
+  const set = $('set'), prefs = set.querySelectorAll('[data-bg],[data-snow]');
+  const key = (b) => b.dataset.bg ? 'bg' : 'snow';
+  const mark = () => prefs.forEach((b) => b.classList.toggle('on', b.dataset[key(b)] === root.dataset[key(b)]));
+  prefs.forEach((b) => b.onclick = () => { const k = key(b); root.dataset[k] = b.dataset[k]; try { localStorage.setItem('nova-' + k, b.dataset[k]); } catch (e) {} mark(); });
+  mark();
+  $('gear').onclick = () => { set.hidden = !set.hidden; };
+  addEventListener('click', (e) => { if (!e.target.closest('#topbar')) { set.hidden = true; setMenu(false); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { set.hidden = true; setMenu(false); toggleChat(false); } });
+  let all = [], shown = 30;
+  const make = (tag, text) => { const n = document.createElement(tag); n.textContent = text; return n; };
+  function draw() {
+    const q = $('sQ').value.toLowerCase(), f = all.filter((x) => (x.n + ' ' + x.p).toLowerCase().includes(q));
+    $('sList').replaceChildren(...f.slice(0, shown).map((x, i) => {
+      const b = make('button', ''); b.type = 'button'; b.className = 'srv'; b.style.animationDelay = Math.min(i, 12) * 35 + 'ms';
+      b.append(make('span', x.n), make('small', x.p));
+      b.onclick = async () => showToast(await copyText(x.u) ? 'Сервер скопирован' : 'Не удалось скопировать');
+      return b;
+    }));
+    $('sInfo').textContent = 'Найдено: ' + f.length + ' из ' + all.length;
+    $('sMore').hidden = f.length <= shown;
+  }
+  document.querySelectorAll('[data-list]').forEach((b) => b.onclick = async () => {
+    $('sInfo').textContent = 'Загружаю…';
+    try {
+      const r = await fetch(SUBSCRIPTIONS[b.dataset.list].url, { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      all = (await r.text()).split('\n').map((l) => l.trim()).filter((l) => /^(vless|vmess|trojan|ss|hy2|hysteria2):\/\//.test(l)).map((u) => {
+        let n = u.split('#')[1] || 'Без названия';
+        try { n = decodeURIComponent(n); } catch (e) {}
+        return { u, n, p: u.split(':')[0] };
+      });
+      shown = 30; $('sList').classList.add('fresh'); draw(); setTimeout(() => $('sList').classList.remove('fresh'), 900);
+    } catch (e) { all = []; draw(); $('sInfo').textContent = 'Список не загрузился. Проверь интернет и нажми ещё раз.'; }
+  });
+  $('sQ').oninput = () => { shown = 30; draw(); };
+  $('sMore').onclick = () => { shown += 30; draw(); };
+  $('fw').onclick = () => { for (let i = 0; i < 6; i++) setTimeout(() => {
+    const left = innerWidth * (.15 + Math.random() * .7), top = innerHeight * (.2 + Math.random() * .4);
+    burst({ getBoundingClientRect: () => ({ left, top, width: 0, height: 0 }) }, false, true);
+  }, i * 300); };
+  const wishes = ['Год принесёт быстрый интернет и спокойные вечера.', 'Тебя ждёт хорошая новость уже в январе.', 'Давняя идея наконец заработает.', 'Рядом появится человек, с которым легко.', 'Пинг будет низким, а настроение высоким.'];
+  $('wish').onclick = () => { $('wishOut').textContent = wishes[Math.random() * wishes.length | 0]; };
+  $('share').onclick = async (e) => {
+    e.preventDefault();
+    if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch (x) {} }
+    else showToast(await copyText(location.href) ? 'Адрес сайта скопирован' : 'Не удалось скопировать');
+  };
+  const ua = navigator.userAgent;
+  document.querySelectorAll('.os a')[/Android/.test(ua) ? 0 : /iPhone|iPad/.test(ua) ? 1 : 2].classList.replace('btn--ghost', 'btn--gold');
+  if (!reduced && tier() !== 'lite' && window.IntersectionObserver) {
+    const seen = new IntersectionObserver((entries) => {
+      entries.filter((en) => en.isIntersecting).forEach((en, i) => {
+        seen.unobserve(en.target);
+        en.target.style.setProperty('--d', i * 90 + 'ms');
+        en.target.classList.replace('rv', 'in');
+      });
+    }, { rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.sh,.trust>div,.plan,.step,.os,.count,.quiz,.compare,.box,.faq details,.ny,.letter').forEach((n) => { n.classList.add('rv'); seen.observe(n); });
+  }
+  addEventListener('click', (e) => {
+    if (reduced || tier() === 'lite' || !e.clientX || !e.target.closest('button,a,summary,.letter-env')) return;
+    const dot = document.createElement('i');
+    dot.className = 'tap';
+    dot.style.cssText = 'left:' + e.clientX + 'px;top:' + e.clientY + 'px';
+    dot.onanimationend = () => dot.remove();
+    body.appendChild(dot);
+  }, true);
 })();
 </script>
 </body>
