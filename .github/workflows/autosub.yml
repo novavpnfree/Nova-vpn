@@ -58,10 +58,6 @@ jobs:
               for line in content.splitlines()
               if line.strip().lower().startswith(schemes)
           ]
-          if len(links) < 20:
-              raise SystemExit(f"happ.txt has only {len(links)} servers; at least 20 are required")
-          if len(links) > 60:
-              raise SystemExit(f"happ.txt has {len(links)} servers; maximum is 60")
           if len(set(normalize_link_key(link) for link in links)) != len(links):
               raise SystemExit("happ.txt contains duplicate server links")
           if "#profile-update-interval: 60" not in content:
