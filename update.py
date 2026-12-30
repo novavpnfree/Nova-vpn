@@ -137,6 +137,7 @@ REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
 USER_AGENT = "NOVA-Happ-Subscription-Builder/2.3"
 JSON_STATS = Counter()
 LIVE_LATENCY_BY_KEY = {}
+LIVE_PROXY_LATENCY_BY_KEY = {}
 
 
 HEADER = """#profile-title: 🎄NOVA VPN🎄
@@ -1909,6 +1910,9 @@ async def filter_live_source_nodes(source_nodes):
     # Stable sort: fastest measured TCP/TLS endpoints first; unverified UDP
     # endpoints remain available but follow measured servers in each feed.
     for source_name, links in filtered.items():
+        # FastNodes Top is already ranked by its current-run full-Xray checks.
+        if source_name == "FastNodes Top":
+            continue
         links.sort(key=lambda link: LIVE_LATENCY_BY_KEY.get(normalize_link_key(link), 1e9))
 
     total_input = sum(len(links) for links in source_nodes.values())
@@ -2072,20 +2076,27 @@ async def probe_xray_data_plane(outbound, semaphore):
 
 
 async def filter_xray_data_plane_nodes(source_nodes):
-    """Publish candidates that complete HTTPS through Xray when Xray is available."""
-    global LIVE_LATENCY_BY_KEY
+    """Use upstream full-Xray evidence for FastNodes Top and verify other feeds locally."""
+    global LIVE_LATENCY_BY_KEY, LIVE_PROXY_LATENCY_BY_KEY
 
     xray_bin = os.environ.get("XRAY_BIN", "").strip()
     if not xray_bin or not os.path.isfile(xray_bin):
         raise RuntimeError(
-            "XRAY_BIN is required: refusing to publish nodes without a full proxy check"
+            "XRAY_BIN is required: refusing to publish nodes without proxy verification"
         )
 
+    LIVE_PROXY_LATENCY_BY_KEY = {}
     candidates = []
-    candidates_by_identity = {}
     source_test_counts = Counter()
+    candidates_by_identity = {}
 
     for source_name, links in source_nodes.items():
+        # FastNodes Top is published only after the upstream collector's
+        # current-run full-Xray HTTPS round-trip. Keep its ranking intact and
+        # independently require a successful TCP/TLS check in this workflow.
+        if source_name == "FastNodes Top":
+            continue
+
         limit = DEEP_CHECK_LIMITS.get(source_name, 0)
         if limit <= 0:
             continue
@@ -2107,7 +2118,7 @@ async def filter_xray_data_plane_nodes(source_nodes):
             source_test_counts[source_name] += 1
 
     total = len(candidates)
-    print("[XRAY-PROBE] starting real proxy checks: " + str(total)
+    print("[XRAY-PROBE] starting local full proxy checks: " + str(total)
           + " unique candidates; concurrency=" + str(DEEP_CHECK_CONCURRENCY))
 
     semaphore = asyncio.Semaphore(DEEP_CHECK_CONCURRENCY)
@@ -2125,28 +2136,44 @@ async def filter_xray_data_plane_nodes(source_nodes):
         *(safe_probe(outbound) for _source, _link, outbound, _identity in candidates)
     )
 
-    alive_identities = set()
+    filtered = {name: [] for name in source_nodes}
     source_alive = Counter()
     source_failed = Counter()
-    for (source_name, link, _outbound, identity), latency_ms in zip(candidates, results):
+
+    # FastNodes Top has current-run full-Xray evidence from its publisher.
+    # This workflow adds its own TCP/TLS reachability test and preserves its
+    # already-ranked order; it does not mislabel TCP latency as proxy latency.
+    for index, link in enumerate(source_nodes.get("FastNodes Top", []), start=1):
+        key = normalize_link_key(link)
+        tcp_latency = LIVE_LATENCY_BY_KEY.get(key)
+        outbound = share_uri_to_xray(link, "FastNodes Top", index)
+        if (
+            outbound is not None
+            and tcp_latency is not None
+            and tcp_latency <= MAX_PROXY_LATENCY_MS
+        ):
+            filtered["FastNodes Top"].append(link)
+            source_alive["FastNodes Top"] += 1
+
+    print("[XRAY-PROBE] FastNodes Top: upstream_full_xray_verified="
+          + str(len(filtered["FastNodes Top"]))
+          + ", additionally_tcp_tls_reachable=" + str(len(filtered["FastNodes Top"])))
+
+    # Other sources are kept only when this runner completes a real HTTPS
+    # request through the configured Xray outbound within the latency ceiling.
+    for (source_name, link, _outbound, _identity), latency_ms in zip(candidates, results):
         if latency_ms is False or latency_ms > MAX_PROXY_LATENCY_MS:
             source_failed[source_name] += 1
             continue
 
-        alive_identities.add(identity)
+        key = normalize_link_key(link)
+        LIVE_PROXY_LATENCY_BY_KEY[key] = float(latency_ms)
+        filtered[source_name].append(link)
         source_alive[source_name] += 1
-        LIVE_LATENCY_BY_KEY[normalize_link_key(link)] = float(latency_ms)
 
-    filtered = {name: [] for name in source_nodes}
-    for source_name, links in source_nodes.items():
-        for index, link in enumerate(links, start=1):
-            outbound = share_uri_to_xray(link, source_name, index)
-            if outbound is None:
-                continue
-            identity = xray_node_identity(outbound)
-            if identity in alive_identities:
-                filtered[source_name].append(link)
-
+    for source_name in source_nodes:
+        if source_name == "FastNodes Top":
+            continue
         print(
             "[XRAY-PROBE] " + source_name
             + ": tested=" + str(source_test_counts[source_name])
@@ -2155,10 +2182,10 @@ async def filter_xray_data_plane_nodes(source_nodes):
             + ", kept=" + str(len(filtered[source_name]))
         )
 
-    print("[XRAY-PROBE] verified=" + str(len(alive_identities))
+    print("[XRAY-PROBE] locally_verified="
+          + str(len(LIVE_PROXY_LATENCY_BY_KEY))
           + "/" + str(total) + " candidates")
     return filtered
-
 
 def refresh_real_subscription(source_nodes):
     """Refresh the legacy Real nova vpn Happ file from data-plane-verified nodes."""
@@ -2305,18 +2332,27 @@ async def main():
         # A server removed upstream disappears here; a newly published server is added.
         ranked_candidates = []
         source_lists = [source_nodes.get(name, []) for name in HAPP_SOURCE_NAMES]
-        for source_index, items in enumerate(source_lists):
-            for link in items:
-                latency_ms = LIVE_LATENCY_BY_KEY.get(normalize_link_key(link))
-                # Only keep servers that completed a real HTTPS request through Xray
-                # and met the end-to-end latency ceiling.
-                if latency_ms is None or latency_ms > MAX_PROXY_LATENCY_MS:
-                    continue
-                ranked_candidates.append((float(latency_ms), source_index, link))
+        for source_index, (source_name, items) in enumerate(zip(HAPP_SOURCE_NAMES, source_lists)):
+            for position, link in enumerate(items):
+                key = normalize_link_key(link)
+                if source_name == "FastNodes Top":
+                    # Preserve the upstream Top ranking; this feed requires
+                    # current-run full-Xray verification at its publisher.
+                    latency_ms = LIVE_LATENCY_BY_KEY.get(key)
+                    if latency_ms is None or latency_ms > MAX_PROXY_LATENCY_MS:
+                        continue
+                    ranked_candidates.append((0, position, float(latency_ms), source_index, link))
+                else:
+                    # Other feeds must pass our own full-Xray HTTPS round-trip.
+                    latency_ms = LIVE_PROXY_LATENCY_BY_KEY.get(key)
+                    if latency_ms is None or latency_ms > MAX_PROXY_LATENCY_MS:
+                        continue
+                    ranked_candidates.append((1, float(latency_ms), position, source_index, link))
 
-        # Rank globally by measured proxy round-trip time, not by feed order.
-        ranked_candidates.sort(key=lambda item: (item[0], item[1]))
-        happ_candidates = [item[2] for item in ranked_candidates]
+        # Prefer the externally ranked full-Xray Top feed, then our own
+        # full-Xray passes from the remaining public feeds.
+        ranked_candidates.sort(key=lambda item: item[:4])
+        happ_candidates = [item[4] for item in ranked_candidates]
 
         unique = []
         seen = set()
@@ -2336,20 +2372,28 @@ async def main():
             if len(unique) >= MAX_NODES:
                 break
 
-        selected_latencies = [
-            LIVE_LATENCY_BY_KEY[normalize_link_key(link)] for link in unique
+        local_proxy_latencies = [
+            LIVE_PROXY_LATENCY_BY_KEY[normalize_link_key(link)]
+            for link in unique
+            if normalize_link_key(link) in LIVE_PROXY_LATENCY_BY_KEY
         ]
-        print("[HAPP] original_sources=" + str(len(HAPP_SOURCE_NAMES))
-              + ", fully_verified_candidates=" + str(len(happ_candidates))
+        upstream_top_count = sum(
+            1 for link in unique
+            if normalize_link_key(link) not in LIVE_PROXY_LATENCY_BY_KEY
+        )
+        print("[HAPP] sources=" + str(len(HAPP_SOURCE_NAMES))
+              + ", evidence_candidates=" + str(len(happ_candidates))
               + ", unique_selected=" + str(len(unique))
+              + ", upstream_top=" + str(upstream_top_count)
+              + ", local_full_xray=" + str(len(local_proxy_latencies))
               + ", duplicates=" + str(duplicate_count)
               + ", rejected=" + str(rejected_count))
-        if selected_latencies:
-            print("[HAPP] measured_proxy_ms="
-                  + str(round(min(selected_latencies), 2)) + "-"
-                  + str(round(max(selected_latencies), 2)))
+        if local_proxy_latencies:
+            print("[HAPP] local_proxy_ms="
+                  + str(round(min(local_proxy_latencies), 2)) + "-"
+                  + str(round(max(local_proxy_latencies), 2)))
         print("[LIMIT] selected " + str(len(unique)) + "/" + str(MAX_NODES)
-              + " fully verified nodes")
+              + " ranked and verified nodes")
 
         # Do not wipe a good subscription if the upstream feeds return almost nothing.
         if len(unique) < MIN_NODES_TO_PUBLISH:
