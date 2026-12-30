@@ -28,20 +28,22 @@ from aiohttp_socks import ProxyConnector
 
 
 SOURCES = [
-    # Core feeds required for safe, complete profile refreshes.
-    ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/main/suB.auto2"),
+    # User-requested Pizduk feeds: primary, auto2, and both whitelist variants.
+    ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
+    ("Pizduk sub auto2", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/suB.auto2"),
+    ("Pizduk whitelist", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
+    ("Pizduk whitelist auto2", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl.auto2"),
+    # Main feeds previously supplied by the user.
     ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
     ("Pozor", "https://pozor.bond/sub/8ka8lwpfuf8r"),
     ("Pozor extra", "https://pozor.bond/sub/h4hzbsee53be"),
     ("TGMansion", "https://tgmansion.site/sub/6c93edbc4dd85e1c/all"),
-    # Existing public feed; retained as one of the long-running sources.
-    ("Free Nodes", "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"),
-    # Pizduk manual whitelist feeds. These are used only by NOVA VPN BS.
-    ("Pizduk whitelist", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
-    ("Pizduk whitelist auto2", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl.auto2"),
-    # Public aggregators with repositories active since 2022 and fresh updates.
+    ("Sevcator", "https://raw.githubusercontent.com/sevcator/5ubscrpt10n/main/protocols/vl.txt"),
+    ("V2RayAggregator Eternity", "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/Eternity"),
+    # Retain the existing public feeds; do not remove previously configured sources.
     ("V2RayAggregator", "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt"),
     ("NoMoreWalls", "https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt"),
+    ("Free Nodes", "https://raw.githubusercontent.com/free-nodes/v2rayfree/main/sub"),
 ]
 
 
@@ -76,6 +78,21 @@ MAX_SOURCE_BYTES = 12 * 1024 * 1024
 # Happ and NOVA JSON profiles are rebuilt only from the user's selected feeds.
 HAPP_SOURCE_NAMES = (
     "Pizduk sub",
+    "Pizduk sub auto2",
+    "Pizduk whitelist",
+    "Pizduk whitelist auto2",
+    "VLESSFORU",
+    "Pozor",
+    "Pozor extra",
+    "TGMansion",
+    "Sevcator",
+    "V2RayAggregator Eternity",
+    "V2RayAggregator",
+    "NoMoreWalls",
+    "Free Nodes",
+)
+HAPP_REQUIRED_SOURCE_NAMES = (
+    "Pizduk sub",
     "VLESSFORU",
     "Pozor",
 )
@@ -97,14 +114,19 @@ LIVE_CHECK_TIMEOUT = 3.5
 DEEP_CHECK_CONCURRENCY = 16
 DEEP_CHECK_TIMEOUT = 7.0
 DEEP_CHECK_LIMITS = {
-    "Pizduk sub": 24,
-    "VLESSFORU": 45,
-    "Pozor": 45,
-    "Free Nodes": 30,
+    "Pizduk sub": 18,
+    "Pizduk sub auto2": 14,
     "Pizduk whitelist": 12,
     "Pizduk whitelist auto2": 12,
-    "V2RayAggregator": 15,
-    "NoMoreWalls": 15,
+    "VLESSFORU": 24,
+    "Pozor": 18,
+    "Pozor extra": 14,
+    "TGMansion": 14,
+    "Sevcator": 14,
+    "V2RayAggregator Eternity": 14,
+    "V2RayAggregator": 14,
+    "NoMoreWalls": 12,
+    "Free Nodes": 12,
 }
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
 USER_AGENT = "NOVA-Happ-Subscription-Builder/2.3"
@@ -2045,8 +2067,13 @@ async def probe_xray_data_plane(outbound, semaphore):
 
 
 async def filter_xray_data_plane_nodes(source_nodes):
-    """Publish only candidates that complete an HTTPS request through Xray."""
+    """Publish candidates that complete HTTPS through Xray when Xray is available."""
     global LIVE_LATENCY_BY_KEY
+
+    xray_bin = os.environ.get("XRAY_BIN", "").strip()
+    if not xray_bin or not os.path.isfile(xray_bin):
+        print("[XRAY-PROBE] XRAY_BIN unavailable; retaining endpoints that passed TCP/TLS reachability checks")
+        return source_nodes
 
     candidates = []
     candidates_by_identity = {}
@@ -2129,12 +2156,9 @@ async def filter_xray_data_plane_nodes(source_nodes):
 
 def refresh_real_subscription(source_nodes):
     """Refresh the legacy Real nova vpn Happ file from data-plane-verified nodes."""
-    source_order = [
-        "Pizduk sub",
-        "VLESSFORU",
-        "Pozor",
-        "Free Nodes",
-    ] + list(BS_EXTRA_SOURCE_NAMES)
+    source_order = list(dict.fromkeys(
+        list(HAPP_SOURCE_NAMES) + list(BS_EXTRA_SOURCE_NAMES)
+    ))
 
     source_lists = [
         list(source_nodes.get(source_name, []))
@@ -2251,16 +2275,18 @@ async def main():
     # malformed, empty, or has no endpoints that passed the liveness checks.
     profile_source_issues = [
         name for name, _error in failed_sources
-        if name in HAPP_SOURCE_NAMES
+        if name in HAPP_REQUIRED_SOURCE_NAMES
     ]
-    for name in HAPP_SOURCE_NAMES:
+    for name in HAPP_REQUIRED_SOURCE_NAMES:
         if not source_counts.get(name, 0):
             profile_source_issues.append(name + " (no valid links)")
         elif not source_nodes.get(name):
             profile_source_issues.append(name + " (no reachable endpoints)")
 
+    # Optional feeds add diversity; one unavailable optional feed must not
+    # prevent the complete subscription from refreshing.
     happ_source_failures = [
-        name for name in HAPP_SOURCE_NAMES
+        name for name in HAPP_REQUIRED_SOURCE_NAMES
         if any(failed_name == name for failed_name, _error in failed_sources)
     ]
 
