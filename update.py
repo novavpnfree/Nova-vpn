@@ -28,6 +28,8 @@ from aiohttp_socks import ProxyConnector
 
 
 SOURCES = [
+    # FastNodes Top is a ranked feed of configurations with a current-run full-Xray pass.
+    ("FastNodes Top", "https://raw.githubusercontent.com/rtwo2/FastNodes/outputs/sub/top.txt"),
     # User-requested Pizduk feeds: primary, auto2, and both whitelist variants.
     ("Pizduk sub", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
     ("Pizduk sub auto2", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/suB.auto2"),
@@ -77,6 +79,7 @@ SCHEMES = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://
 MAX_SOURCE_BYTES = 12 * 1024 * 1024
 # Happ and NOVA JSON profiles are rebuilt only from the user's selected feeds.
 HAPP_SOURCE_NAMES = (
+    "FastNodes Top",
     "Pizduk sub",
     "Pizduk sub auto2",
     "Pizduk whitelist",
@@ -104,29 +107,31 @@ BS_EXTRA_SOURCE_NAMES = (
     "Pozor extra",
     "TGMansion",
 )
-MAX_NODES = 120
+MAX_NODES = 60
 MIN_NODES_TO_PUBLISH = 20
+MAX_PROXY_LATENCY_MS = 2000.0
 MIN_BS_SUBSCRIPTION_NODES = 40
 MAX_BS_SUBSCRIPTION_NODES = 300
 MAX_LIVENESS_CHECKS = 3500
 LIVE_CHECK_CONCURRENCY = 100
 LIVE_CHECK_TIMEOUT = 3.5
-DEEP_CHECK_CONCURRENCY = 16
+DEEP_CHECK_CONCURRENCY = 24
 DEEP_CHECK_TIMEOUT = 7.0
 DEEP_CHECK_LIMITS = {
-    "Pizduk sub": 18,
-    "Pizduk sub auto2": 14,
-    "Pizduk whitelist": 12,
-    "Pizduk whitelist auto2": 12,
-    "VLESSFORU": 24,
-    "Pozor": 18,
-    "Pozor extra": 14,
-    "TGMansion": 14,
-    "Sevcator": 14,
-    "V2RayAggregator Eternity": 14,
-    "V2RayAggregator": 14,
-    "NoMoreWalls": 12,
-    "Free Nodes": 12,
+    "FastNodes Top": 80,
+    "Pizduk sub": 12,
+    "Pizduk sub auto2": 10,
+    "Pizduk whitelist": 8,
+    "Pizduk whitelist auto2": 8,
+    "VLESSFORU": 14,
+    "Pozor": 10,
+    "Pozor extra": 8,
+    "TGMansion": 8,
+    "Sevcator": 8,
+    "V2RayAggregator Eternity": 8,
+    "V2RayAggregator": 8,
+    "NoMoreWalls": 8,
+    "Free Nodes": 8,
 }
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=50, connect=12, sock_read=40)
 USER_AGENT = "NOVA-Happ-Subscription-Builder/2.3"
@@ -2072,8 +2077,9 @@ async def filter_xray_data_plane_nodes(source_nodes):
 
     xray_bin = os.environ.get("XRAY_BIN", "").strip()
     if not xray_bin or not os.path.isfile(xray_bin):
-        print("[XRAY-PROBE] XRAY_BIN unavailable; retaining endpoints that passed TCP/TLS reachability checks")
-        return source_nodes
+        raise RuntimeError(
+            "XRAY_BIN is required: refusing to publish nodes without a full proxy check"
+        )
 
     candidates = []
     candidates_by_identity = {}
@@ -2123,7 +2129,7 @@ async def filter_xray_data_plane_nodes(source_nodes):
     source_alive = Counter()
     source_failed = Counter()
     for (source_name, link, _outbound, identity), latency_ms in zip(candidates, results):
-        if latency_ms is False:
+        if latency_ms is False or latency_ms > MAX_PROXY_LATENCY_MS:
             source_failed[source_name] += 1
             continue
 
@@ -2297,16 +2303,20 @@ async def main():
     else:
         # Rebuild from the current contents of the original feeds on every run.
         # A server removed upstream disappears here; a newly published server is added.
-        happ_candidates = []
+        ranked_candidates = []
         source_lists = [source_nodes.get(name, []) for name in HAPP_SOURCE_NAMES]
-        longest_source = max((len(items) for items in source_lists), default=0)
-        # Collect the full round-robin candidate pool before de-duplication.
-        # Applying MAX_NODES here used to discard later unique servers when
-        # early feeds contained many duplicates.
-        for index in range(longest_source):
-            for items in source_lists:
-                if index < len(items):
-                    happ_candidates.append(items[index])
+        for source_index, items in enumerate(source_lists):
+            for link in items:
+                latency_ms = LIVE_LATENCY_BY_KEY.get(normalize_link_key(link))
+                # Only keep servers that completed a real HTTPS request through Xray
+                # and met the end-to-end latency ceiling.
+                if latency_ms is None or latency_ms > MAX_PROXY_LATENCY_MS:
+                    continue
+                ranked_candidates.append((float(latency_ms), source_index, link))
+
+        # Rank globally by measured proxy round-trip time, not by feed order.
+        ranked_candidates.sort(key=lambda item: (item[0], item[1]))
+        happ_candidates = [item[2] for item in ranked_candidates]
 
         unique = []
         seen = set()
@@ -2326,12 +2336,20 @@ async def main():
             if len(unique) >= MAX_NODES:
                 break
 
+        selected_latencies = [
+            LIVE_LATENCY_BY_KEY[normalize_link_key(link)] for link in unique
+        ]
         print("[HAPP] original_sources=" + str(len(HAPP_SOURCE_NAMES))
-              + ", raw_valid=" + str(len(happ_candidates))
+              + ", fully_verified_candidates=" + str(len(happ_candidates))
               + ", unique_selected=" + str(len(unique))
               + ", duplicates=" + str(duplicate_count)
               + ", rejected=" + str(rejected_count))
-        print("[LIMIT] selected " + str(len(unique)) + "/" + str(MAX_NODES) + " nodes")
+        if selected_latencies:
+            print("[HAPP] measured_proxy_ms="
+                  + str(round(min(selected_latencies), 2)) + "-"
+                  + str(round(max(selected_latencies), 2)))
+        print("[LIMIT] selected " + str(len(unique)) + "/" + str(MAX_NODES)
+              + " fully verified nodes")
 
         # Do not wipe a good subscription if the upstream feeds return almost nothing.
         if len(unique) < MIN_NODES_TO_PUBLISH:
