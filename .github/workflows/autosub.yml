@@ -7,7 +7,6 @@ on:
   workflow_dispatch: {}
   push:
     paths:
-      - "update_bs.py"
       - "update.py"
       - ".github/workflows/autosub.yml"
 
@@ -19,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update-bs:
+  update-happ:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,43 +32,50 @@ jobs:
           pip install aiohttp aiohttp_socks
       - name: Build normal NOVA VPN subscription
         run: python update.py
-      - name: Build NOVA VPN BS
-        run: python update_bs.py
-      - name: Validate all published subscriptions
+      - name: Validate Happ subscription
         run: |
           python - <<'PY'
           from pathlib import Path
           from update import normalize_link_key
 
+          content = Path("happ.txt").read_text(encoding="utf-8")
           schemes = ("vless://", "vmess://", "trojan://", "hysteria2://", "hy2://", "ss://", "socks://")
-
-          def validate(path, minimum, maximum, expected_interval=None):
-              content = Path(path).read_text(encoding="utf-8")
-              links = [
-                  line.strip()
-                  for line in content.splitlines()
-                  if line.strip().lower().startswith(schemes)
-              ]
-              if len(links) < minimum:
-                  raise SystemExit(f"{path} has only {len(links)} servers; at least {minimum} are required")
-              if len(links) > maximum:
-                  raise SystemExit(f"{path} has {len(links)} servers; maximum is {maximum}")
-              keys = [normalize_link_key(link) for link in links]
-              if len(set(keys)) != len(keys):
-                  raise SystemExit(f"{path} contains duplicate server links")
-              if expected_interval and expected_interval not in content:
-                  raise SystemExit(f"{path} has an incorrect update interval")
-              print(f"{path}: {len(links)} unique servers; validation passed")
-
-          validate("happ.txt", 20, 120, "#profile-update-interval: 60")
-          validate("Real nova vpn", 20, 120, "#profile-update-interval: 60")
-          validate("Nova vpn bs", 40, 300, "#profile-update-interval: 1")
-
-          bs = Path("Nova vpn bs").read_text(encoding="utf-8")
-          if "#subscription-autoconnect: 0" not in bs or "#subscription-autoconnect: 1" in bs:
-              raise SystemExit("NOVA VPN BS must keep automatic connection disabled")
+          links = [
+              line.strip()
+              for line in content.splitlines()
+              if line.strip().lower().startswith(schemes)
+          ]
+          if len(links) < 20:
+              raise SystemExit(f"happ.txt has only {len(links)} servers; at least 20 are required")
+          if len(links) > 120:
+              raise SystemExit(f"happ.txt has {len(links)} servers; maximum is 120")
+          if len(set(normalize_link_key(link) for link in links)) != len(links):
+              raise SystemExit("happ.txt contains duplicate server links")
+          if "#profile-update-interval: 60" not in content:
+              raise SystemExit("happ.txt must auto-update every hour")
+          print(f"happ.txt validated: {len(links)} unique servers")
           PY
-      - name: Commit updated NOVA VPN subscriptions
+      - name: Commit updated Happ subscription
+        run: |
+          git add happ.txt
+          if git diff --cached --quiet -- happ.txt; then
+            echo "happ.txt unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update Happ subscription"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push; then
+              exit 0
+            fi
+            echo "Push retry $attempt failed"
+            sleep 2
+          done
+          echo "Could not publish happ.txt after 3 attempts"
+          exit 1
+
         run: |
           git add "Nova vpn bs" "Real nova vpn" happ.txt
           if git diff --cached --quiet -- "Nova vpn bs" "Real nova vpn" happ.txt; then
