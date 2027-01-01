@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build only NOVA VPN BS from complete source feeds, without probing servers."""
+"""Build only NOVA VPN BS from the four selected feeds and verify real proxy traffic."""
 
 import asyncio
 
@@ -7,12 +7,34 @@ import aiohttp
 import update as builder
 
 
+BS_SOURCES = [
+    ("VLESSFORU", "https://sub.vlessfo.ru/vlessforu/working_configs.txt"),
+    ("Pozor", "https://pozor.bond/sub/h4hzbsee53be"),
+    ("Pizduk whitelist", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
+    ("Bunker Premium", "https://hub.mos.ru/akelladejavu/bunker-premium/-/raw/main/pass_b64.txt"),
+]
+
+# Check a broad slice from every feed. The final output remains capped at 300.
+BS_CHECK_LIMITS = {
+    "VLESSFORU": 300,
+    "Pozor": 300,
+    "Pizduk whitelist": 300,
+    "Bunker Premium": 300,
+}
+
+
 async def main():
-    connector = aiohttp.TCPConnector(limit=16, ttl_dns_cache=300)
+    # Keep BS independent from the standard and AUTO subscription builders.
+    builder.DEEP_CHECK_LIMITS.update(BS_CHECK_LIMITS)
+    builder.MIN_BS_SUBSCRIPTION_NODES = 1
+    builder.MAX_PROXY_LATENCY_MS = 3500.0
+    builder.DEEP_CHECK_CONCURRENCY = 16
+    builder.DEEP_CHECK_TIMEOUT = 8.0
+    builder.MAX_LIVENESS_CHECKS = 5000
+
+    connector = aiohttp.TCPConnector(limit=32, ttl_dns_cache=300)
     semaphore = asyncio.Semaphore(8)
 
-    # Download every configured feed once. No TCP checks, ping checks, Xray
-    # handshakes, proxy tests, sampling, or per-source node limits are used.
     async with aiohttp.ClientSession(
         timeout=builder.REQUEST_TIMEOUT,
         connector=connector,
@@ -21,85 +43,99 @@ async def main():
         results = await asyncio.gather(
             *(
                 builder.fetch_source(session, semaphore, name, url)
-                for name, url in builder.SOURCES
+                for name, url in BS_SOURCES
             )
         )
 
+    source_nodes = {}
     failed_sources = []
-    source_link_lists = []
-    total_valid = 0
 
     for name, body, error in results:
         if error or body is None:
             failed_sources.append(name + " (" + (error or "empty response") + ")")
+            source_nodes[name] = []
             print("[BS-SOURCE] " + name + ": failed (" + (error or "empty response") + ")")
             continue
 
         parsed = builder.parse_payload(body)
-        valid_count = 0
-        feed_links = []
-        feed_seen = set()
+        valid = []
+        seen = set()
 
         for item in parsed:
             link = str(item or "").strip()
             if not builder.valid_share_link(link):
                 continue
 
-            valid_count += 1
             key = builder.normalize_link_key(link)
-            if key in feed_seen:
+            if key in seen:
                 continue
 
-            feed_seen.add(key)
-            feed_links.append(link)
+            seen.add(key)
+            valid.append(link)
 
-        total_valid += valid_count
-        source_link_lists.append(feed_links)
+        source_nodes[name] = valid
         print(
             "[BS-SOURCE] " + name
-            + ": valid=" + str(valid_count)
-            + ", unique_in_feed=" + str(len(feed_links))
+            + ": parsed=" + str(len(parsed))
+            + ", valid_unique=" + str(len(valid))
         )
 
-    # Do not publish a partial list when any upstream feed is unavailable:
-    # that would silently remove all nodes from the failed feed.
-    if failed_sources:
+    total_candidates = sum(len(items) for items in source_nodes.values())
+    if total_candidates == 0:
         raise SystemExit(
-            "[BS] keeping the previous subscription; unavailable feeds: "
-            + ", ".join(failed_sources)
+            "[BS] no valid links received; previous Nova vpn bs was kept. "
+            + "Unavailable feeds: " + (", ".join(failed_sources) or "none")
         )
 
-    # Fair, deterministic round-robin selection across every configured feed.
-    # Deduplicate globally and stop at the hard 300-server ceiling.
+    # Stage 1: quick endpoint reachability check and latency ranking.
+    tcp_checked = await builder.filter_live_source_nodes(source_nodes)
+
+    # Stage 2: require a real HTTPS request through Xray, not just an open port.
+    verified = await builder.filter_xray_data_plane_nodes(tcp_checked)
+
+    # Round-robin across the four requested feeds so one large feed cannot
+    # consume the entire output. Only verified entries are eligible.
     final_links = []
     seen = set()
-    max_feed_length = max((len(items) for items in source_link_lists), default=0)
+    source_lists = [verified.get(name, []) for name, _url in BS_SOURCES]
+    max_feed_length = max((len(items) for items in source_lists), default=0)
+
     for index in range(max_feed_length):
-        for feed_links in source_link_lists:
+        for feed_links in source_lists:
             if index >= len(feed_links):
                 continue
+
             link = feed_links[index]
             key = builder.normalize_link_key(link)
             if key in seen:
                 continue
+
             seen.add(key)
             final_links.append(link)
+
             if len(final_links) >= builder.MAX_BS_SUBSCRIPTION_NODES:
                 break
+
         if len(final_links) >= builder.MAX_BS_SUBSCRIPTION_NODES:
             break
 
+    for name, _url in BS_SOURCES:
+        print(
+            "[BS-RESULT] " + name
+            + ": tcp_reachable=" + str(len(tcp_checked.get(name, [])))
+            + ", xray_verified=" + str(len(verified.get(name, [])))
+        )
+
     print(
-        "[BS] selected " + str(len(final_links)) + "/"
-        + str(builder.MAX_BS_SUBSCRIPTION_NODES)
-        + " unique links from " + str(len(source_link_lists))
-        + " configured feeds; valid before dedup=" + str(total_valid)
+        "[BS] candidates=" + str(total_candidates)
+        + ", selected_verified=" + str(len(final_links))
+        + "/" + str(builder.MAX_BS_SUBSCRIPTION_NODES)
+        + ", sources=" + str(len(BS_SOURCES))
     )
 
-    if len(final_links) < builder.MIN_BS_SUBSCRIPTION_NODES:
+    if not final_links:
         raise SystemExit(
-            "[BS] keeping the previous subscription; only "
-            + str(len(final_links)) + " unique valid links were received"
+            "[BS] no server passed the real proxy check; previous Nova vpn bs was kept"
         )
 
     if not builder.refresh_bs_subscription(final_links):
@@ -107,11 +143,9 @@ async def main():
 
     print(
         "[BS] completed: " + str(len(final_links))
-        + " unique valid links imported from all "
-        + str(len(builder.SOURCES))
-        + " feeds. No server availability tests were run."
+        + " verified servers from the four selected feeds."
     )
-    print("[BS] only Nova vpn bs was updated.")
+    print("[BS] only 'Nova vpn bs' was updated; AUTO files were not touched.")
 
 
 if __name__ == "__main__":
