@@ -87,6 +87,10 @@ async def main():
             + "Unavailable feeds: " + (", ".join(failed_sources) or "none")
         )
 
+    # The shared Xray helper assumes this optional feed key exists.
+    # It stays empty: BS uses only the four explicitly selected sources.
+    source_nodes["FastNodes Top"] = []
+
     # Stage 1: quick endpoint reachability check and latency ranking.
     tcp_checked = await builder.filter_live_source_nodes(source_nodes)
 
